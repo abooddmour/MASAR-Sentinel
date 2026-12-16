@@ -51,9 +51,12 @@ def capture(output):
                                     "cache_control": response.headers["Cache-Control"],
                                     "body": json.load(response)}
                         break
-                    except OSError:
+                    except OSError as error:
                         if server.poll() is not None or attempt == 39:
-                            raise
+                            startup_log = (folder / "server.log").read_text(
+                                encoding="utf-8", errors="replace"
+                            ).strip()
+                            raise RuntimeError(f"Loopback health request failed. Server log: {startup_log}") from error
                         time.sleep(.25)
                 output_text = subprocess.check_output(["netstat", "-ano", "-p", "TCP"], text=True)
                 listeners = [line.split() for line in output_text.splitlines()

@@ -21,6 +21,7 @@ from flask import (
 )
 from werkzeug.exceptions import SecurityError
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.serving import run_simple
 
 ROOT = Path(__file__).resolve().parent
 RULES = {
@@ -466,7 +467,7 @@ def create_app(config=None):
     @click.option("--port", type=click.IntRange(1024, 65535), default=8787)
     def serve(port):
         """Start the single-host lab on IPv4 loopback."""
-        app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False)
+        run_simple("127.0.0.1", port, app, threaded=True, use_reloader=False, use_debugger=False)
 
     @app.cli.command("export-audit")
     def export_audit():
