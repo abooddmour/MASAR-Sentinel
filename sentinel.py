@@ -19,10 +19,15 @@ from flask import (
     Flask, Response, abort, flash, g, jsonify, redirect, render_template,
     request, session, url_for,
 )
+from werkzeug.exceptions import SecurityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 ROOT = Path(__file__).resolve().parent
-RULES = {"access.denied": ("DET-01", "Access boundary enforced")}
+RULES = {
+    "access.denied": ("DET-01", "Access boundary enforced"),
+    "csrf.denied": ("DET-02", "Request integrity enforced"),
+    "auth.throttled": ("DET-03", "Sign-in throttle activated"),
+}
 WATCH = (
     ("authorization", "access.denied", "Object and role authorization"),
     ("request integrity", "csrf.denied", "CSRF enforcement"),
@@ -192,6 +197,11 @@ def create_app(config=None):
     @app.errorhandler(413)
     def error_page(error):
         return render_template("error.html", code=error.code, name=error.name), error.code
+
+    @app.errorhandler(SecurityError)
+    def route_security_error(_error):
+        # Host validation can fail before Flask has a URL adapter.
+        return Response("Bad Request\n", status=400, mimetype="text/plain")
 
     @app.get("/health")
     def health():

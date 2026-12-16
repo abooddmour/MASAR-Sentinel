@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .env
 instance/
+runtime-evidence/
 *.sqlite3*
 *.key
 evidence/*

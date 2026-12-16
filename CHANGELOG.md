@@ -1,0 +1,8 @@
+# Changelog
+
+## 1.0.0 · 2026-12-16
+
+- Added a local records workspace, account administration, scope checks, audit logging and incident review.
+- Added correlated request integrity and sign-in throttling detections.
+- Fixed the response for an untrusted Host so the service returns a plain HTTP 400 from the routing error handler.
+- Added the verifiable evidence graph, comparison view, detection coverage and evidence downloads.
