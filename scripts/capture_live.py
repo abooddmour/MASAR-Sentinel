@@ -8,6 +8,7 @@ import platform
 import socket
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import time
 from urllib import request
@@ -35,8 +36,12 @@ def capture(output):
             reservation.bind(("127.0.0.1", 0))
             port = reservation.getsockname()[1]
         url = f"http://127.0.0.1:{port}"
-        env = dict(os.environ, MASAR_DATA_DIR=str(folder), MASAR_EVIDENCE_DIR=str(output))
-        server_cmd = [sys.executable, "-m", "flask", "--app", "sentinel:create_app", "serve", "--port", str(port)]
+        env = dict(os.environ, MASAR_DATA_DIR=str(folder), MASAR_EVIDENCE_DIR=str(output),
+                   PYTHONPATH=sysconfig.get_path("purelib"))
+        # The venv Windows executable redirects to a different process. Use the
+        # same interpreter and installed dependencies without the redirector.
+        server_cmd = [sys._base_executable, "-m", "flask", "--app", "sentinel:create_app",
+                      "serve", "--port", str(port)]
         with (folder / "server.log").open("w", encoding="utf-8") as log:
             server = subprocess.Popen(server_cmd, env=env, stdout=log, stderr=log)
             try:

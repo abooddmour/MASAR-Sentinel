@@ -54,6 +54,7 @@ async function capture() {
     const download = desktop.waitForEvent("download");
     await desktop.getByRole("link", { name: "Download EV-03 for Verdict" }).click();
     assert.equal((await download).suggestedFilename(), "retest.json");
+    await desktop.evaluate(() => window.scrollTo(0, 0));
     await desktop.screenshot({ path: path.join(output, "evidence-graph.png") });
     recorded("Evidence graph and vault", "Verified", "Twelve stages rendered; the verdict link downloaded retest.json.");
 

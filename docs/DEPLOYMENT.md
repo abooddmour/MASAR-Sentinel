@@ -31,3 +31,5 @@ The default instance directory holds the SQLite database and generated session k
 From a Git checkout, run python -m scripts.control_run retest runtime-evidence. For the baseline run, clone the Git bundle and check out the baseline revision listed in the evidence; select baseline as the runner's first argument.
 
 Use python -m flask --app sentinel:create_app export-audit for live JSON Lines. Future Wazuh evaluation can use an exported synthetic file and an independently provisioned manager. Wazuh integration has no verified execution in this release. [Wazuh decoder documentation](https://documentation.wazuh.com/current/user-manual/data-analysis/decoders.html)
+
+To regenerate the report from the packaged artifacts, install ReportLab in a separate authoring environment and run python -m scripts.make_report evidence MASAR-Sentinel-Final-Report.pdf.
