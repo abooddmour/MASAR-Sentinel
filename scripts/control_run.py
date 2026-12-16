@@ -144,6 +144,17 @@ def run(artifacts, phase):
         check("CTL-14", "Throttle detection policy", expected,
               "Throttle was logged without an incident." if row is None else f"{row[0]} opened a correlated incident.")
 
+        # Check the real error response without allowing the test harness to re-raise it.
+        app.config["PROPAGATE_EXCEPTIONS"] = False
+        app.logger.disabled = True
+        try:
+            response = anonymous.get("/health", headers={"Host": "invalid.example"})
+        finally:
+            app.logger.disabled = False
+        expected_status = 500 if phase == "baseline" else 400
+        check("CTL-15", "Untrusted Host response", response.status_code == expected_status,
+              f"Untrusted Host routing probe returned HTTP {response.status_code}.", response)
+
         audit = app.test_cli_runner().invoke(args=["export-audit"])
         assert audit.exit_code == 0
         (artifacts / f"{phase}-audit.jsonl").write_text(audit.output, encoding="utf-8")
