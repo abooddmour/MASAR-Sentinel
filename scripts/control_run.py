@@ -6,6 +6,7 @@ import re
 import sqlite3
 import subprocess
 import tempfile
+from contextlib import closing
 from pathlib import Path
 
 from sentinel import create_app, utc
@@ -68,7 +69,7 @@ def run(artifacts, phase):
               and "Service access review" in response.text, "The administrator opened the same record successfully.", response)
 
         form = {"title": "Verification work order", "summary": "Synthetic approval", "state": "Open"}
-        with sqlite3.connect(root / "sentinel.sqlite3") as db:
+        with closing(sqlite3.connect(root / "sentinel.sqlite3")) as db:
             before = db.execute("SELECT COUNT(*) FROM records").fetchone()[0]
             response = analyst.post("/records/new", data=form)
             after = db.execute("SELECT COUNT(*) FROM records").fetchone()[0]
@@ -107,7 +108,7 @@ def run(artifacts, phase):
             assert csrf_request_id in response.text
             response = admin.post(f"/incidents/{incident[0]}/review",
                                   data={"_csrf": csrf(admin, "/activity")})
-            with sqlite3.connect(root / "sentinel.sqlite3") as db:
+            with closing(sqlite3.connect(root / "sentinel.sqlite3")) as db:
                 state = db.execute("SELECT state FROM incidents WHERE id=?", (incident[0],)).fetchone()[0]
                 review = db.execute(
                     "SELECT id FROM audit WHERE request_id=? AND event='incident.reviewed'",
@@ -135,7 +136,7 @@ def run(artifacts, phase):
         response = auth.post("/login", data={"_csrf": token, "username": "synthetic-user"})
         check("CTL-13", "Failed sign-in budget", response.status_code == 429,
               "The sixth sign-in attempt in the fixture returned 429.", response)
-        with sqlite3.connect(root / "sentinel.sqlite3") as db:
+        with closing(sqlite3.connect(root / "sentinel.sqlite3")) as db:
             row = db.execute(
                 """SELECT i.rule FROM incidents i JOIN audit a ON a.id=i.audit_id
                    WHERE a.request_id=? AND a.event='auth.throttled'""", (response.headers["X-Request-ID"],),
