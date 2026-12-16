@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Security activity{% endblock %}
+{% block content %}
+<header class="page"><p class="eyebrow">Detection and response</p><h1>Security activity</h1><p>Review live detections and correlate each incident with a request and audit event.</p></header>
+<section class="panel">
+  <div class="panel-heading"><h2>Incident timeline</h2></div>
+  {% if incidents %}<div class="table-scroll"><table><thead><tr><th>Rule</th><th>Detected UTC</th><th>Correlation</th><th>Status</th><th>Action</th></tr></thead><tbody>
+  {% for incident in incidents %}<tr><td><strong>{{ incident.title }}</strong><small>{{ incident.rule }} · INC-{{ incident.id }}</small></td><td>{{ incident.occurred }}</td><td><code>{{ incident.request_id }}</code><small>{{ incident.resource }}</small></td><td><span class="pill {{ 'warn' if incident.state == 'New' else '' }}">{{ incident.state }}</span></td>
+  <td>{% if incident.state == 'New' %}<form method="post" action="{{ url_for('review_incident', incident_id=incident.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="secondary" type="submit" aria-label="Mark incident {{ incident.id }} reviewed">Mark reviewed</button></form>{% else %}—{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="empty">No incidents recorded.</p>{% endif %}
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Audit log</h2><small>Latest 100 events</small></div>
+  <div class="table-scroll"><table><thead><tr><th>UTC</th><th>Event and resource</th><th>Actor</th><th>Outcome</th><th>Request ID</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td>{{ row.occurred }}</td><td><code>{{ row.event }}</code><small>{{ row.resource }}</small></td><td>{{ row.username or 'Anonymous / CLI' }}</td><td>{{ row.outcome }}</td><td><code>{{ row.request_id }}</code></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

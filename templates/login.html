@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="panel auth">
+  <p class="eyebrow">Local laboratory</p>
+  <h1>Sign in</h1>
+  <p>Access your MASAR Sentinel workspace.</p>
+  {% if error %}<p role="alert" class="warning">{{ error }}</p>{% endif %}
+  <form class="stack" method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Username<input name="username" autocomplete="username" required maxlength="64"></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

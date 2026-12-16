@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ name }}{% endblock %}
+{% block content %}
+<header class="page"><p class="eyebrow">HTTP {{ code }}</p><h1>{{ name }}</h1><a href="{{ url_for('dashboard') }}">Return to workspace →</a></header>
+{% endblock %}

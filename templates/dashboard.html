@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero">
+  <p class="eyebrow">Security operations</p>
+  <h1>Workspace overview</h1>
+  <p>Track application records, local security activity and verified control evidence.</p>
+  <a class="button" href="{{ url_for('proof') }}">Open evidence graph <span aria-hidden="true">↗</span></a>
+</header>
+<section class="metrics" aria-label="Workspace metrics">
+  <a class="metric" href="{{ url_for('records') }}"><span>Accessible records</span><strong>{{ records }}</strong><small>Live workspace</small></a>
+  <a class="metric" href="{{ url_for('proof') }}"><span>Documented control checks</span><strong>{{ evidence.cases|length if evidence.available else '—' }}</strong><small>{{ 'Packaged verification run' if evidence.available else 'Evidence unavailable' }}</small></a>
+  {% if open_incidents is not none %}<a class="metric amber" href="{{ url_for('activity') }}"><span>Incidents for review</span><strong>{{ open_incidents }}</strong><small>Live local detection</small></a>{% endif %}
+</section>
+<section class="panel">
+  <div class="panel-heading">
+    <div><p class="eyebrow">Verification</p><h2>Control results</h2></div>
+    <a href="{{ url_for('proof') }}">View proof →</a>
+  </div>
+  {% if evidence.available %}
+  <div class="table-scroll"><table><thead><tr><th>Control</th><th>Observed result</th><th>Status</th></tr></thead>
+  <tbody>{% for check in evidence.cases %}<tr><td><strong>{{ check.title }}</strong><small>{{ check.id }}</small></td><td>{{ check.observed }}</td><td><span class="pill">{{ check.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Install a verified evidence bundle to view completed control checks.</p>{% endif %}
+</section>
+{% if g.user.role == 'administrator' %}
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">Live telemetry</p><h2>Recent activity</h2></div><a href="{{ url_for('activity') }}">Activity log →</a></div>
+  {% if recent %}<div class="table-scroll"><table><thead><tr><th>Event</th><th>Outcome</th><th>UTC</th></tr></thead><tbody>
+  {% for entry in recent %}<tr><td><code>{{ entry.event }}</code></td><td>{{ entry.outcome }}</td><td>{{ entry.occurred }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">No events recorded.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

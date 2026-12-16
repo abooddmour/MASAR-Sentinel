@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Record{% endblock %}
+{% block content %}
+<header class="page"><p class="eyebrow"><a href="{{ url_for('records') }}">Records</a></p><h1>{{ 'Edit record' if item and not new else 'New record' }}</h1></header>
+<section class="panel form-panel">
+  {% if invalid %}<p role="alert" class="warning">Enter a title, a summary and a supported state.</p>{% endif %}
+  <form class="stack" method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Title<input name="title" maxlength="120" required value="{{ item.title if item else '' }}"></label>
+    <label>Summary<textarea name="summary" maxlength="1000" required>{{ item.summary if item else '' }}</textarea></label>
+    <label>State<select name="state">{% for state in states %}<option {{ 'selected' if item and item.state == state else '' }}>{{ state }}</option>{% endfor %}</select></label>
+    <button type="submit">Save record</button>
+  </form>
+</section>
+{% endblock %}

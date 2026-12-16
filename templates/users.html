@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<header class="page"><p class="eyebrow">Administration</p><h1>Accounts</h1><p>Manage access for synthetic local users.</p></header>
+<section class="panel form-panel">
+  <h2>Create account</h2>
+  {% if error %}<p role="alert" class="warning">{{ error }}</p>{% endif %}
+  <form class="stack" method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Username<input name="username" autocomplete="off" required minlength="3" maxlength="32"></label>
+    <label>Temporary password<input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+    <label>Role<select name="role">{% for role in roles %}<option value="{{ role }}">{{ role|capitalize }}</option>{% endfor %}</select></label>
+    <button type="submit">Create account</button>
+  </form>
+</section>
+<section class="panel"><div class="panel-heading"><h2>Local accounts</h2></div>
+  <div class="table-scroll"><table><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td>{{ row.username }}</td><td>{{ row.role|capitalize }}</td><td>{{ 'Active' if row.active else 'Disabled' }}</td>
+  <td>{% if row.id != g.user.id %}<form method="post" action="{{ url_for('toggle_user', user_id=row.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="secondary" aria-label="{{ 'Disable' if row.active else 'Enable' }} {{ row.username }}">{{ 'Disable' if row.active else 'Enable' }}</button></form>{% else %}Current account{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
