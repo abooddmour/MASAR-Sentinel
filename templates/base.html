@@ -16,7 +16,7 @@
     {% if g.user %}
     <nav aria-label="Workspace">
       <p>Workspace</p>
-      {% for label, endpoint, icon in [('Overview','dashboard','◈'), ('Records','records','▤'), ('Evidence graph','proof','◇'), ('Security activity','activity','◉'), ('Accounts','users','▦')] %}
+      {% for label, endpoint, icon in [('Overview','dashboard','◈'), ('Records','records','▤'), ('Evidence graph','proof','◇'), ('Comparison','laboratory','⇄'), ('Security activity','activity','◉'), ('Accounts','users','▦')] %}
       {% if endpoint not in ('activity','users') or g.user.role == 'administrator' %}
       <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or (endpoint == 'records' and request.endpoint == 'record') %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span>{{ label }}</a>
       {% endif %}

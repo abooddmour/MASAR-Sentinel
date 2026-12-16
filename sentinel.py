@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import sqlite3
+import stat
 import time
 import uuid
 from datetime import datetime, timezone
@@ -15,6 +16,7 @@ from getpass import getpass
 from pathlib import Path
 
 import click
+from assurance import comparison
 from flask import (
     Flask, Response, abort, flash, g, jsonify, redirect, render_template,
     request, session, url_for,
@@ -394,10 +396,25 @@ def create_app(config=None):
                 abort(404)
         return redirect(url_for("activity"), code=303)
 
+    def read_comparison():
+        directory = Path(app.config["EVIDENCE_DIR"])
+        evidence = load_evidence(directory)
+        return evidence, comparison(directory, evidence, _verified_artifact, RULES)
+
+    @app.get("/comparison")
+    @require()
+    def laboratory():
+        evidence, report = read_comparison()
+        return render_template("comparison.html", report=report, evidence=evidence)
+
     @app.get("/proof")
     @require()
     def proof():
-        return render_template("proof.html", evidence=load_evidence(app.config["EVIDENCE_DIR"]),
+        evidence, report = read_comparison()
+        selected = request.args.get("finding", "FND-01")
+        if selected != "FND-01" and (not report or selected not in report["cases"]):
+            abort(404)
+        return render_template("proof.html", evidence=evidence, report=report, selected=selected,
                                watch=WATCH, rules=RULES)
 
     @app.get("/proof/files/<evidence_id>")
@@ -407,8 +424,8 @@ def create_app(config=None):
         item = next((item for item in evidence["files"] if item["id"] == evidence_id), None)
         if not item or not item["valid"]:
             abort(404)
-        content = (Path(app.config["EVIDENCE_DIR"]) / item["file"]).read_bytes()
-        if hashlib.sha256(content).hexdigest() != item["sha256"]:
+        content = _verified_artifact(Path(app.config["EVIDENCE_DIR"]), item)
+        if content is None:
             abort(404)
         response = Response(content, mimetype="application/octet-stream")
         response.headers["Content-Disposition"] = f'attachment; filename="{item["file"]}"'
@@ -478,39 +495,120 @@ def create_app(config=None):
     return app
 
 
-def load_evidence(directory):
-    """Read the local manifest and verify each file before presenting its proof."""
-    directory = Path(directory)
-    empty = {"files": [], "graph": [], "cases": [], "comparison": [], "commit": "", "available": False}
+def _unique_json_object(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return values
+
+
+def _read_vault_file(path, limit=10_000_000):
+    """Use the same bounded regular-file checks for manifests, proofs and downloads."""
+    metadata = path.lstat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1 or metadata.st_size > limit:
+        raise ValueError("Expected a single regular file within the vault size limit")
+    with path.open("rb") as stream:
+        if not os.path.samestat(metadata, os.fstat(stream.fileno())):
+            raise ValueError("Vault file changed while opening")
+        content = stream.read(limit + 1)
+    if len(content) != metadata.st_size:
+        raise ValueError("Vault file changed while reading")
+    return content
+
+
+def _verified_artifact(directory, item):
     try:
-        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
-        entries = manifest["files"]
-        files = []
-        seen = set()
-        for item in entries:
-            name = item["file"]
-            key = item["id"]
-            if (
-                not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,100}", name)
-                or not re.fullmatch(r"EV-[0-9]{2}", key)
-                or key in seen
-            ):
-                return empty
-            seen.add(key)
-            path = directory / name
-            valid = (
-                not path.is_symlink() and path.is_file() and path.stat().st_size <= 10_000_000
-                and hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"]
-            )
-            files.append(dict(item, valid=valid))
-        summary = next((f for f in files if f["file"] == "proof.json" and f["valid"]), None)
-        if not summary:
-            return dict(empty, files=files)
-        proof = json.loads((directory / summary["file"]).read_text(encoding="utf-8"))
-        verified_ids = {item["id"] for item in files if item["valid"]}
-        if not set(proof["required_evidence"]).issubset(verified_ids):
-            return dict(empty, files=files)
-        return dict(empty, **{key: proof[key] for key in ("cases", "comparison", "graph", "commit")},
-                    available=True, files=files)
-    except (OSError, ValueError, TypeError, AttributeError, KeyError):
-        return empty
+        content = _read_vault_file(directory / item["file"])
+    except (OSError, ValueError):
+        return None
+    if hashlib.sha256(content).hexdigest() != item["sha256"]:
+        return None
+    return content
+
+
+def _manifest_entries(directory):
+    raw = _read_vault_file(directory / "manifest.json", 256_000)
+    manifest = json.loads(raw, object_pairs_hook=_unique_json_object)
+    # Unversioned manifests predate the explicit algorithm and version fields.
+    if manifest.get("algorithm", "SHA-256") != "SHA-256" or manifest.get("version", 1) != 1:
+        raise ValueError("Unsupported evidence manifest")
+    entries = manifest["files"]
+    if not isinstance(entries, list) or not 1 <= len(entries) <= 99:
+        raise ValueError("Invalid evidence inventory")
+    identifiers = set()
+    filenames = {"manifest.json"}
+    for item in entries:
+        name = item["file"]
+        key = item["id"]
+        if (
+            not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,100}", name)
+            or name.endswith(".")
+            or re.fullmatch(r"CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]", name.split(".")[0], re.I)
+            or name.lower() in filenames
+            or not re.fullmatch(r"EV-(?:0[1-9]|[1-9][0-9])", key)
+            or key in identifiers
+            or not re.fullmatch(r"[a-f0-9]{64}", item["sha256"])
+            or not isinstance(item["timestamp"], str)
+            or not item["timestamp"].strip()
+        ):
+            raise ValueError("Invalid or ambiguous evidence entry")
+        if "version" in manifest and datetime.fromisoformat(item["timestamp"]).tzinfo is None:
+            raise ValueError("Evidence timestamp needs a time zone")
+        identifiers.add(key)
+        filenames.add(name.lower())
+    return entries
+
+
+def _validate_proof(proof, verified_ids):
+    required = proof["required_evidence"]
+    if not isinstance(required, list) or not required or not set(required).issubset(verified_ids):
+        raise ValueError("Unverified proof dependency")
+    if not isinstance(proof["commit"], str) or not proof["commit"].strip():
+        raise ValueError("Missing proof revision")
+    for field, columns in (
+        ("cases", ("id", "title", "observed", "status")),
+        ("graph", ("id", "stage", "detail", "evidence")),
+        ("comparison", ("control", "baseline", "retest")),
+    ):
+        rows = proof[field]
+        if not isinstance(rows, list):
+            raise ValueError("Expected a list of proof records")
+        for row in rows:
+            if not all(isinstance(row[key], str) and row[key].strip() for key in columns):
+                raise ValueError("Missing proof field")
+        if len({row[columns[0]] for row in rows}) != len(rows):
+            raise ValueError("Duplicate proof record")
+    nodes = proof["graph"]
+    if any(node["evidence"] not in verified_ids for node in nodes):
+        raise ValueError("Missing graph evidence")
+    expected_edges = [
+        {"from": left["id"], "to": right["id"]} for left, right in zip(nodes, nodes[1:])
+    ]
+    if proof.get("edges", []) != expected_edges:
+        raise ValueError("Broken graph chain")
+
+
+def load_evidence(directory):
+    """Check each artifact against the local manifest before displaying the proof."""
+    directory = Path(directory)
+    result = {"files": [], "graph": [], "cases": [], "comparison": [], "commit": "", "available": False}
+    try:
+        summary = None
+        verified_ids = set()
+        for item in _manifest_entries(directory):
+            content = _verified_artifact(directory, item)
+            result["files"].append(dict(item, valid=content is not None))
+            if content is not None:
+                if item["file"] == "proof.json":
+                    summary = content
+                else:
+                    verified_ids.add(item["id"])
+        if summary is not None:
+            # Only parse bytes that have already passed the digest check.
+            proof = json.loads(summary, object_pairs_hook=_unique_json_object)
+            _validate_proof(proof, verified_ids)
+            result.update({key: proof[key] for key in ("cases", "comparison", "graph", "commit")})
+            result["available"] = True
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError):
+        return result
+    return result

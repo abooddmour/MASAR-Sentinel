@@ -73,7 +73,7 @@ def capture(output):
                 http["application_pid"] = server.pid
                 http["listener_rows"] = listeners
                 http["url"] = url + "/health"
-                with (output / "live-http.json").open("w", encoding="utf-8") as stream:
+                with (output / "v5-live-http.json").open("w", encoding="utf-8") as stream:
                     json.dump(http, stream, indent=2)
                     stream.write("\n")
                 # Child uses generated credentials only in this temporary run.

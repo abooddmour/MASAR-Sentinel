@@ -8,6 +8,7 @@ MASAR Sentinel is a loopback-only Flask and SQLite lab for checking application 
 
 The packaged verification run traces a rejected form submission from its HTTP response and audit record through a detection-rule change, incident review and regression verdict. A side-by-side comparison includes the verified untrusted Host error-handling fix.
 
+
 ## Run locally
 
 Install CPython 3.12 x64. On Windows PowerShell, run the following from the extracted project directory.
@@ -21,7 +22,7 @@ $python = ".\.venv\Scripts\python.exe"
 & $python -m flask --app sentinel:create_app serve
 ~~~
 
-Open [the local workspace](http://127.0.0.1:8787/). The seeder prints generated passwords for the administrator and analyst. Use **Evidence graph** to open the packaged proof and **Security activity** to inspect events in the current database. If using a Git checkout without release evidence, extract Evidence.zip to the project's evidence directory. [Installation on Linux and verifier commands](docs/DEPLOYMENT.md)
+Open [the local workspace](http://127.0.0.1:8787/). The seeder prints generated passwords for the administrator and analyst. Use **Comparison** for three historical findings, rule coverage and missing links. Select **Evidence graph** to open the packaged proof and **Security activity** to inspect events in the current database. If using a Git checkout without release evidence, extract Evidence.zip to the project's evidence directory. [Installation on Linux and verifier commands](docs/DEPLOYMENT.md)
 
 ## Review
 

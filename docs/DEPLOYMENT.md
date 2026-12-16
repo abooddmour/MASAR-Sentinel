@@ -33,3 +33,14 @@ From a Git checkout, run python -m scripts.control_run retest runtime-evidence. 
 Use python -m flask --app sentinel:create_app export-audit for live JSON Lines. Future Wazuh evaluation can use an exported synthetic file and an independently provisioned manager. Wazuh integration has no verified execution in this release. [Wazuh decoder documentation](https://documentation.wazuh.com/current/user-manual/data-analysis/decoders.html)
 
 To regenerate the report from the packaged artifacts, install ReportLab in a separate authoring environment and run python -m scripts.make_report evidence MASAR-Sentinel-Final-Report.pdf.
+
+## Historical replay from the source ZIP
+
+First verify the distribution against an independently retained checksum list. The replay runs code from the supplied history bundle, so only run a trusted copy. From the extracted project with Git and the locked Python environment installed, run the following with a new destination.
+
+~~~powershell
+& .\.venv\Scripts\python.exe -m scripts.build_proof evidence --verify
+& .\.venv\Scripts\python.exe -m scripts.replay ..\fresh-replay
+~~~
+
+The replay creates two separate detached clones, runs only the in-process synthetic fixture in each and checks the SQLite join before cleanup. It writes independent-review.json and reproduction files in the new folder. It leaves the distributed history, evidence and running application untouched. Expect new identifiers, timestamps, suite durations and a different bundle digest from EV-27, which used the previous backup. Never use --refresh to repair an untrusted inventory.

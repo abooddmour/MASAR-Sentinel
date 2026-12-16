@@ -96,5 +96,13 @@ textarea { min-height: 120px; resize: vertical; }
   nav a { padding: 7px 9px; }
   .identity { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 9px 0 0; }
   .identity strong, .identity form { margin: 0; }
-  th, td { padding: 10px; }
+  th, td { padding: 9px 6px; }
+  td { font-size: 13px; }
+  .table-scroll table { min-width: 340px; }
 }
+.findings { display: flex; flex-wrap: wrap; gap: 8px; }
+.findings a { padding: 7px 11px; border: 1px solid var(--border); border-radius: 6px; }
+.findings a[aria-current] { background: var(--cyan); color: #07111f; font-weight: 700; }
+.graph li div { min-width: 0; overflow-wrap: anywhere; }
+.table-scroll:focus-visible, .findings a:focus-visible { outline: 2px solid var(--cyan); outline-offset: -3px; }
+#coverage { scroll-margin-top: 20px; }

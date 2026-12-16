@@ -4,9 +4,14 @@
 <header class="page"><p class="eyebrow">Control assurance</p><h1>Evidence graph</h1><p>Trace the tested control from first observation to regression verdict.</p></header>
 {% if evidence.available %}
 <section class="panel">
-  <div class="panel-heading"><div><p class="eyebrow">FND-01</p><h2>Request-integrity alert coverage</h2></div><span class="pill">Retested</span></div>
-  <ol class="graph">{% for node in evidence.graph %}
-    <li><div><h3>{{ node.stage }}</h3><p>{{ node.detail }}</p></div><a href="{{ url_for('proof_file', evidence_id=node.evidence) }}" aria-label="Download {{ node.evidence }} for {{ node.stage }}">{{ node.evidence }} ↓</a></li>
+  {% if report %}
+  {% set case = report.cases[selected] %}
+  <div class="panel-heading"><div><p class="eyebrow">{{ selected }} · Historical replay</p><h2>{{ case.title }}</h2></div>
+    <nav aria-label="Select finding" class="findings">{% for fid in report.cases %}<a href="{{ url_for('proof', finding=fid) }}" {% if fid == selected %}aria-current="page"{% endif %}>{{ fid }}</a>{% endfor %}</nav>
+  </div>
+  {% else %}<div class="panel-heading"><h2>FND-01 · Archived graph</h2><span class="pill warn">Replay unavailable</span></div>{% endif %}
+  <ol class="graph">{% for node in (case.graph if report else evidence.graph) %}
+    <li><div><h3>{{ node.stage }}</h3><p>{{ node.detail }}</p></div>{% if node.evidence %}<a href="{{ url_for('proof_file', evidence_id=node.evidence) }}" aria-label="Download {{ node.evidence }} for {{ node.stage }}">{{ node.evidence }} ↓</a>{% else %}<span class="pill warn">Unlinked</span>{% endif %}</li>
   {% endfor %}</ol>
 </section>
 <section class="panel">

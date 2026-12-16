@@ -32,6 +32,29 @@ FILES = {
     "EV-23": "review-quality.txt",
     "EV-24": "final-control-retest.json",
     "EV-25": "final-retest-audit.jsonl",
+    "EV-26": "review-manifest.json",
+    "EV-27": "independent-review.json",
+    "EV-28": "reproduced-baseline.json",
+    "EV-29": "reproduced-baseline-audit.jsonl",
+    "EV-30": "reproduced-retest.json",
+    "EV-31": "reproduced-retest-audit.jsonl",
+    "EV-32": "dependency-audit.json",
+    "EV-33": "v5-login.png",
+    "EV-34": "v5-dashboard.png",
+    "EV-35": "v5-evidence-graph.png",
+    "EV-36": "v5-activity.png",
+    "EV-37": "v5-mobile-records.png",
+    "EV-38": "v5-comparison.png",
+    "EV-39": "v5-coverage.png",
+    "EV-40": "v5-browser-checks.json",
+    "EV-41": "v5-live-http.json",
+    "EV-42": "v5-retest.json",
+    "EV-43": "v5-retest-audit.jsonl",
+    "EV-44": "v5-academy-validation.json",
+    "EV-45": "v5-academy-audit.jsonl",
+    "EV-46": "v5-regression.txt",
+    "EV-47": "v5-ci.json",
+    "EV-48": "v5-quality.txt",
 }
 REQUIRED = {key for key in FILES if 1 <= int(key[-2:]) <= 6}
 
@@ -92,18 +115,38 @@ def make_proof(root):
     }
     if not proof_file.is_file() or read(proof_file) != verified_proof:
         write(proof_file, verified_proof)
+    refresh(root)
+
+
+def refresh(root):
     entries = []
+    preserved = root / FILES["EV-26"]
+    previous = {i["id"]: i for i in read(preserved)["files"]} if preserved.exists() else {}
     for evidence_id, name in FILES.items():
         file = root / name
         if not file.is_file() and evidence_id not in REQUIRED:
             continue
+        if evidence_id in previous:
+            old = previous[evidence_id]
+            if old["file"] != name or old["sha256"] != hashlib.sha256(file.read_bytes()).hexdigest():
+                raise ValueError(f"Historical evidence changed: {name}")
+            entries.append(old)
+            continue
         recorded = datetime.fromtimestamp(file.stat().st_mtime, timezone.utc)
         entries.append({"id": evidence_id, "file": name, "timestamp": recorded.isoformat(),
                         "sha256": hashlib.sha256(file.read_bytes()).hexdigest()})
+    if previous.keys() - {i["id"] for i in entries}:
+        raise ValueError("Historical evidence missing")
     write(root / "manifest.json", {"version": 1, "algorithm": "SHA-256", "files": entries})
 
 
-def verify(root):
+def verify(root, complete=True):
+    if not __debug__:
+        raise RuntimeError("Do not disable verifier assertions")
+    from sentinel import RULES, load_evidence, _verified_artifact
+    from assurance import comparison
+    vault = load_evidence(root)
+    assert vault["available"] and all(i["valid"] for i in vault["files"]), "Vault rejected evidence"
     manifest = read(root / "manifest.json")
     verified = {}
     for item in manifest["files"]:
@@ -146,6 +189,31 @@ def verify(root):
         if "EV-21" in verified:
             ci = read(root / verified["EV-21"])
             assert ci["headSha"] == retest["commit"] and ci["conclusion"] == "success"
+    if any(int(key[-2:]) > 25 for key in verified) and complete:
+        assert verified == FILES, "Incomplete release 5 inventory"
+        assert {entry.name for entry in root.iterdir()} - {"README.md"} == set(FILES.values()) | {"manifest.json"}
+    if "EV-26" in verified:
+        assert read(root / verified["EV-26"])["files"] == manifest["files"][:25]
+        report = comparison(root, vault, _verified_artifact, RULES)
+        assert report and not report["missing"] and not report["missing_positive"]
+        assert all(tests and count for _, _, tests, count in report["coverage"])
+        assert all(len(case["graph"]) == 14 for case in report["cases"].values())
+        assert all(node["evidence"] in verified or node["evidence"] is None
+                   for case in report["cases"].values() for node in case["graph"])
+        print("Three 14-stage replay paths verified. Host telemetry is unlinked.")
+    if "EV-47" in verified:
+        head = read(root / verified["EV-47"])
+        assert head["conclusion"] == "success" and len(head["jobs"]) == 2
+        assert all(job["conclusion"] == "success" for job in head["jobs"])
+        for result, events, key, size in [("EV-42", "EV-43", "checks", 15), ("EV-44", "EV-45", "cases", 8)]:
+            run = read(root / verified[result])
+            assert run["commit"] == head["headSha"] and len(run[key]) == size
+            assert all(item["status"] == "Verified" for item in run[key])
+            requests = {json.loads(line)["request_id"] for line in (root / verified[events]).read_text().splitlines()}
+            if size == 15:
+                assert run["csrf_detection"]["request_id"] in requests
+            else:
+                assert all(row["request_id"] in requests for row in run[key][-1]["responses"].values())
     print(f"{len(verified)} files match the SHA-256 manifest. {len(nodes)} linked evidence nodes validated.")
 
 
@@ -153,7 +221,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--refresh", action="store_true", help="Build inventory from trusted inputs only")
     options = parser.parse_args()
-    if not options.verify:
+    if options.refresh and not options.verify:
+        refresh(options.directory)
+    elif not options.verify:
         make_proof(options.directory)
-    verify(options.directory)
+    verify(options.directory, complete=options.verify)

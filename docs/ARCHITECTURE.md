@@ -26,3 +26,9 @@ flowchart LR
 | Evidence | Summaries require matching artifact hashes. Verified files are available to signed-in users. | A local operator controls the manifest. No external signature or write-once archive. |
 
 Packaged proof documents the assessment. Live record counts and the activity page reflect the current database. Browser captures use disposable synthetic fixtures.
+
+## Read-only comparison
+
+The current process only reads archived measurements. No historical application is started by the UI. Both signed-in roles can read the synthetic evidence vault. Only an administrator can view current security activity. The comparison requires matched files and checks incident and event joins. The graph falls back to the labeled original FND-01 graph when replay data is unavailable.
+
+An operator with write access to the folder controls both inputs and manifest. Keep an independent trusted digest. Files must be flat, single-link regular files at most 10 MB. The manifest limit is 256 KB. Neither hashes nor local timestamps prove who collected an event or when. The release verifier checks the complete distribution, while the UI may still show individual verified items when another file fails.
