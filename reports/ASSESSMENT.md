@@ -1,5 +1,6 @@
 # Defensive web application assessment
 
+
 ## Authorization and method
 
 The graduation brief authorized testing of its project-owned synthetic laboratory. The execution covered an in-process Flask fixture and the separately launched IPv4 loopback process. It included expectation-based control verification, source inspection of observed defects, corrective changes, retests, positive controls and artifact integrity validation. The checks use selected authentication, authorization, session, CSRF, error-handling and logging topics from WSTG and ASVS. Full ASVS conformance and exploit-based assessment are outside the verified scope. [WSTG](https://wstg.owasp.org/) · [ASVS](https://asvs.owasp.org/)

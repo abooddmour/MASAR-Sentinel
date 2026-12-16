@@ -23,6 +23,15 @@ FILES = {
     "EV-14": "release-checks.txt",
     "EV-15": "ci-results.json",
     "EV-16": "browser-checks.json",
+    "EV-17": "academy-validation.json",
+    "EV-18": "academy-audit.jsonl",
+    "EV-19": "prior-delivery-audit.txt",
+    "EV-20": "previous-manifest.json",
+    "EV-21": "final-ci-results.json",
+    "EV-22": "final-regression.txt",
+    "EV-23": "review-quality.txt",
+    "EV-24": "final-control-retest.json",
+    "EV-25": "final-retest-audit.jsonl",
 }
 REQUIRED = {key for key in FILES if 1 <= int(key[-2:]) <= 6}
 
@@ -75,11 +84,14 @@ def make_proof(root):
         {"control": "Untrusted Host response", "baseline": "HTTP 500", "retest": "HTTP 400"},
         {"control": "Valid record submission", "baseline": "303 and saved", "retest": "303 and saved"},
     ]
-    write(root / FILES["EV-07"], {
+    proof_file = root / FILES["EV-07"]
+    verified_proof = {
         "required_evidence": sorted(REQUIRED), "commit": retest["commit"],
         "cases": list(checks.values()), "comparison": comparison, "graph": graph,
         "edges": [{"from": left["id"], "to": right["id"]} for left, right in zip(graph, graph[1:])],
-    })
+    }
+    if not proof_file.is_file() or read(proof_file) != verified_proof:
+        write(proof_file, verified_proof)
     entries = []
     for evidence_id, name in FILES.items():
         file = root / name
@@ -108,6 +120,32 @@ def verify(root):
         assert node["evidence"] in verified
     for edge, left, right in zip(proof["edges"], nodes, nodes[1:]):
         assert edge == {"from": left["id"], "to": right["id"]}
+    if {"EV-17", "EV-18"} & verified.keys():
+        assert {"EV-17", "EV-18"} <= verified.keys()
+        checks = {case["id"]: case for case in read(root / verified["EV-17"])["cases"]}
+        audit = {event["request_id"] for line in (root / verified["EV-18"]).read_text(
+            encoding="utf-8").splitlines() if (event := json.loads(line))}
+        assert set(checks) == {f"APV-{index:02}" for index in range(1, 9)}
+        assert all(case["status"] == "Verified" for case in checks.values())
+        assert all(result["request_id"] in audit for result in checks["APV-08"]["responses"].values())
+    if "EV-20" in verified:
+        original = read(root / verified["EV-20"])
+        current_by_id = {item["id"]: item for item in manifest["files"]}
+        for previous in original["files"]:
+            current = current_by_id[previous["id"]]
+            assert (current["file"], current["sha256"]) == (previous["file"], previous["sha256"])
+    if {"EV-24", "EV-25"} & verified.keys():
+        assert {"EV-24", "EV-25"} <= verified.keys()
+        retest = read(root / verified["EV-24"])
+        assert len(retest["checks"]) == 15
+        assert all(check["status"] == "Verified" for check in retest["checks"])
+        request_id = retest["csrf_detection"]["request_id"]
+        assert request_id in (root / verified["EV-25"]).read_text(encoding="utf-8")
+        if "EV-17" in verified:
+            assert read(root / verified["EV-17"])["commit"] == retest["commit"]
+        if "EV-21" in verified:
+            ci = read(root / verified["EV-21"])
+            assert ci["headSha"] == retest["commit"] and ci["conclusion"] == "success"
     print(f"{len(verified)} files match the SHA-256 manifest. {len(nodes)} linked evidence nodes validated.")
 
 

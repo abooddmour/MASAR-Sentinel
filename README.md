@@ -29,6 +29,7 @@ Open [the local workspace](http://127.0.0.1:8787/). The seeder prints generated 
 |---|---|
 | [Architecture](docs/ARCHITECTURE.md) | Trust boundaries, data flow and design limits |
 | [Technical assessment](reports/ASSESSMENT.md) | Findings, controls, evidence IDs and retest matrix |
+| [Final review addendum](reports/FINAL-REVIEW.md) | Supplemental defensive cases, classifications and limits |
 | [Incident drill](reports/INCIDENT-RESPONSE.md) | Executed local triage and review |
 | [Research](docs/RESEARCH.md) | Prior work, licensing and primary references |
 | [Arabic study guide](Arabic-Study-Guide.md) | Preparation for a technical discussion |
