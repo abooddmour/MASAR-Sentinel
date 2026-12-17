@@ -9,6 +9,9 @@ MASAR Sentinel is a loopback-only Flask and SQLite lab for checking application 
 The packaged verification run traces a rejected form submission from its HTTP response and audit record through a detection-rule change, incident review and regression verdict. A side-by-side comparison includes the verified untrusted Host error-handling fix.
 
 
+## Latest completed report
+
+
 ## Run locally
 
 Install CPython 3.12 x64. On Windows PowerShell, run the following from the extracted project directory.
