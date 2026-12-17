@@ -32,8 +32,6 @@ From a Git checkout, run python -m scripts.control_run retest runtime-evidence. 
 
 Use python -m flask --app sentinel:create_app export-audit for live JSON Lines. Future Wazuh evaluation can use an exported synthetic file and an independently provisioned manager. Wazuh integration has no verified execution in this release. [Wazuh decoder documentation](https://documentation.wazuh.com/current/user-manual/data-analysis/decoders.html)
 
-To regenerate the report from the packaged artifacts, install ReportLab in a separate authoring environment and run python -m scripts.make_report evidence MASAR-Sentinel-Final-Report.pdf.
-
 ## Historical replay from the source ZIP
 
 First verify the distribution against an independently retained checksum list. The replay runs code from the supplied history bundle, so only run a trusted copy. From the extracted project with Git and the locked Python environment installed, run the following with a new destination.

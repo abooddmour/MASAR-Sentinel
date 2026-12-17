@@ -4,6 +4,7 @@
 
 - Added eight paired defensive checks and request-correlation evidence for the final academy review.
 - Preserved the hardened application, earlier evidence, and original assessment revisions.
+- Recorded the boundaries of the defensive assessment.
 
 ## 1.0.0 · 2026-12-16
 

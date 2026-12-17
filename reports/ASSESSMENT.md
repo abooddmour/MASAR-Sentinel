@@ -1,9 +1,8 @@
 # Defensive web application assessment
 
-
 ## Authorization and method
 
-The graduation brief authorized testing of its project-owned synthetic laboratory. The execution covered an in-process Flask fixture and the separately launched IPv4 loopback process. It included expectation-based control verification, source inspection of observed defects, corrective changes, retests, positive controls and artifact integrity validation. The checks use selected authentication, authorization, session, CSRF, error-handling and logging topics from WSTG and ASVS. Full ASVS conformance and exploit-based assessment are outside the verified scope. [WSTG](https://wstg.owasp.org/) · [ASVS](https://asvs.owasp.org/)
+The project owner authorized testing in the synthetic laboratory. The execution covered an in-process Flask fixture and the separately launched IPv4 loopback process. It included expectation-based control verification, source inspection of observed defects, corrective changes, retests, positive controls and artifact integrity validation. The checks use selected authentication, authorization, session, CSRF, error-handling and logging topics from WSTG and ASVS. Full ASVS conformance and exploit-based assessment are outside the verified scope. [WSTG](https://wstg.owasp.org/) · [ASVS](https://asvs.owasp.org/)
 
 ## Findings and disposition
 
@@ -32,3 +31,18 @@ The retest also checks legitimate authorization and usability. The administrator
 ## Limitations
 
 SQLite, application telemetry and the manifest are within a single local trust domain. There is no external signature, immutable log storage or validated Wazuh ingestion. The Flask lab runs over loopback HTTP. It has no distributed identity provider, MFA, production TLS or penetration-test harness. The before/after data concern a defensive baseline and selected remediations.
+
+
+## Paired access observation
+
+Two signed-in Chrome contexts opened synthetic record 2. The analyst received HTTP 403. The administrator received HTTP 200 and saw the seeded title. The denied request matched access.denied and DET-01, creating a New incident. The images below are crops of the original browser captures.
+
+| Analyst denial | Administrator access |
+|---|---|
+| ![Analyst response, HTTP 403 Forbidden](../docs/media/deny.png) | ![Administrator record form with the seeded title](../docs/media/allow.png) |
+
+![Analyst identity detail from the original denial screenshot](../docs/media/identity.png)
+
+The historical retest correlated two DET-01 incidents, one DET-02 incident and one DET-03 incident in its own database. Counts and incident numbers apply only to the fixture that produced them.
+
+![Rule-to-test and incident counts in the historical replay](../docs/media/coverage.png)
