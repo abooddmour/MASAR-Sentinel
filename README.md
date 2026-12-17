@@ -7,7 +7,9 @@
 
 MASAR Sentinel is a local Flask and SQLite application for tracing a security decision from an HTTP response to the audit event, detection rule and incident that follow. Analysts work with their own records. Administrators can inspect all records and review incidents.
 
-![Cropped workspace counters showing accessible records, documented control checks and incidents](docs/media/workspace.png)
+[Architecture](docs/ARCHITECTURE.md) · [Verified findings](reports/ASSESSMENT.md) · [Run locally](#run-locally)
+
+![MASAR Sentinel workspace and control results in a synthetic session](docs/media/overview.png)
 
 ## How a denial reaches the reviewer
 

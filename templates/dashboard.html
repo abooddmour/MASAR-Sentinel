@@ -3,8 +3,9 @@
 <header class="hero">
   <p class="eyebrow">Security operations</p>
   <h1>Workspace overview</h1>
-  <p>Track application records, local security activity and verified control evidence.</p>
+  <p>Follow a control decision from the original request to the incident review.</p>
   <a class="button" href="{{ url_for('proof') }}">Open evidence graph <span aria-hidden="true">↗</span></a>
+  <a class="hero-link" href="{{ url_for('laboratory') }}">Compare findings →</a>
 </header>
 <section class="metrics" aria-label="Workspace metrics">
   <a class="metric" href="{{ url_for('records') }}"><span>Accessible records</span><strong>{{ records }}</strong><small>Live workspace</small></a>

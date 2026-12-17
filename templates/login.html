@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block content %}
+<div class="login-layout">
+<header class="login-intro">
+  <p class="eyebrow">Application security</p>
+  <h2>MASAR Sentinel</h2>
+  <p>Inspect access decisions, trace audit events and review incidents in your local workspace.</p>
+</header>
 <section class="panel auth">
   <p class="eyebrow">Local laboratory</p>
   <h1>Sign in</h1>
-  <p>Access your MASAR Sentinel workspace.</p>
+  <p>Use your local workspace account.</p>
   {% if error %}<p role="alert" class="warning">{{ error }}</p>{% endif %}
   <form class="stack" method="post">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
@@ -13,4 +19,5 @@
     <button type="submit">Sign in</button>
   </form>
 </section>
+</div>
 {% endblock %}
