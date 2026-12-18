@@ -9,6 +9,7 @@ runtime-evidence/
 *.key
 evidence/*
 !evidence/README.md
+!evidence/purple-run/
 
 # Personal, runtime and unpublished assessment material
 .env.*

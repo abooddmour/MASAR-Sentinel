@@ -1,0 +1,23 @@
+title: MASAR Sentinel DET-10 - Audit ledger integrity failure
+id: b2e70b5f-58e1-56e9-b091-75b9b9aa65f1
+status: test
+description: Recomputing the hash chain found an edited or removed event.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abood Dmour
+date: 2026-12-18
+tags:
+    - attack.defense-evasion
+    - attack.t1070
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: audit.chain_broken
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: critical

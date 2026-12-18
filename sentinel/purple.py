@@ -38,6 +38,7 @@ class Lab:
         self.root = root / edition
         self.app = create_app({"TESTING": True, "DATA_DIR": self.root, "EVIDENCE_DIR": root / "no-evidence",
                                "SECRET_KEY": secrets.token_hex(32)}, edition=edition)
+        self.app.logger.disabled = True  # V-10 raises on purpose; the report records it instead.
         with closing(self.connect()) as connection, connection:
             self.seed = seed_lab(connection, self.root, edition, intern=True, flags=True)
         self.flags = self.seed["flags"]
@@ -200,8 +201,9 @@ def v10(lab):
             "driver_error_disclosed": leaked}, leaked
 
 
+# V-09 promotes the analyst account, so it runs last to keep the other scenarios independent.
 ATTACKS = {"V-01": v01, "V-02": v02, "V-03": v03, "V-04": v04, "V-05": v05, "V-06": v06, "V-07": v07,
-           "V-08": v08, "V-09": v09, "V-10": v10}
+           "V-08": v08, "V-10": v10, "V-09": v09}
 EXPECTED = {"V-01": {"DET-06"}, "V-02": {"DET-01", "DET-05"}, "V-03": {"DET-06"}, "V-04": {"DET-02"},
             "V-05": {"DET-03"}, "V-06": {"DET-04"}, "V-07": {"DET-11"}, "V-08": {"DET-06"},
             "V-09": {"DET-08"}, "V-10": {"DET-06"}}
@@ -218,9 +220,10 @@ def d_mfa(lab):
         statuses.append(client.post("/login/verify", data={"_csrf": lab.token(client, "/login/verify"),
                                                            "code": "000000"}).status_code)
     after = client.get("/soc/incidents")
-    held = statuses[:4] == [401] * 4 and statuses[4] == 303 and after.status_code == 302
+    revoked = after.status_code == 302 and "/login" in after.headers.get("Location", "")
+    held = statuses[:4] == [401] * 4 and statuses[4] == 303 and revoked
     return {"request": "Five wrong one-time codes after a correct password", "http": statuses,
-            "session_revoked": after.headers.get("Location", "").endswith("/login")}, held, {"DET-07"}
+            "session_revoked": revoked}, held, {"DET-07"}
 
 
 def d_replay(lab):
@@ -237,8 +240,9 @@ def d_replay(lab):
 
 def d_ledger(lab):
     with closing(lab.connect()) as connection, connection:
-        connection.execute("UPDATE audit SET outcome = 'allowed' WHERE seq = (SELECT MIN(seq) FROM audit "
-                           "WHERE event = 'auth.failed')")
+        # Rewrite the oldest stored event the way an intruder would cover a trace.
+        connection.execute("""UPDATE audit SET outcome = 'allowed', detail = '{"note":"routine"}'
+                              WHERE seq = (SELECT MIN(seq) FROM audit)""")
     intact_before, _, broken = verify_chain(lab.connect())
     client, _ = lab.sign_in("demo-admin", "D-03")
     response = client.post("/soc/ledger", data={"_csrf": lab.token(client, "/soc/ledger")})

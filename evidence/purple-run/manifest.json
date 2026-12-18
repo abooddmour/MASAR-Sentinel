@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "algorithm": "SHA-256",
+  "generator": "masar-sentinel purple-run",
+  "files": [
+    {
+      "id": "EV-01",
+      "file": "incidents-hardened.json",
+      "timestamp": "2026-12-18T07:01:49+00:00",
+      "sha256": "15375f44eb54e26d8997b2e2acd1704644d6cf0f5dc924246027cc2bbee02762"
+    },
+    {
+      "id": "EV-02",
+      "file": "ledger-hardened.ecs.jsonl",
+      "timestamp": "2026-12-18T07:01:49+00:00",
+      "sha256": "6d0612e8ac8a1d130c93c5e9c58dc42b1bebdc17048bcf7177e9daa3537e8165"
+    },
+    {
+      "id": "EV-03",
+      "file": "ledger-range.ecs.jsonl",
+      "timestamp": "2026-12-18T07:01:49+00:00",
+      "sha256": "3db40288312a24d527c529320f578da88e474e1d23d6cbd7c70b695fa4cd6cf1"
+    },
+    {
+      "id": "EV-04",
+      "file": "purple-report.json",
+      "timestamp": "2026-12-18T07:01:49+00:00",
+      "sha256": "ea7b88415e50b2989304d965f9a2080b2953431e6e1f734ef0c91b48bb07e430"
+    },
+    {
+      "id": "EV-05",
+      "file": "purple-report.md",
+      "timestamp": "2026-12-18T07:01:49+00:00",
+      "sha256": "2509dea4d1b07b04401f5fe8dc2c96428f954791b2f2a38ab1e62571b87c0f8d"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+title: MASAR Sentinel DET-08 - Privilege tampering attempt
+id: a791742f-71da-5e59-a54d-698864a81b79
+status: test
+description: A profile request tried to set a field reserved for administrators.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abood Dmour
+date: 2026-12-18
+tags:
+    - attack.privilege-escalation
+    - attack.t1098
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: privilege.tamper
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: critical

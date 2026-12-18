@@ -1,0 +1,41 @@
+title: MASAR Sentinel DET-05 base event - access.denied
+id: 240ea3ea-039b-5f45-b871-dc180924619d
+name: masar_det_05_base
+status: test
+description: One account hit three access denials within two minutes, which suggests ID probing.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abood Dmour
+date: 2026-12-18
+tags:
+    - attack.discovery
+    - attack.t1190
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: access.denied
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: high
+---
+title: MASAR Sentinel DET-05 - Object enumeration burst
+id: ac50e9aa-2a31-54ec-89e5-09e2f989a869
+status: test
+description: One account hit three access denials within two minutes, which suggests ID probing.
+author: Abood Dmour
+date: 2026-12-18
+correlation:
+    type: event_count
+    rules:
+        - masar_det_05_base
+    group-by:
+        - user.id
+    timespan: 2m
+    condition:
+        gte: 3
+level: high

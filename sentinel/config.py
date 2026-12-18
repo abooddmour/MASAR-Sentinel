@@ -72,7 +72,7 @@ def defaults(edition):
     return {
         "EDITION": edition,
         "DATA_DIR": data,
-        "EVIDENCE_DIR": Path(os.environ.get("MASAR_EVIDENCE_DIR", ROOT / "evidence")),
+        "EVIDENCE_DIR": Path(os.environ.get("MASAR_EVIDENCE_DIR", ROOT / "evidence" / "purple-run")),
         "SECRET_KEY": os.environ.get("MASAR_SECRET"),
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Strict",

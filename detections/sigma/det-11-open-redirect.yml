@@ -1,0 +1,23 @@
+title: MASAR Sentinel DET-11 - Off-site redirect blocked
+id: 4888f173-a44f-5bc8-ad57-f9c84777a4c0
+status: test
+description: A sign-in link tried to send the browser to another origin after authentication.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abood Dmour
+date: 2026-12-18
+tags:
+    - attack.initial-access
+    - attack.t1566.002
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: redirect.blocked
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: low

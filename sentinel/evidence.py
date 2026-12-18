@@ -76,19 +76,37 @@ def manifest_entries(directory):
     return entries, hashlib.sha256(raw).hexdigest()
 
 
+def _require(mapping, kinds):
+    if not isinstance(mapping, dict):
+        raise ValueError("Expected an object")
+    for key, kind in kinds.items():
+        value = mapping[key]
+        if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+            raise ValueError(f"Field {key!r} has the wrong type")
+
+
 def _validate_report(report):
-    if report.get("version") != REPORT_VERSION:
+    """Check every field the console renders, so a sealed but malformed report is refused."""
+    _require(report, {"version": int, "finished": str, "commit": str, "summary": dict, "ledgers": dict,
+                      "scenarios": list, "defences": list})
+    if report["version"] != REPORT_VERSION:
         raise ValueError("Unsupported report version")
-    for key in ("scenarios", "defences"):
-        if not isinstance(report[key], list) or not report[key]:
-            raise ValueError("Report without results")
+    if not report["scenarios"] or not report["defences"] or not report["ledgers"]:
+        raise ValueError("Report without results")
+    _require(report["summary"], {key: int for key in ("total", "range_exploited", "hardened_blocked",
+                                                      "hardened_detected", "defences_total", "defences_held")}
+             | {"passed": bool})
     for row in report["scenarios"]:
-        if not all(isinstance(row[k], str) for k in ("code", "title", "verdict")):
-            raise ValueError("Incomplete scenario")
-        if not isinstance(row["range"], dict) or not isinstance(row["hardened"], dict):
-            raise ValueError("Incomplete scenario")
-    if not isinstance(report["summary"], dict) or not isinstance(report["ledgers"], dict):
-        raise ValueError("Incomplete report")
+        _require(row, {"code": str, "title": str, "verdict": str, "wstg": str, "cwe": str, "control": str,
+                       "detected_rules": list, "range": dict, "hardened": dict})
+        _require(row["range"], {"exploited": bool, "incidents": list})
+        _require(row["hardened"], {"exploited": bool})
+        for incident in row["range"]["incidents"]:
+            _require(incident, {"rule": str})
+    for row in report["defences"]:
+        _require(row, {"code": str, "title": str, "verdict": str, "expected_rules": list})
+    for ledger in report["ledgers"].values():
+        _require(ledger, {"events": int, "intact": bool, "head_hash": str})
 
 
 def load_evidence(directory):

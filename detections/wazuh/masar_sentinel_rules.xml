@@ -1,0 +1,174 @@
+<!-- MASAR Sentinel detection rules for Wazuh 4.x. Ingest the ECS export (one JSON object per line)
+     with <localfile><log_format>json</log_format>. IDs 100700-100799 are reserved for this project. -->
+<group name="masar_sentinel,web,">
+
+  <rule id="100700" level="2">
+    <decoded_as>json</decoded_as>
+    <field name="event.dataset">^masar.audit$</field>
+    <description>MASAR Sentinel audit event</description>
+  </rule>
+
+  <rule id="100710" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^access\.denied$</field>
+    <description>MASAR Sentinel: access.denied</description>
+  </rule>
+
+  <rule id="100711" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^csrf\.denied$</field>
+    <description>MASAR Sentinel: csrf.denied</description>
+  </rule>
+
+  <rule id="100712" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^auth\.throttled$</field>
+    <description>MASAR Sentinel: auth.throttled</description>
+  </rule>
+
+  <rule id="100713" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^auth\.failed$</field>
+    <description>MASAR Sentinel: auth.failed</description>
+  </rule>
+
+  <rule id="100714" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^input\.suspicious$</field>
+    <description>MASAR Sentinel: input.suspicious</description>
+  </rule>
+
+  <rule id="100715" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^mfa\.failed$</field>
+    <description>MASAR Sentinel: mfa.failed</description>
+  </rule>
+
+  <rule id="100716" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^privilege\.tamper$</field>
+    <description>MASAR Sentinel: privilege.tamper</description>
+  </rule>
+
+  <rule id="100717" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^session\.replayed$</field>
+    <description>MASAR Sentinel: session.replayed</description>
+  </rule>
+
+  <rule id="100718" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^audit\.chain_broken$</field>
+    <description>MASAR Sentinel: audit.chain_broken</description>
+  </rule>
+
+  <rule id="100719" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^redirect\.blocked$</field>
+    <description>MASAR Sentinel: redirect.blocked</description>
+  </rule>
+
+  <rule id="100750" level="8">
+    <if_sid>100710</if_sid>
+    <description>DET-01 Access boundary enforced</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>det-01,</group>
+  </rule>
+
+  <rule id="100751" level="8">
+    <if_sid>100711</if_sid>
+    <description>DET-02 Request integrity enforced</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>det-02,</group>
+  </rule>
+
+  <rule id="100752" level="8">
+    <if_sid>100712</if_sid>
+    <description>DET-03 Sign-in throttle activated</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>det-03,</group>
+  </rule>
+
+  <rule id="100753" level="11" frequency="4" timeframe="300">
+    <if_matched_sid>100713</if_matched_sid>
+    <same_field>source.ip</same_field>
+    <different_field>masar.detail.username</different_field>
+    <description>DET-04 Password spraying pattern: 4 or more within 5 minutes</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>det-04,</group>
+  </rule>
+
+  <rule id="100754" level="11" frequency="3" timeframe="120">
+    <if_matched_sid>100710</if_matched_sid>
+    <same_field>user.id</same_field>
+    <description>DET-05 Object enumeration burst: 3 or more within 2 minutes</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>det-05,</group>
+  </rule>
+
+  <rule id="100755" level="11">
+    <if_sid>100714</if_sid>
+    <description>DET-06 Injection payload observed</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>det-06,</group>
+  </rule>
+
+  <rule id="100756" level="11" frequency="3" timeframe="300">
+    <if_matched_sid>100715</if_matched_sid>
+    <same_field>user.id</same_field>
+    <description>DET-07 Second factor failures: 3 or more within 5 minutes</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>det-07,</group>
+  </rule>
+
+  <rule id="100757" level="14">
+    <if_sid>100716</if_sid>
+    <description>DET-08 Privilege tampering attempt</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>det-08,</group>
+  </rule>
+
+  <rule id="100758" level="11">
+    <if_sid>100717</if_sid>
+    <description>DET-09 Revoked session replayed</description>
+    <mitre>
+      <id>T1550.004</id>
+    </mitre>
+    <group>det-09,</group>
+  </rule>
+
+  <rule id="100759" level="14">
+    <if_sid>100718</if_sid>
+    <description>DET-10 Audit ledger integrity failure</description>
+    <mitre>
+      <id>T1070</id>
+    </mitre>
+    <group>det-10,</group>
+  </rule>
+
+  <rule id="100760" level="5">
+    <if_sid>100719</if_sid>
+    <description>DET-11 Off-site redirect blocked</description>
+    <mitre>
+      <id>T1566.002</id>
+    </mitre>
+    <group>det-11,</group>
+  </rule>
+
+</group>

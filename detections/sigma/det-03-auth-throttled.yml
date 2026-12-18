@@ -1,0 +1,23 @@
+title: MASAR Sentinel DET-03 - Sign-in throttle activated
+id: ae3f7d0e-e89c-578c-86e0-affb7208cef9
+status: test
+description: An account or client exhausted its failed sign-in budget.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abood Dmour
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1110.001
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: auth.throttled
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: medium

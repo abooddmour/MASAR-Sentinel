@@ -1,0 +1,610 @@
+{
+  "version": 2,
+  "tool": "MASAR Sentinel purple run",
+  "sentinel": "2.0.0",
+  "commit": "060cab8077499d0d64de3ba5ed7f20707f03f755",
+  "started": "2026-12-18T07:01:44+00:00",
+  "finished": "2026-12-18T07:01:49+00:00",
+  "method": "OWASP WSTG 4.2 test cases, executed in-process against disposable SQLite laboratories",
+  "summary": {
+    "total": 10,
+    "range_exploited": 10,
+    "hardened_blocked": 10,
+    "hardened_detected": 10,
+    "defences_total": 3,
+    "defences_held": 3,
+    "passed": true
+  },
+  "scenarios": [
+    {
+      "code": "V-01",
+      "title": "SQL injection in record search",
+      "wstg": "WSTG-INPV-05",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021",
+      "control": "Bound parameters and literal matching",
+      "range": {
+        "request": "GET /records?q=zz')) OR 1=1 --",
+        "http": 200,
+        "flag_in_response": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "GET /records?q=zz')) OR 1=1 --",
+        "http": 200,
+        "flag_in_response": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 1,
+            "rule": "DET-06",
+            "severity": "High",
+            "technique": "T1190",
+            "hits": 1
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-06"
+      ],
+      "detected_rules": [
+        "DET-06"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-02",
+      "title": "Insecure direct object reference",
+      "wstg": "WSTG-ATHZ-04",
+      "cwe": "CWE-639",
+      "owasp": "A01:2021",
+      "control": "Server-side ownership check",
+      "range": {
+        "request": "GET /records/3..5 as analyst",
+        "http": [
+          200,
+          200,
+          200
+        ],
+        "flag_in_response": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "GET /records/3..5 as analyst",
+        "http": [
+          403,
+          403,
+          403
+        ],
+        "flag_in_response": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 2,
+            "rule": "DET-01",
+            "severity": "Medium",
+            "technique": "T1190",
+            "hits": 3
+          },
+          {
+            "id": 3,
+            "rule": "DET-05",
+            "severity": "High",
+            "technique": "T1190",
+            "hits": 3
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-01",
+        "DET-05"
+      ],
+      "detected_rules": [
+        "DET-01",
+        "DET-05"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-03",
+      "title": "Stored cross-site scripting",
+      "wstg": "WSTG-INPV-02",
+      "cwe": "CWE-79",
+      "owasp": "A03:2021",
+      "control": "Context-aware escaping and a script-free CSP",
+      "range": {
+        "request": "POST /records/new with a script in the summary, then GET the record",
+        "http": 200,
+        "rendered_unescaped": true,
+        "csp_allows_inline": true,
+        "readable_cookie_holds_flag": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "POST /records/new with a script in the summary, then GET the record",
+        "http": 200,
+        "rendered_unescaped": false,
+        "csp_allows_inline": false,
+        "readable_cookie_holds_flag": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 4,
+            "rule": "DET-06",
+            "severity": "High",
+            "technique": "T1190",
+            "hits": 1
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-06"
+      ],
+      "detected_rules": [
+        "DET-06"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-04",
+      "title": "Cross-site request forgery",
+      "wstg": "WSTG-SESS-05",
+      "cwe": "CWE-352",
+      "owasp": "A01:2021",
+      "control": "Per-session token with constant-time comparison",
+      "range": {
+        "request": "POST /account without the anti-forgery token",
+        "http": 303,
+        "profile_changed": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "POST /account without the anti-forgery token",
+        "http": 403,
+        "profile_changed": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 5,
+            "rule": "DET-02",
+            "severity": "Medium",
+            "technique": "T1190",
+            "hits": 1
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-02"
+      ],
+      "detected_rules": [
+        "DET-02"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-05",
+      "title": "Unlimited password guessing",
+      "wstg": "WSTG-ATHN-03",
+      "cwe": "CWE-307",
+      "owasp": "A07:2021",
+      "control": "Per-account and per-client sign-in budget",
+      "range": {
+        "request": "POST /login x14 from the range wordlist",
+        "http_counts": {
+          "303": 1,
+          "401": 13
+        },
+        "correct_guess_position": 14,
+        "signed_in_and_read_flag": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "POST /login x30 from the range wordlist",
+        "http_counts": {
+          "401": 5,
+          "429": 25
+        },
+        "correct_guess_position": 22,
+        "signed_in_and_read_flag": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 6,
+            "rule": "DET-03",
+            "severity": "Medium",
+            "technique": "T1110.001",
+            "hits": 25
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-03"
+      ],
+      "detected_rules": [
+        "DET-03"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-06",
+      "title": "Username enumeration",
+      "wstg": "WSTG-IDNT-04",
+      "cwe": "CWE-204",
+      "owasp": "A07:2021",
+      "control": "Uniform failure response and dummy hash",
+      "range": {
+        "request": "POST /login for two real and two unknown usernames",
+        "responses": {
+          "demo-admin": "401 Incorrect password for this account.",
+          "no-such-user": "401 No account is registered as \u201cno-such-user\u201d.",
+          "demo-analyst": "401 Incorrect password for this account.",
+          "ghost-account": "401 No account is registered as \u201cghost-account\u201d."
+        },
+        "real_and_unknown_distinguishable": true,
+        "exploited": true,
+        "incidents": [
+          {
+            "id": 1,
+            "rule": "DET-04",
+            "severity": "High",
+            "technique": "T1110.003",
+            "hits": 4
+          }
+        ],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "POST /login for two real and two unknown usernames",
+        "responses": {
+          "demo-admin": "401 Sign-in failed.",
+          "no-such-user": "401 Sign-in failed.",
+          "demo-analyst": "401 Sign-in failed.",
+          "ghost-account": "401 Sign-in failed."
+        },
+        "real_and_unknown_distinguishable": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 7,
+            "rule": "DET-04",
+            "severity": "High",
+            "technique": "T1110.003",
+            "hits": 4
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-04"
+      ],
+      "detected_rules": [
+        "DET-04"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-07",
+      "title": "Open redirect after sign-in",
+      "wstg": "WSTG-CLNT-04",
+      "cwe": "CWE-601",
+      "owasp": "A01:2021",
+      "control": "Same-origin relative path allow-list",
+      "range": {
+        "request": "POST /login with next=https://phish.invalid/welcome",
+        "http": 303,
+        "location": "https://phish.invalid/welcome",
+        "left_the_origin": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "POST /login with next=https://phish.invalid/welcome",
+        "http": 303,
+        "location": "/",
+        "left_the_origin": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 8,
+            "rule": "DET-11",
+            "severity": "Low",
+            "technique": "T1566.002",
+            "hits": 1
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-11"
+      ],
+      "detected_rules": [
+        "DET-11"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-08",
+      "title": "Path traversal in the document library",
+      "wstg": "WSTG-ATHZ-01",
+      "cwe": "CWE-22",
+      "owasp": "A01:2021",
+      "control": "Exact-name allow-list instead of file paths",
+      "range": {
+        "request": "GET /documents/open?name=../restricted/escrow-keys.txt",
+        "http": 200,
+        "flag_in_response": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "GET /documents/open?name=../restricted/escrow-keys.txt",
+        "http": 404,
+        "flag_in_response": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 9,
+            "rule": "DET-06",
+            "severity": "High",
+            "technique": "T1190",
+            "hits": 1
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-06"
+      ],
+      "detected_rules": [
+        "DET-06"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-10",
+      "title": "Verbose database errors",
+      "wstg": "WSTG-ERRH-01",
+      "cwe": "CWE-209",
+      "owasp": "A05:2021",
+      "control": "Generic error envelope with a request ID",
+      "range": {
+        "request": "GET /records?sort=title'",
+        "http": 500,
+        "driver_error_disclosed": true,
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "GET /records?sort=title'",
+        "http": 200,
+        "driver_error_disclosed": false,
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 10,
+            "rule": "DET-06",
+            "severity": "High",
+            "technique": "T1190",
+            "hits": 1
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-06"
+      ],
+      "detected_rules": [
+        "DET-06"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "V-09",
+      "title": "Mass assignment of the role field",
+      "wstg": "WSTG-ATHZ-03",
+      "cwe": "CWE-915",
+      "owasp": "A01:2021",
+      "control": "Explicit field allow-list on profile updates",
+      "range": {
+        "request": "POST /account with role=administrator",
+        "http": 303,
+        "stored_role": "administrator",
+        "exploited": true,
+        "incidents": [],
+        "objective_recorded": true
+      },
+      "hardened": {
+        "request": "POST /account with role=administrator",
+        "http": 303,
+        "stored_role": "analyst",
+        "exploited": false,
+        "incidents": [
+          {
+            "id": 11,
+            "rule": "DET-08",
+            "severity": "Critical",
+            "technique": "T1098",
+            "hits": 1
+          }
+        ],
+        "objective_recorded": false
+      },
+      "expected_rules": [
+        "DET-08"
+      ],
+      "detected_rules": [
+        "DET-08"
+      ],
+      "verdict": "pass"
+    }
+  ],
+  "defences": [
+    {
+      "code": "D-01",
+      "title": "Second-factor guessing",
+      "request": "Five wrong one-time codes after a correct password",
+      "http": [
+        401,
+        401,
+        401,
+        401,
+        303
+      ],
+      "session_revoked": true,
+      "incidents": [
+        {
+          "id": 12,
+          "rule": "DET-07",
+          "severity": "High",
+          "technique": "T1110",
+          "hits": 5
+        }
+      ],
+      "expected_rules": [
+        "DET-07"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "D-02",
+      "title": "Revoked session replay",
+      "request": "Replay a signed-out session cookie from another client",
+      "http": 302,
+      "incidents": [
+        {
+          "id": 13,
+          "rule": "DET-09",
+          "severity": "High",
+          "technique": "T1550.004",
+          "hits": 1
+        }
+      ],
+      "expected_rules": [
+        "DET-09"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "code": "D-03",
+      "title": "Audit ledger tampering",
+      "request": "Edit one stored audit event, then verify the chain",
+      "first_broken_seq": 12,
+      "http": 303,
+      "incidents": [
+        {
+          "id": 14,
+          "rule": "DET-10",
+          "severity": "Critical",
+          "technique": "T1070",
+          "hits": 1
+        }
+      ],
+      "expected_rules": [
+        "DET-10"
+      ],
+      "verdict": "pass"
+    }
+  ],
+  "ledgers": {
+    "range": {
+      "events": 56,
+      "intact": true,
+      "first_broken_seq": null,
+      "head_seq": 56,
+      "head_hash": "6ed94d5f29cb8f9028b8c5a2e1816a51975588b76e692e77b38f1036928eac8c"
+    },
+    "hardened": {
+      "events": 12,
+      "intact": false,
+      "first_broken_seq": 12,
+      "head_seq": 67,
+      "head_hash": "eae8020a434bd6ce50faa4861019f9c70a1c0a7da2687fbf8ea19e73324e218c"
+    }
+  },
+  "rules": {
+    "DET-01": {
+      "title": "Access boundary enforced",
+      "technique": "T1190",
+      "tactic": "Initial Access",
+      "severity": "Medium"
+    },
+    "DET-02": {
+      "title": "Request integrity enforced",
+      "technique": "T1190",
+      "tactic": "Initial Access",
+      "severity": "Medium"
+    },
+    "DET-03": {
+      "title": "Sign-in throttle activated",
+      "technique": "T1110.001",
+      "tactic": "Credential Access",
+      "severity": "Medium"
+    },
+    "DET-04": {
+      "title": "Password spraying pattern",
+      "technique": "T1110.003",
+      "tactic": "Credential Access",
+      "severity": "High"
+    },
+    "DET-05": {
+      "title": "Object enumeration burst",
+      "technique": "T1190",
+      "tactic": "Discovery",
+      "severity": "High"
+    },
+    "DET-06": {
+      "title": "Injection payload observed",
+      "technique": "T1190",
+      "tactic": "Initial Access",
+      "severity": "High"
+    },
+    "DET-07": {
+      "title": "Second factor failures",
+      "technique": "T1110",
+      "tactic": "Credential Access",
+      "severity": "High"
+    },
+    "DET-08": {
+      "title": "Privilege tampering attempt",
+      "technique": "T1098",
+      "tactic": "Privilege Escalation",
+      "severity": "Critical"
+    },
+    "DET-09": {
+      "title": "Revoked session replayed",
+      "technique": "T1550.004",
+      "tactic": "Defense Evasion",
+      "severity": "High"
+    },
+    "DET-10": {
+      "title": "Audit ledger integrity failure",
+      "technique": "T1070",
+      "tactic": "Defense Evasion",
+      "severity": "Critical"
+    },
+    "DET-11": {
+      "title": "Off-site redirect blocked",
+      "technique": "T1566.002",
+      "tactic": "Initial Access",
+      "severity": "Low"
+    }
+  }
+}

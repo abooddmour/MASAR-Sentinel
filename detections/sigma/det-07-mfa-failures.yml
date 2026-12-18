@@ -1,0 +1,41 @@
+title: MASAR Sentinel DET-07 base event - mfa.failed
+id: 851134ac-5080-5f20-8e22-4f8b8dccfa54
+name: masar_det_07_base
+status: test
+description: Three wrong one-time codes for the same account within five minutes.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abood Dmour
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1110
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: mfa.failed
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: high
+---
+title: MASAR Sentinel DET-07 - Second factor failures
+id: e66f331a-2462-5e45-b10d-e915ba4ae588
+status: test
+description: Three wrong one-time codes for the same account within five minutes.
+author: Abood Dmour
+date: 2026-12-18
+correlation:
+    type: event_count
+    rules:
+        - masar_det_07_base
+    group-by:
+        - user.id
+    timespan: 5m
+    condition:
+        gte: 3
+level: high

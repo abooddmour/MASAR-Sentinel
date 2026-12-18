@@ -1,0 +1,23 @@
+title: MASAR Sentinel DET-06 - Injection payload observed
+id: 87849949-620d-5620-8579-2073fb0ded3b
+status: test
+description: Request input matched an SQL injection, script, traversal or template signature.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abood Dmour
+date: 2026-12-18
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: input.suspicious
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: high

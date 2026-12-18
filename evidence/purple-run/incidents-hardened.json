@@ -1,0 +1,156 @@
+[
+  {
+    "id": 1,
+    "rule": "DET-06",
+    "title": "Injection payload observed",
+    "severity": "High",
+    "technique": "T1190",
+    "group_key": "127.0.0.1|ua:3e4568e5",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:45.425+00:00"
+  },
+  {
+    "id": 2,
+    "rule": "DET-01",
+    "title": "Access boundary enforced",
+    "severity": "Medium",
+    "technique": "T1190",
+    "group_key": "user:2",
+    "hits": 3,
+    "state": "New",
+    "opened": "2026-12-18T07:01:45.654+00:00"
+  },
+  {
+    "id": 3,
+    "rule": "DET-05",
+    "title": "Object enumeration burst",
+    "severity": "High",
+    "technique": "T1190",
+    "group_key": "user:2",
+    "hits": 3,
+    "state": "New",
+    "opened": "2026-12-18T07:01:45.663+00:00"
+  },
+  {
+    "id": 4,
+    "rule": "DET-06",
+    "title": "Injection payload observed",
+    "severity": "High",
+    "technique": "T1190",
+    "group_key": "127.0.0.1|ua:28216950",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:45.884+00:00"
+  },
+  {
+    "id": 5,
+    "rule": "DET-02",
+    "title": "Request integrity enforced",
+    "severity": "Medium",
+    "technique": "T1190",
+    "group_key": "127.0.0.1|ua:511b5bb2",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:46.082+00:00"
+  },
+  {
+    "id": 6,
+    "rule": "DET-03",
+    "title": "Sign-in throttle activated",
+    "severity": "Medium",
+    "technique": "T1110.001",
+    "group_key": "127.0.0.1|ua:56478f41",
+    "hits": 25,
+    "state": "New",
+    "opened": "2026-12-18T07:01:47.883+00:00"
+  },
+  {
+    "id": 7,
+    "rule": "DET-04",
+    "title": "Password spraying pattern",
+    "severity": "High",
+    "technique": "T1110.003",
+    "group_key": "127.0.0.1|ua:377b9111",
+    "hits": 4,
+    "state": "New",
+    "opened": "2026-12-18T07:01:48.767+00:00"
+  },
+  {
+    "id": 8,
+    "rule": "DET-11",
+    "title": "Off-site redirect blocked",
+    "severity": "Low",
+    "technique": "T1566.002",
+    "group_key": "127.0.0.1|ua:c5553eeb",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:48.949+00:00"
+  },
+  {
+    "id": 9,
+    "rule": "DET-06",
+    "title": "Injection payload observed",
+    "severity": "High",
+    "technique": "T1190",
+    "group_key": "127.0.0.1|ua:13dac277",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:49.149+00:00"
+  },
+  {
+    "id": 10,
+    "rule": "DET-06",
+    "title": "Injection payload observed",
+    "severity": "High",
+    "technique": "T1190",
+    "group_key": "127.0.0.1|ua:ed300dec",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:49.349+00:00"
+  },
+  {
+    "id": 11,
+    "rule": "DET-08",
+    "title": "Privilege tampering attempt",
+    "severity": "Critical",
+    "technique": "T1098",
+    "group_key": "user:2",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:49.578+00:00"
+  },
+  {
+    "id": 12,
+    "rule": "DET-07",
+    "title": "Second factor failures",
+    "severity": "High",
+    "technique": "T1110",
+    "group_key": "user:1",
+    "hits": 5,
+    "state": "New",
+    "opened": "2026-12-18T07:01:49.685+00:00"
+  },
+  {
+    "id": 13,
+    "rule": "DET-09",
+    "title": "Revoked session replayed",
+    "severity": "High",
+    "technique": "T1550.004",
+    "group_key": "127.0.0.1|ua:9de80afa",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:49.793+00:00"
+  },
+  {
+    "id": 14,
+    "rule": "DET-10",
+    "title": "Audit ledger integrity failure",
+    "severity": "Critical",
+    "technique": "T1070",
+    "group_key": "user:1",
+    "hits": 1,
+    "state": "New",
+    "opened": "2026-12-18T07:01:49.900+00:00"
+  }
+]

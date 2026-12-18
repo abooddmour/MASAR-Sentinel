@@ -15,7 +15,7 @@
 <div class="table-wrap spaced">
   {% if rows %}
   <table><thead><tr><th>Title</th><th>State</th>{% if g.user.role == "administrator" or is_range %}<th>Owner</th>{% endif %}<th>Updated (UTC)</th></tr></thead><tbody>
-    {% for row in rows %}<tr><td><a href="{{ url_for('workspace.record', record_id=row.id) }}">{{ row.title }}</a></td>
+    {% for row in rows %}<tr><td><a href="{{ url_for('workspace.record', record_id=row.id) }}">{{ row.title }}</a><br><span class="muted">{{ row.summary|truncate(140) }}</span></td>
       <td><span class="tag">{{ row.state }}</span></td>
       {% if g.user.role == "administrator" or is_range %}<td>{{ row.username }}</td>{% endif %}
       <td>{{ row.updated_at[:16]|replace("T", " ") }}</td></tr>{% endfor %}

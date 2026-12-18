@@ -181,7 +181,8 @@ def safe_next(value, fallback="workspace.dashboard"):
         return url_for(fallback)
     if weak("V-07"):
         if urlsplit(value).netloc:
-            objective("V-07", target=urlsplit(value).netloc[:80])
+            with db():
+                objective("V-07", target=urlsplit(value).netloc[:80])
         return value
     parts = urlsplit(value)
     if (value.startswith("/") and not value.startswith("//") and "\\" not in value
