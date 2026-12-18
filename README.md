@@ -33,7 +33,7 @@ The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `pu
 | V-02 | Insecure direct object reference | A01 Broken Access Control | Server-side ownership check | DET-01, DET-05 |
 | V-03 | Stored cross-site scripting | A05 Injection | Context-aware escaping, script-free CSP | DET-06 |
 | V-04 | Cross-site request forgery | A01 Broken Access Control | Per-session token, constant-time compare | DET-02 |
-| V-05 | Unlimited password guessing | A07 Authentication Failures | Per-account and per-client budget | DET-03 |
+| V-05 | Unlimited password guessing | A07 Authentication Failures | Per-account and per-address budget | DET-03 |
 | V-06 | Username enumeration | A07 Authentication Failures | Uniform failure and dummy hash | DET-04 |
 | V-07 | Open redirect after sign-in | A01 Broken Access Control | Same-origin relative path allow-list | DET-11 |
 | V-08 | Path traversal in the document library | A01 Broken Access Control | Exact-name allow-list | DET-06 |

@@ -31,7 +31,7 @@ def current_step(now=None):
 def verify(secret, code, last_step, now=None):
     """Return the matched step, or None. Steps at or before last_step are refused (no replay)."""
     code = (code or "").strip().replace(" ", "")
-    if not (code.isdigit() and len(code) == DIGITS):
+    if not (code.isascii() and code.isdigit() and len(code) == DIGITS):
         return None
     step = current_step(now)
     for candidate in (step - 1, step, step + 1):

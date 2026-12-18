@@ -1,5 +1,7 @@
 """Runtime settings, editions and the training-range vulnerability catalogue."""
 
+import hashlib
+import hmac
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,13 +69,23 @@ WEAKNESSES = (
 WEAKNESS_CODES = tuple(item.code for item in WEAKNESSES)
 
 
+def _edition_secret(edition):
+    """Derive a separate signing key per edition, so a range cookie never verifies on the hardened app."""
+    secret = os.environ.get("MASAR_SECRET")
+    if not secret:
+        return None
+    if len(secret) < 32:
+        raise RuntimeError("MASAR_SECRET must contain at least 32 characters")
+    return hmac.new(secret.encode(), f"masar-sentinel/{edition}".encode(), hashlib.sha256).hexdigest()
+
+
 def defaults(edition):
     data = Path(os.environ.get("MASAR_DATA_DIR", ROOT / "instance" / edition))
     return {
         "EDITION": edition,
         "DATA_DIR": data,
         "EVIDENCE_DIR": Path(os.environ.get("MASAR_EVIDENCE_DIR", ROOT / "evidence" / "purple-run")),
-        "SECRET_KEY": os.environ.get("MASAR_SECRET"),
+        "SECRET_KEY": _edition_secret(edition),
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Strict",
         "SESSION_COOKIE_NAME": f"masar_{edition}",

@@ -5,10 +5,10 @@
     "title": "Injection payload observed",
     "severity": "High",
     "technique": "T1190",
-    "group_key": "127.0.0.1|ua:3e4568e5",
-    "hits": 1,
+    "group_key": "127.0.0.1",
+    "hits": 4,
     "state": "New",
-    "opened": "2026-12-18T07:20:38.900+00:00"
+    "opened": "2026-12-18T07:28:55.119+00:00"
   },
   {
     "id": 2,
@@ -19,7 +19,7 @@
     "group_key": "user:2",
     "hits": 3,
     "state": "New",
-    "opened": "2026-12-18T07:20:39.124+00:00"
+    "opened": "2026-12-18T07:28:55.330+00:00"
   },
   {
     "id": 3,
@@ -30,87 +30,54 @@
     "group_key": "user:2",
     "hits": 3,
     "state": "New",
-    "opened": "2026-12-18T07:20:39.132+00:00"
+    "opened": "2026-12-18T07:28:55.337+00:00"
   },
   {
     "id": 4,
-    "rule": "DET-06",
-    "title": "Injection payload observed",
-    "severity": "High",
-    "technique": "T1190",
-    "group_key": "127.0.0.1|ua:28216950",
-    "hits": 1,
-    "state": "New",
-    "opened": "2026-12-18T07:20:39.327+00:00"
-  },
-  {
-    "id": 5,
     "rule": "DET-02",
     "title": "Request integrity enforced",
     "severity": "Medium",
     "technique": "T1190",
-    "group_key": "127.0.0.1|ua:511b5bb2",
+    "group_key": "127.0.0.1",
     "hits": 1,
     "state": "New",
-    "opened": "2026-12-18T07:20:39.516+00:00"
+    "opened": "2026-12-18T07:28:55.770+00:00"
   },
   {
-    "id": 6,
+    "id": 5,
     "rule": "DET-03",
     "title": "Sign-in throttle activated",
     "severity": "Medium",
     "technique": "T1110.001",
-    "group_key": "127.0.0.1|ua:56478f41",
+    "group_key": "127.0.0.1",
     "hits": 25,
     "state": "New",
-    "opened": "2026-12-18T07:20:41.726+00:00"
+    "opened": "2026-12-18T07:28:57.949+00:00"
   },
   {
-    "id": 7,
+    "id": 6,
     "rule": "DET-04",
     "title": "Password spraying pattern",
     "severity": "High",
     "technique": "T1110.003",
-    "group_key": "127.0.0.1|ua:377b9111",
-    "hits": 4,
+    "group_key": "127.0.0.1",
+    "hits": 5,
     "state": "New",
-    "opened": "2026-12-18T07:20:42.531+00:00"
+    "opened": "2026-12-18T07:28:58.714+00:00"
   },
   {
-    "id": 8,
+    "id": 7,
     "rule": "DET-11",
     "title": "Off-site redirect blocked",
     "severity": "Low",
     "technique": "T1566.002",
-    "group_key": "127.0.0.1|ua:c5553eeb",
+    "group_key": "127.0.0.1",
     "hits": 1,
     "state": "New",
-    "opened": "2026-12-18T07:20:42.729+00:00"
+    "opened": "2026-12-18T07:28:59.060+00:00"
   },
   {
-    "id": 9,
-    "rule": "DET-06",
-    "title": "Injection payload observed",
-    "severity": "High",
-    "technique": "T1190",
-    "group_key": "127.0.0.1|ua:13dac277",
-    "hits": 1,
-    "state": "New",
-    "opened": "2026-12-18T07:20:42.930+00:00"
-  },
-  {
-    "id": 10,
-    "rule": "DET-06",
-    "title": "Injection payload observed",
-    "severity": "High",
-    "technique": "T1190",
-    "group_key": "127.0.0.1|ua:ed300dec",
-    "hits": 1,
-    "state": "New",
-    "opened": "2026-12-18T07:20:43.129+00:00"
-  },
-  {
-    "id": 11,
+    "id": 8,
     "rule": "DET-08",
     "title": "Privilege tampering attempt",
     "severity": "Critical",
@@ -118,10 +85,10 @@
     "group_key": "user:2",
     "hits": 1,
     "state": "New",
-    "opened": "2026-12-18T07:20:43.328+00:00"
+    "opened": "2026-12-18T07:28:59.741+00:00"
   },
   {
-    "id": 12,
+    "id": 9,
     "rule": "DET-07",
     "title": "Second factor failures",
     "severity": "High",
@@ -129,21 +96,21 @@
     "group_key": "user:1",
     "hits": 5,
     "state": "New",
-    "opened": "2026-12-18T07:20:43.438+00:00"
+    "opened": "2026-12-18T07:28:59.874+00:00"
   },
   {
-    "id": 13,
+    "id": 10,
     "rule": "DET-09",
     "title": "Revoked session replayed",
     "severity": "High",
     "technique": "T1550.004",
-    "group_key": "127.0.0.1|ua:9de80afa",
+    "group_key": "127.0.0.1",
     "hits": 1,
     "state": "New",
-    "opened": "2026-12-18T07:20:43.552+00:00"
+    "opened": "2026-12-18T07:29:00.005+00:00"
   },
   {
-    "id": 14,
+    "id": 11,
     "rule": "DET-10",
     "title": "Audit ledger integrity failure",
     "severity": "Critical",
@@ -151,6 +118,6 @@
     "group_key": "user:1",
     "hits": 1,
     "state": "New",
-    "opened": "2026-12-18T07:20:43.647+00:00"
+    "opened": "2026-12-18T07:29:00.124+00:00"
   }
 ]

@@ -22,6 +22,13 @@ A rebuild around one question: does each defence stop the attack, and does someo
 - CI on Ubuntu and Windows with Python 3.12 and 3.13, the purple run, a dependency audit, and console screenshots with an axe accessibility scan.
 - Universal hashed lock file generated from `requirements.in`.
 
+### Security review fixes
+
+- The second-factor guess budget now follows the account across sessions (ten wrong codes in 15 minutes), and the per-session count is incremented atomically under the write lock.
+- The sign-in budget and the spraying rule key on the client address only; a rotated User-Agent no longer buys a fresh budget.
+- Each data directory is stamped with its edition and refused by the other one, and `MASAR_SECRET` is split into one key per edition.
+- One-time codes written with non-ASCII digits are refused instead of raising a server error.
+
 ### Changed
 
 - The single `sentinel.py` module became the `sentinel` package with views split by area.

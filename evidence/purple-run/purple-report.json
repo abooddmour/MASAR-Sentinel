@@ -2,9 +2,9 @@
   "version": 2,
   "tool": "MASAR Sentinel purple run",
   "sentinel": "2.0.0",
-  "commit": "53a4b997bdd435ea6746aa2963c3f9d99f2f463f",
-  "started": "2026-12-18T07:20:38+00:00",
-  "finished": "2026-12-18T07:20:43+00:00",
+  "commit": "4d7a24403e73d843f870f7eac0a6ff9f11d978a9",
+  "started": "2026-12-18T07:28:54+00:00",
+  "finished": "2026-12-18T07:29:00+00:00",
   "method": "OWASP WSTG 4.2 test cases, executed in-process against disposable SQLite laboratories",
   "summary": {
     "total": 10,
@@ -137,11 +137,11 @@
         "exploited": false,
         "incidents": [
           {
-            "id": 4,
+            "id": 1,
             "rule": "DET-06",
             "severity": "High",
             "technique": "T1190",
-            "hits": 1
+            "hits": 2
           }
         ],
         "objective_recorded": false
@@ -176,7 +176,7 @@
         "exploited": false,
         "incidents": [
           {
-            "id": 5,
+            "id": 4,
             "rule": "DET-02",
             "severity": "Medium",
             "technique": "T1190",
@@ -201,12 +201,12 @@
       "owasp": "A07:2025",
       "control": "Per-account and per-client sign-in budget",
       "range": {
-        "request": "POST /login x20 from the range wordlist",
+        "request": "POST /login x16 from the range wordlist",
         "http_counts": {
           "303": 1,
-          "401": 19
+          "401": 15
         },
-        "correct_guess_position": 20,
+        "correct_guess_position": 16,
         "signed_in_and_read_flag": true,
         "exploited": true,
         "incidents": [],
@@ -218,12 +218,12 @@
           "401": 5,
           "429": 25
         },
-        "correct_guess_position": 15,
+        "correct_guess_position": 20,
         "signed_in_and_read_flag": false,
         "exploited": false,
         "incidents": [
           {
-            "id": 6,
+            "id": 5,
             "rule": "DET-03",
             "severity": "Medium",
             "technique": "T1110.001",
@@ -263,7 +263,7 @@
             "rule": "DET-04",
             "severity": "High",
             "technique": "T1110.003",
-            "hits": 4
+            "hits": 5
           }
         ],
         "objective_recorded": true
@@ -280,11 +280,11 @@
         "exploited": false,
         "incidents": [
           {
-            "id": 7,
+            "id": 6,
             "rule": "DET-04",
             "severity": "High",
             "technique": "T1110.003",
-            "hits": 4
+            "hits": 5
           }
         ],
         "objective_recorded": false
@@ -321,7 +321,7 @@
         "exploited": false,
         "incidents": [
           {
-            "id": 8,
+            "id": 7,
             "rule": "DET-11",
             "severity": "Low",
             "technique": "T1566.002",
@@ -360,11 +360,11 @@
         "exploited": false,
         "incidents": [
           {
-            "id": 9,
+            "id": 1,
             "rule": "DET-06",
             "severity": "High",
             "technique": "T1190",
-            "hits": 1
+            "hits": 3
           }
         ],
         "objective_recorded": false
@@ -399,11 +399,11 @@
         "exploited": false,
         "incidents": [
           {
-            "id": 10,
+            "id": 1,
             "rule": "DET-06",
             "severity": "High",
             "technique": "T1190",
-            "hits": 1
+            "hits": 4
           }
         ],
         "objective_recorded": false
@@ -438,7 +438,7 @@
         "exploited": false,
         "incidents": [
           {
-            "id": 11,
+            "id": 8,
             "rule": "DET-08",
             "severity": "Critical",
             "technique": "T1098",
@@ -471,7 +471,7 @@
       "session_revoked": true,
       "incidents": [
         {
-          "id": 12,
+          "id": 9,
           "rule": "DET-07",
           "severity": "High",
           "technique": "T1110",
@@ -490,7 +490,7 @@
       "http": 302,
       "incidents": [
         {
-          "id": 13,
+          "id": 10,
           "rule": "DET-09",
           "severity": "High",
           "technique": "T1550.004",
@@ -510,7 +510,7 @@
       "http": 303,
       "incidents": [
         {
-          "id": 14,
+          "id": 11,
           "rule": "DET-10",
           "severity": "Critical",
           "technique": "T1070",
@@ -525,18 +525,18 @@
   ],
   "ledgers": {
     "range": {
-      "events": 68,
+      "events": 60,
       "intact": true,
       "first_broken_seq": null,
-      "head_seq": 68,
-      "head_hash": "1b96d7d9f9081f6613e57964e601618a88d64cec0aecc77e285305cc273f1ab1"
+      "head_seq": 60,
+      "head_hash": "4cc43e6da14918c19f96fd2b0fbb091aa00aa1d199b464437c6cb354d653d699"
     },
     "hardened": {
       "events": 67,
       "intact": false,
       "first_broken_seq": 53,
       "head_seq": 67,
-      "head_hash": "c707dd7249a5c6322f35ed196659b7fd49c3f73312acac15969f7e207caebd22"
+      "head_hash": "c78d03f38bc0bec87b9df56f6a1b13c15972f21ec5331c8bb3293c57995279d4"
     }
   },
   "rules": {

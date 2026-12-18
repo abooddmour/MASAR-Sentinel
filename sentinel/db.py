@@ -94,20 +94,32 @@ def db():
     return g.db
 
 
-def initialise(path):
-    with connect(path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if "audit" in tables:
-            columns = {row[1] for row in connection.execute("PRAGMA table_info(audit)")}
-            if "seq" not in columns:
-                raise RuntimeError(
-                    "This data directory was created by Sentinel 1.x. Choose a new MASAR_DATA_DIR for 2.x."
-                )
-        connection.executescript(SCHEMA)
-        connection.execute(
-            "INSERT OR IGNORE INTO meta VALUES ('schema_version', ?)", (str(SCHEMA_VERSION),)
-        )
-    connection.close()
+def initialise(path, edition=None):
+    connection = connect(path)
+    try:
+        with connection:
+            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if "audit" in tables:
+                columns = {row[1] for row in connection.execute("PRAGMA table_info(audit)")}
+                if "seq" not in columns:
+                    raise RuntimeError(
+                        "This data directory was created by Sentinel 1.x. Choose a new MASAR_DATA_DIR for 2.x."
+                    )
+            connection.executescript(SCHEMA)
+            connection.execute(
+                "INSERT OR IGNORE INTO meta VALUES ('schema_version', ?)", (str(SCHEMA_VERSION),)
+            )
+            if edition:
+                # One data directory belongs to one edition, so the range can never open hardened data.
+                connection.execute("INSERT OR IGNORE INTO meta VALUES ('edition', ?)", (edition,))
+                owner = connection.execute("SELECT value FROM meta WHERE key = 'edition'").fetchone()[0]
+                if owner != edition:
+                    raise RuntimeError(
+                        f"This data directory belongs to the {owner} edition. "
+                        f"Give the {edition} edition its own MASAR_DATA_DIR."
+                    )
+    finally:
+        connection.close()
 
 
 def close(_error=None):

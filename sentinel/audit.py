@@ -30,10 +30,11 @@ def row_hash(previous, row):
 
 
 def client_key():
+    # The address alone: a User-Agent is chosen by the client, so mixing it in would let one
+    # client split itself into many and escape the sign-in budget and the spraying rule.
     if not has_request_context():
         return "local-cli"
-    agent = hashlib.sha256(request.headers.get("User-Agent", "").encode()).hexdigest()[:8]
-    return f"{request.remote_addr}|ua:{agent}"
+    return request.remote_addr or "-"
 
 
 def record(event, outcome, resource="-", detail=None, connection=None):

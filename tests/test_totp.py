@@ -24,7 +24,7 @@ class TotpTests(unittest.TestCase):
             self.assertEqual(totp.verify(secret, totp.code_at(secret, step + drift), 0, now), step + drift)
         self.assertIsNone(totp.verify(secret, totp.code_at(secret, step + 2), 0, now))
         self.assertIsNone(totp.verify(secret, totp.code_at(secret, step), step, now), "a used step is refused")
-        for junk in ("", "12345", "abcdef", "1234567", None):
+        for junk in ("", "12345", "abcdef", "1234567", None, "\u0661\u0662\u0663\u0664\u0665\u0666", "\u00b2" * 6):
             self.assertIsNone(totp.verify(secret, junk, 0, now))
 
     def test_recovery_codes_are_unique_and_digested(self):

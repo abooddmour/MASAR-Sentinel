@@ -120,6 +120,47 @@ class PlatformTests(LabCase):
                 self.assertNotIn("Traceback", response.text)
         self.assertEqual(admin.get("/soc/ledger/export?format=ecs").mimetype, "application/x-ndjson")
 
+    def test_second_factor_budget_follows_the_account(self):
+        for round_ in range(2):
+            client = self.lab.client(f"mfa-{round_}")
+            client.post("/login", data={"_csrf": self.lab.token(client), "username": "demo-admin",
+                                        "password": self.lab.passwords["demo-admin"]})
+            for _ in range(5):
+                client.post("/login/verify", data={"_csrf": self.lab.token(client, "/login/verify"),
+                                                   "code": "000000"})
+        client = self.lab.client("mfa-final")
+        client.post("/login", data={"_csrf": self.lab.token(client), "username": "demo-admin",
+                                    "password": self.lab.passwords["demo-admin"]})
+        code = totp.code_at(self.lab.seed["mfa_secret"], totp.current_step())
+        response = client.post("/login/verify", data={"_csrf": self.lab.token(client, "/login/verify"),
+                                                      "code": code})
+        self.assertTrue(response.headers["Location"].endswith("/login"), "a fresh session buys no new guesses")
+        self.assertEqual(len(self.events("mfa.failed")), 10)
+        throttled = [row for row in self.events("auth.throttled") if "second-factor" in row["detail"]]
+        self.assertEqual(len(throttled), 1)
+
+    def test_rotating_user_agents_share_one_client_budget(self):
+        statuses = []
+        for attempt in range(24):
+            client = self.lab.client(f"spray-{attempt}")
+            statuses.append(client.post("/login", data={"_csrf": self.lab.token(client),
+                                                        "username": f"nobody-{attempt % 8}",
+                                                        "password": "wrong"}).status_code)
+        self.assertIn(429, statuses)
+        self.assertTrue(self.incidents("DET-04"))
+
+    def test_editions_cannot_share_a_data_directory(self):
+        with self.assertRaises(RuntimeError):
+            create_app({"DATA_DIR": self.lab.app.config["DATA_DIR"], "SECRET_KEY": "k" * 40}, edition="range")
+
+    def test_shared_secret_is_split_per_edition(self):
+        from unittest import mock
+        from sentinel.config import defaults
+        with mock.patch.dict("os.environ", {"MASAR_SECRET": "s" * 40}):
+            self.assertNotEqual(defaults("range")["SECRET_KEY"], defaults("hardened")["SECRET_KEY"])
+        with mock.patch.dict("os.environ", {"MASAR_SECRET": "short"}), self.assertRaises(RuntimeError):
+            defaults("hardened")
+
     def test_unknown_edition_is_refused(self):
         with self.assertRaises(RuntimeError):
             create_app({"DATA_DIR": self.root / "x", "SECRET_KEY": "k" * 40}, edition="staging")

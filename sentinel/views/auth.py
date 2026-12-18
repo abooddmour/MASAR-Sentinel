@@ -14,7 +14,9 @@ from ..security import (objective, open_session, promote_session, require, revok
 
 bp = Blueprint("auth", __name__)
 _DUMMY = generate_password_hash(secrets.token_hex(32))
-MFA_ATTEMPTS = 5
+MFA_ATTEMPTS = 5          # wrong codes before one pending session is revoked
+MFA_ACCOUNT_BUDGET = 10   # wrong codes per account across all sessions in the window
+MFA_WINDOW = 900
 
 
 def _failures(connection, column_sql, value, cutoff):
@@ -88,8 +90,23 @@ def second_factor():
     next_value = session.get("next", "")
     with connection:
         connection.execute("BEGIN IMMEDIATE")
+        # Re-read under the write lock so that parallel requests cannot reuse a stale count or stage.
+        row = connection.execute("SELECT * FROM sessions WHERE digest = ?", (row["digest"],)).fetchone()
+        if row is None or row["stage"] != "mfa":
+            return redirect(url_for("auth.login"), code=303)
         user = connection.execute("SELECT * FROM users WHERE id = ?", (row["user_id"],)).fetchone()
         g.actor_override = user["id"]
+        # The budget follows the account, not the session: a fresh password sign-in must not
+        # buy a fresh set of guesses at the second factor.
+        recent = connection.execute(
+            "SELECT COUNT(*) FROM audit WHERE event = 'mfa.failed' AND actor = ? AND occurred >= ?",
+            (user["id"], audit.utc(-MFA_WINDOW)),
+        ).fetchone()[0]
+        if recent >= MFA_ACCOUNT_BUDGET:
+            revoke_current(connection)
+            audit.record("auth.throttled", "denied", "login/verify", {"scope": "second-factor"})
+            flash("Too many wrong codes for this account. Wait fifteen minutes and sign in again.")
+            return redirect(url_for("auth.login"), code=303)
         factor = None
         step = totp.verify(user["mfa_secret"], code, user["mfa_last_step"])
         if step is not None:
@@ -102,8 +119,9 @@ def second_factor():
             )
             factor = "recovery" if used.rowcount else None
         if factor is None:
+            connection.execute("UPDATE sessions SET mfa_failures = mfa_failures + 1 WHERE digest = ?",
+                               (row["digest"],))
             failures = row["mfa_failures"] + 1
-            connection.execute("UPDATE sessions SET mfa_failures = ? WHERE digest = ?", (failures, row["digest"]))
             audit.record("mfa.failed", "denied", "login/verify", {"attempt": failures})
             if failures >= MFA_ATTEMPTS:
                 revoke_current(connection)

@@ -51,7 +51,7 @@ def create_app(config=None, edition=None):
     _secret(app)
     if len(app.config["SECRET_KEY"]) < 32:
         raise RuntimeError("MASAR_SECRET must contain at least 32 characters")
-    database.initialise(data / "sentinel.sqlite3")
+    database.initialise(data / "sentinel.sqlite3", edition)
 
     app.teardown_appcontext(database.close)
     app.jinja_env.globals.update(

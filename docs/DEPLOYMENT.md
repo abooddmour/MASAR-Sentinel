@@ -55,16 +55,16 @@ MASAR_EDITION=range flask --app sentinel serve
 
 PowerShell: run `$env:MASAR_EDITION = "range"` first, then the two commands without the prefix.
 
-The range listens on <http://127.0.0.1:8788>, shows a striped banner on every page and lists its ten objectives at `/range` after sign-in. It keeps its own database, so nothing you do there touches the hardened edition.
+The range listens on <http://127.0.0.1:8788>, shows a striped banner on every page and lists its ten objectives at `/range` after sign-in. It keeps its own database and signing key, and refuses to start on a data directory that belongs to the hardened edition, so nothing you do there touches the hardened edition.
 
 ## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `MASAR_EDITION` | `hardened` | `hardened` or `range` |
-| `MASAR_DATA_DIR` | `instance/<edition>` | Database and session key |
+| `MASAR_DATA_DIR` | `instance/<edition>` | Database and session key. A data directory is stamped with the edition that created it, and the other edition refuses to open it |
 | `MASAR_EVIDENCE_DIR` | `evidence/purple-run` | Bundle shown on the assurance page |
-| `MASAR_SECRET` | generated | Session signing key, at least 32 characters; when unset a key is generated once and stored as `session.key` with mode 0600 |
+| `MASAR_SECRET` | generated | Session signing key, at least 32 characters. Each edition derives its own key from it, so a range cookie never verifies on the hardened edition. When unset, a key is generated once and stored as `session.key` with mode 0600 |
 
 ## Day-to-day commands
 

@@ -1,6 +1,6 @@
 # Purple run report
 
-Sentinel 2.0.0 · commit `53a4b997bdd4` · 2026-12-18T07:20:43+00:00
+Sentinel 2.0.0 · commit `4d7a24403e73` · 2026-12-18T07:29:00+00:00
 
 - Training range exploited: **10/10**
 - Hardened edition blocked: **10/10**
@@ -29,7 +29,7 @@ Sentinel 2.0.0 · commit `53a4b997bdd4` · 2026-12-18T07:20:43+00:00
 
 ## Ledger heads
 
-- range: 68 events, head `1b96d7d9f9081f6613e57964e601618a88d64cec0aecc77e285305cc273f1ab1`, chain intact
-- hardened: 67 events, head `c707dd7249a5c6322f35ed196659b7fd49c3f73312acac15969f7e207caebd22`, chain broken at 53
+- range: 60 events, head `4cc43e6da14918c19f96fd2b0fbb091aa00aa1d199b464437c6cb354d653d699`, chain intact
+- hardened: 67 events, head `c78d03f38bc0bec87b9df56f6a1b13c15972f21ec5331c8bb3293c57995279d4`, chain broken at 53
 
 The hardened ledger is broken on purpose by scenario D-03, which rewrites the stored record of the V-09 escalation attempt to prove that tampering is detected.

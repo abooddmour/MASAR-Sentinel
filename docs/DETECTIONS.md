@@ -53,7 +53,7 @@ The detection engine in `sentinel/detection.py` holds eleven rules. They run in 
 3. For Wazuh, add the export as a `<localfile>` with `<log_format>json</log_format>` and copy the XML to `/var/ossec/etc/rules/`.
 4. For Sigma, convert with the backend for your SIEM, for example `sigma convert -t lucene detections/sigma/`.
 
-The engine groups anonymous clients by address and User-Agent together, while the exported `source.ip` carries the address alone. A SIEM rule therefore groups slightly more broadly than the engine, which can only raise more alerts, not fewer.
+The engine groups anonymous clients by network address alone, the same value the export writes to `source.ip`. The User-Agent is never part of the key, because a client chooses it and could otherwise split itself into many clients to stay under the sign-in budget and the spraying rule.
 
 ## Validation done
 

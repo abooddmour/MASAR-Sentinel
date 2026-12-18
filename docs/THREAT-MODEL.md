@@ -45,7 +45,8 @@ flowchart LR
 
 | ID | STRIDE | Threat | Control in the hardened edition | Verified by |
 |---|---|---|---|---|
-| T-01 | Spoofing | Password guessing or spraying | scrypt hashes, per-account and per-client budget in a 60 second window, uniform failure response with a dummy hash | V-05, V-06, DET-03, DET-04 |
+| T-01 | Spoofing | Password guessing or spraying | scrypt hashes, per-account and per-address budget in a 60 second window, uniform failure response with a dummy hash | V-05, V-06, DET-03, DET-04 |
+| T-01b | Spoofing | Guessing the second factor after a stolen password | Five wrong codes revoke the pending session; ten wrong codes per account in 15 minutes lock the second factor across all sessions; ASCII-only code check | D-01, DET-07, DET-03 |
 | T-02 | Spoofing | Guessing the second factor | Pending session revoked after repeated wrong codes, replay guard on the TOTP step | D-01, DET-07 |
 | T-03 | Spoofing | Replaying a session token after sign-out | Server-side session table, revocation on sign-out, digest-only storage | D-02, DET-09 |
 | T-04 | Tampering | Cross-site request forgery | Per-session token on every POST, constant-time comparison, SameSite=Strict | V-04, DET-02 |
