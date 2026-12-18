@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ item.title }}</h1>
+  <p>{{ item.rule }} fired on <code>{{ item.event }}</code> for {{ item.group_key }}, {{ item.hits }} matching event{{ "" if item.hits == 1 else "s" }}.</p></div>
+  <a href="{{ url_for('soc.incidents') }}">Back to queue</a></div>
+<div class="grid">
+  <section class="panel span-7"><header><h2>What happened</h2><span class="tag sev-{{ item.severity }}">{{ item.severity }}</span></header><div class="body">
+    {% if rule %}<p>{{ rule.rationale }}</p>{% endif %}
+    <dl class="facts">
+      <dt>ATT&amp;CK</dt><dd>{{ item.technique }}{% if rule %}, {{ rule.tactic }}{% endif %}</dd>
+      <dt>Resource</dt><dd>{{ item.resource }}</dd>
+      <dt>Client</dt><dd class="hash">{{ item.client }}</dd>
+      <dt>Request</dt><dd class="hash">{{ item.request_id }}</dd>
+      <dt>Ledger event</dt><dd>#{{ item.seq }} <span class="hash">{{ item.hash[:16] }}</span></dd>
+      {% for key, value in detail.items() %}<dt>{{ key }}</dt><dd><code>{{ value }}</code></dd>{% endfor %}
+      <dt>Opened</dt><dd>{{ item.opened[:19]|replace("T", " ") }} UTC</dd>
+      {% if item.note %}<dt>Note</dt><dd>{{ item.note }}</dd>{% endif %}
+    </dl></div></section>
+  <section class="panel span-5"><header><h2>Triage</h2><span class="tag state-{{ item.state }}">{{ item.state }}</span></header><div class="body">
+    <form class="form" method="post" action="{{ url_for('soc.incident', incident_id=item.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Move to<select name="state">{% for state in next_states %}<option>{{ state }}</option>{% endfor %}</select></label>
+      <label>Note<textarea name="note" maxlength="500" placeholder="Required when resolving: what you found and what you did."></textarea></label>
+      <button type="submit">Update incident</button>
+    </form>
+    {% if history %}<h3 class="spaced">History</h3>
+    <ul class="links">{% for row in history %}<li><span>#{{ row.seq }}</span><span>{{ row.occurred[:16]|replace("T", " ") }}</span><span>{{ row.detail }}</span></li>{% endfor %}</ul>{% endif %}
+  </div></section>
+  <section class="panel span-12"><header><h2>Events around it</h2><p>Same client or account, inside the rule window</p></header>
+    <div class="body table-wrap"><table><thead><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th>Actor</th><th>Resource</th><th>Outcome</th></tr></thead><tbody>
+      {% for row in related %}<tr {% if row.seq == item.seq %}class="focus-row"{% endif %}><td>{{ row.seq }}</td><td>{{ row.occurred[11:19] }}</td><td><code>{{ row.event }}</code></td>
+        <td>{{ row.username or "anonymous" }}</td><td>{{ row.resource }}</td><td class="out-{{ row.outcome }}">{{ row.outcome }}</td></tr>{% endfor %}
+    </tbody></table></div></section>
+</div>
+{% endblock %}

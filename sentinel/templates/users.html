@@ -1,22 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Accounts{% endblock %}
+{% block title %}People{% endblock %}
 {% block content %}
-<header class="page"><p class="eyebrow">Administration</p><h1>Accounts</h1><p>Manage access for synthetic local users.</p></header>
-<section class="panel form-panel">
-  <h2>Create account</h2>
-  {% if error %}<p role="alert" class="warning">{{ error }}</p>{% endif %}
-  <form class="stack" method="post">
-    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    <label>Username<input name="username" autocomplete="off" required minlength="3" maxlength="32"></label>
-    <label>Temporary password<input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
-    <label>Role<select name="role">{% for role in roles %}<option value="{{ role }}">{{ role|capitalize }}</option>{% endfor %}</select></label>
-    <button type="submit">Create account</button>
-  </form>
-</section>
-<section class="panel"><div class="panel-heading"><h2>Local accounts</h2></div>
-  <div class="table-scroll"><table><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>
-  {% for row in rows %}<tr><td>{{ row.username }}</td><td>{{ row.role|capitalize }}</td><td>{{ 'Active' if row.active else 'Disabled' }}</td>
-  <td>{% if row.id != g.user.id %}<form method="post" action="{{ url_for('toggle_user', user_id=row.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="secondary" aria-label="{{ 'Disable' if row.active else 'Enable' }} {{ row.username }}">{{ 'Disable' if row.active else 'Enable' }}</button></form>{% else %}Current account{% endif %}</td></tr>{% endfor %}
-  </tbody></table></div>
-</section>
+<div class="page-head"><div><h1>People</h1><p>Accounts that can sign in to this console. Changing an account revokes its sessions.</p></div></div>
+<div class="grid">
+  <section class="panel span-8"><header><h2>Accounts</h2><p>{{ rows|length }} in total</p></header>
+    <div class="body table-wrap"><table><thead><tr><th>Account</th><th>Role</th><th>Two-factor</th><th>Last sign-in (UTC)</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+      {% for row in rows %}<tr>
+        <td><strong>{{ row.display_name }}</strong><br><span class="muted">{{ row.username }}</span>{% if not row.active %} <span class="tag bad">disabled</span>{% endif %}</td>
+        <td>{{ row.role }}</td>
+        <td class="{{ 'ok' if row.mfa else 'muted' }}">{{ "On" if row.mfa else "Off" }}</td>
+        <td>{{ row.seen[:16]|replace("T", " ") if row.seen else "never" }}</td>
+        <td>{% if row.id != g.user.id %}
+          <form class="inline-form" method="post" action="{{ url_for('admin.toggle_user', user_id=row.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="quiet" type="submit">{{ "Disable" if row.active else "Enable" }}</button></form>
+          {% if row.mfa %}<form class="inline-form" method="post" action="{{ url_for('admin.reset_mfa', user_id=row.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="danger" type="submit">Remove two-factor</button></form>{% endif %}
+        {% else %}<span class="muted">You</span>{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody></table></div></section>
+  <section class="panel span-4"><header><h2>Add an account</h2></header><div class="body">
+    {% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+    <form class="form" method="post" action="{{ url_for('admin.users') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Username<input name="username" required maxlength="32" pattern="[a-z][a-z0-9_.\-]{2,31}" autocomplete="off"></label>
+      <label>Display name<input name="display_name" maxlength="60"></label>
+      <label>Role<select name="role">{% for role in roles %}<option>{{ role }}</option>{% endfor %}</select></label>
+      <label>Starting password<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <p class="muted">At least 12 characters, not a common password and not the username.</p>
+      <button type="submit">Create account</button>
+    </form></div></section>
+</div>
 {% endblock %}

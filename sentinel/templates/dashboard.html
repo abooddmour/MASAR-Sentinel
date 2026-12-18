@@ -1,33 +1,46 @@
 {% extends "base.html" %}
+{% from "_macros.html" import severity_bars, tactic_matrix %}
+{% block title %}Overview{% endblock %}
 {% block content %}
-<header class="hero">
-  <p class="eyebrow">Security operations</p>
-  <h1>Workspace overview</h1>
-  <p>Follow a control decision from the original request to the incident review.</p>
-  <a class="button" href="{{ url_for('proof') }}">Open evidence graph <span aria-hidden="true">↗</span></a>
-  <a class="hero-link" href="{{ url_for('laboratory') }}">Compare findings →</a>
-</header>
-<section class="metrics" aria-label="Workspace metrics">
-  <a class="metric" href="{{ url_for('records') }}"><span>Accessible records</span><strong>{{ records }}</strong><small>Live workspace</small></a>
-  <a class="metric" href="{{ url_for('proof') }}"><span>Documented control checks</span><strong>{{ evidence.cases|length if evidence.available else '—' }}</strong><small>{{ 'Packaged verification run' if evidence.available else 'Evidence unavailable' }}</small></a>
-  {% if open_incidents is not none %}<a class="metric amber" href="{{ url_for('activity') }}"><span>Incidents for review</span><strong>{{ open_incidents }}</strong><small>Live local detection</small></a>{% endif %}
-</section>
-<section class="panel">
-  <div class="panel-heading">
-    <div><p class="eyebrow">Verification</p><h2>Control results</h2></div>
-    <a href="{{ url_for('proof') }}">View proof →</a>
-  </div>
-  {% if evidence.available %}
-  <div class="table-scroll"><table><thead><tr><th>Control</th><th>Observed result</th><th>Status</th></tr></thead>
-  <tbody>{% for check in evidence.cases %}<tr><td><strong>{{ check.title }}</strong><small>{{ check.id }}</small></td><td>{{ check.observed }}</td><td><span class="pill">{{ check.status }}</span></td></tr>{% endfor %}</tbody></table></div>
-  {% else %}<p class="empty">Install a verified evidence bundle to view completed control checks.</p>{% endif %}
-</section>
-{% if g.user.role == 'administrator' %}
-<section class="panel">
-  <div class="panel-heading"><div><p class="eyebrow">Live telemetry</p><h2>Recent activity</h2></div><a href="{{ url_for('activity') }}">Activity log →</a></div>
-  {% if recent %}<div class="table-scroll"><table><thead><tr><th>Event</th><th>Outcome</th><th>UTC</th></tr></thead><tbody>
-  {% for entry in recent %}<tr><td><code>{{ entry.event }}</code></td><td>{{ entry.outcome }}</td><td>{{ entry.occurred }}</td></tr>{% endfor %}</tbody></table></div>
-  {% else %}<p class="empty">No events recorded.</p>{% endif %}
-</section>
+<div class="page-head">
+  <div><h1>Good to see you, {{ g.user.display_name }}.</h1>
+    <p>{{ "Here is what the detection engine has opened and what your records look like." if g.user.role == "administrator" else "Here is where your records stand." }}</p></div>
+  <a class="button" href="{{ url_for('workspace.record') }}">New record</a>
+</div>
+<ul class="figures">
+  {% for state in ["Open", "In review", "Resolved"] %}
+  <li><strong>{{ records.get(state, 0) }}</strong><span>{{ state|lower }} record{{ "" if records.get(state, 0) == 1 else "s" }}</span></li>
+  {% endfor %}
+  {% if g.user.role == "administrator" %}
+  <li><strong>{{ severity.values() | sum }}</strong><span>open incidents</span></li>
+  <li><strong>{{ events }}</strong><span>sealed ledger events</span></li>
+  {% endif %}
+</ul>
+{% if g.user.role == "administrator" %}
+<div class="grid">
+  <section class="panel span-5"><header><h2>Open incidents by severity</h2><a href="{{ url_for('soc.incidents') }}">Queue</a></header>
+    <div class="body">{{ severity_bars(severity) }}</div></section>
+  <section class="panel span-7"><header><h2>Waiting for triage</h2><p>Newest first</p></header>
+    <div class="body table-wrap">
+      {% if queue %}
+      <table><thead><tr><th>Incident</th><th>Rule</th><th>Severity</th><th>State</th></tr></thead><tbody>
+        {% for item in queue %}<tr><td><a href="{{ url_for('soc.incident', incident_id=item.id) }}">{{ item.title }}</a></td>
+          <td>{{ item.rule }}</td><td><span class="tag sev-{{ item.severity }}">{{ item.severity }}</span></td>
+          <td><span class="tag state-{{ item.state }}">{{ item.state }}</span></td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<p class="muted">Nothing is waiting. New incidents appear here the moment a rule fires.</p>{% endif %}
+    </div></section>
+  <section class="panel span-12"><header><h2>ATT&amp;CK coverage</h2><p>Each tile is one detection rule. Highlighted tiles have fired.</p></header>
+    <div class="body">{{ tactic_matrix(rules, tactics) }}</div></section>
+  <section class="panel span-12"><header><h2>Latest events</h2><a href="{{ url_for('soc.activity') }}">All activity</a></header>
+    <div class="body table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Event</th><th>Actor</th><th>Resource</th><th>Outcome</th></tr></thead><tbody>
+      {% for row in recent %}<tr><td>{{ row.occurred[:19]|replace("T", " ") }}</td><td><code>{{ row.event }}</code></td>
+        <td>{{ row.username or "anonymous" }}</td><td>{{ row.resource }}</td><td class="out-{{ row.outcome }}">{{ row.outcome }}</td></tr>{% endfor %}
+    </tbody></table></div></section>
+</div>
+{% else %}
+<section class="panel flat"><header><h2>What you can do here</h2></header><div class="body">
+  <p>Keep your case records up to date, read the shared document library and check the latest purple-run evidence. Administrators see the incident queue and the ledger.</p>
+  <p><a href="{{ url_for('workspace.records') }}">Open your records</a></p></div></section>
 {% endif %}
 {% endblock %}

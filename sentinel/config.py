@@ -27,30 +27,42 @@ class Weakness:
     owasp: str
     hardened_control: str
     detection: str
+    surface: str
+    proof: str
 
 
 # Every weakness exists only when the application is created as the training range.
 WEAKNESSES = (
     Weakness("V-01", "SQL injection in record search", "WSTG-INPV-05", "CWE-89", "A03:2021",
-             "Bound parameters and literal matching", "DET-06"),
+             "Bound parameters and literal matching", "DET-06",
+             "/records?q=", "Read records owned by another account"),
     Weakness("V-02", "Insecure direct object reference", "WSTG-ATHZ-04", "CWE-639", "A01:2021",
-             "Server-side ownership check", "DET-01 / DET-05"),
+             "Server-side ownership check", "DET-01 / DET-05",
+             "/records/<id>", "Open a record owned by another account"),
     Weakness("V-03", "Stored cross-site scripting", "WSTG-INPV-02", "CWE-79", "A03:2021",
-             "Context-aware escaping and a script-free CSP", "DET-06"),
+             "Context-aware escaping and a script-free CSP", "DET-06",
+             "/records/new", "Store markup that runs in the reader's browser"),
     Weakness("V-04", "Cross-site request forgery", "WSTG-SESS-05", "CWE-352", "A01:2021",
-             "Per-session token with constant-time comparison", "DET-02"),
+             "Per-session token with constant-time comparison", "DET-02",
+             "/account", "Change a profile without the anti-forgery token"),
     Weakness("V-05", "Unlimited password guessing", "WSTG-ATHN-03", "CWE-307", "A07:2021",
-             "Per-account and per-client sign-in budget", "DET-03 / DET-04"),
+             "Per-account and per-client sign-in budget", "DET-03 / DET-04",
+             "/login", "Guess the intern's password from the range wordlist"),
     Weakness("V-06", "Username enumeration", "WSTG-IDNT-04", "CWE-204", "A07:2021",
-             "Uniform failure response and dummy hash", "DET-04"),
+             "Uniform failure response and dummy hash", "DET-04",
+             "/login", "Tell existing usernames from unknown ones"),
     Weakness("V-07", "Open redirect after sign-in", "WSTG-CLNT-04", "CWE-601", "A01:2021",
-             "Same-origin relative path allow-list", "DET-11"),
-    Weakness("V-08", "Path traversal in the document vault", "WSTG-ATHZ-01", "CWE-22", "A01:2021",
-             "Manifest allow-list instead of file paths", "DET-06"),
+             "Same-origin relative path allow-list", "DET-11",
+             "/login?next=", "Send a signed-in browser to another origin"),
+    Weakness("V-08", "Path traversal in the document library", "WSTG-ATHZ-01", "CWE-22", "A01:2021",
+             "Exact-name allow-list instead of file paths", "DET-06",
+             "/documents/open?name=", "Read a file outside the public library"),
     Weakness("V-09", "Mass assignment of the role field", "WSTG-ATHZ-03", "CWE-915", "A01:2021",
-             "Explicit field allow-list on profile updates", "DET-08"),
+             "Explicit field allow-list on profile updates", "DET-08",
+             "/account", "Promote your own account to administrator"),
     Weakness("V-10", "Verbose database errors", "WSTG-ERRH-01", "CWE-209", "A05:2021",
-             "Generic error envelope with a request ID", "DET-06"),
+             "Generic error envelope with a request ID", "DET-06",
+             "/records?sort=", "Make the server reveal a database error"),
 )
 WEAKNESS_CODES = tuple(item.code for item in WEAKNESSES)
 

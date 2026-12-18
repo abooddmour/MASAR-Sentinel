@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Account</h1><p>Your profile and sign-in protection.</p></div></div>
+{% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+<div class="grid">
+  <section class="panel span-6"><header><h2>Profile</h2></header><div class="body">
+    <dl class="facts"><dt>Username</dt><dd>{{ g.user.username }}</dd><dt>Role</dt><dd>{{ g.user.role }}</dd></dl>
+    <form class="form spaced" method="post" action="{{ url_for('workspace.account') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Display name<input name="display_name" value="{{ g.user.display_name }}" required maxlength="60"></label>
+      <button type="submit">Save profile</button>
+    </form>
+  </div></section>
+  <section class="panel span-6"><header><h2>Two-factor sign-in</h2><span class="tag {{ 'state-Resolved' if g.user.mfa else '' }}">{{ "On" if g.user.mfa else "Off" }}</span></header><div class="body">
+    <p class="muted">{{ "Your account asks for a one-time code after the password." if g.user.mfa else "Add a one-time code from an authenticator app to protect this account." }}</p>
+    <a class="button quiet" href="{{ url_for('auth.enroll') }}">{{ "Review two-factor sign-in" if g.user.mfa else "Turn on two-factor sign-in" }}</a>
+  </div></section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tactic_matrix %}
+{% block title %}Detections{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Detection rules</h1><p>{{ rules|length }} rules run inside the same transaction that writes each event. The same logic ships as Sigma and Wazuh rules in the repository.</p></div></div>
+<section class="panel"><header><h2>Coverage by tactic</h2><p>Counts are incidents opened per rule</p></header><div class="body">{{ tactic_matrix(rules, counts) }}</div></section>
+<div class="table-wrap spaced"><table><thead><tr><th>Rule</th><th>Watches</th><th>Logic</th><th>ATT&amp;CK</th><th>Severity</th><th class="num">Incidents</th></tr></thead><tbody>
+  {% for rule in rules %}<tr>
+    <td><strong>{{ rule.id }}</strong> {{ rule.title }}<br><span class="muted">{{ rule.rationale }}</span></td>
+    <td>{% for event in rule.events %}<code>{{ event }}</code> {% endfor %}</td>
+    <td>{% if rule.kind == "single" %}Every event{% elif rule.kind == "distinct" %}{{ rule.threshold }} distinct {{ rule.distinct }} per {{ rule.group_by }} in {{ rule.window // 60 }} min{% elif rule.threshold == 1 %}Grouped per {{ rule.group_by }} for {{ rule.window // 60 }} min{% else %}{{ rule.threshold }} per {{ rule.group_by }} in {{ rule.window // 60 }} min{% endif %}</td>
+    <td>{{ rule.technique }}<br><span class="muted">{{ rule.tactic }}</span></td>
+    <td><span class="tag sev-{{ rule.severity }}">{{ rule.severity }}</span></td>
+    <td class="num">{{ counts.get(rule.id, 0) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

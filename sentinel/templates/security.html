@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Two-factor sign-in{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Two-factor sign-in</h1>
+  <p>Codes from an authenticator app protect the account even if the password leaks.</p></div></div>
+{% if enrolled %}
+  {% if fresh_codes %}
+  <section class="panel"><header><h2>Save your recovery codes</h2><p>Shown once. Each works one time.</p></header>
+    <div class="body"><ul class="codes">{% for code in fresh_codes %}<li>{{ code }}</li>{% endfor %}</ul>
+    <p class="muted">Store them somewhere other than this device. Then continue to the <a href="{{ url_for('workspace.dashboard') }}">overview</a>.</p></div>
+  </section>
+  {% else %}
+  <p class="notice ok">Two-factor sign-in is on. {{ remaining }} recovery code{{ "" if remaining == 1 else "s" }} left.</p>
+  <p class="muted">To reset it, ask another administrator to remove the factor from the People page.</p>
+  {% endif %}
+{% else %}
+  {% if required %}<p class="notice">Administrator accounts must turn on two-factor sign-in before they can continue.</p>{% endif %}
+  {% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+  <div class="grid">
+    <section class="panel span-7"><header><h2>Add the key to your app</h2><p>Any app that supports RFC 6238 time-based codes.</p></header>
+      <div class="body">
+        <dl class="facts"><dt>Setup key</dt><dd><code>{{ secret }}</code></dd>
+          <dt>Link</dt><dd class="hash">{{ uri }}</dd></dl>
+      </div>
+    </section>
+    <section class="panel span-5"><header><h2>Confirm a code</h2></header>
+      <div class="body">
+        <form class="form" method="post" action="{{ url_for('auth.enroll') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label>Six-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="10"></label>
+          <button type="submit">Turn on two-factor sign-in</button>
+        </form>
+      </div>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}

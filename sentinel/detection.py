@@ -17,7 +17,7 @@ class Rule:
     technique: str
     tactic: str
     events: tuple
-    kind: str = "single"          # single | threshold | distinct
+    kind: str = "single"          # single | threshold | distinct (threshold 1 = aggregate per group)
     threshold: int = 1
     window: int = 0               # seconds
     group_by: str = "actor"       # actor | client
@@ -28,13 +28,16 @@ class Rule:
 
 RULES = (
     Rule("DET-01", "Access boundary enforced", "Medium", "T1190", "Initial Access", ("access.denied",),
+         kind="threshold", threshold=1, window=300, group_by="actor",
          rationale="A signed-in user requested an object or page outside their role or ownership.",
          sigma="det-01-access-denied.yml"),
     Rule("DET-02", "Request integrity enforced", "Medium", "T1190", "Initial Access", ("csrf.denied",),
+         kind="threshold", threshold=1, window=300, group_by="client",
          rationale="A state-changing request arrived without the session's anti-forgery token.",
          sigma="det-02-csrf-denied.yml"),
     Rule("DET-03", "Sign-in throttle activated", "Medium", "T1110.001", "Credential Access",
-         ("auth.throttled",), rationale="An account or client exhausted its failed sign-in budget.",
+         ("auth.throttled",), kind="threshold", threshold=1, window=300, group_by="client",
+         rationale="An account or client exhausted its failed sign-in budget.",
          sigma="det-03-auth-throttled.yml"),
     Rule("DET-04", "Password spraying pattern", "High", "T1110.003", "Credential Access", ("auth.failed",),
          kind="distinct", threshold=4, window=300, group_by="client", distinct="username",
@@ -45,6 +48,7 @@ RULES = (
          rationale="One account hit three access denials within two minutes, which suggests ID probing.",
          sigma="det-05-object-enumeration.yml"),
     Rule("DET-06", "Injection payload observed", "High", "T1190", "Initial Access", ("input.suspicious",),
+         kind="threshold", threshold=1, window=300, group_by="client",
          rationale="Request input matched an SQL injection, script, traversal or template signature.",
          sigma="det-06-injection-payload.yml"),
     Rule("DET-07", "Second factor failures", "High", "T1110", "Credential Access", ("mfa.failed",),
@@ -55,12 +59,14 @@ RULES = (
          ("privilege.tamper",), rationale="A profile request tried to set a field reserved for administrators.",
          sigma="det-08-privilege-tamper.yml"),
     Rule("DET-09", "Revoked session replayed", "High", "T1550.004", "Defense Evasion", ("session.replayed",),
+         kind="threshold", threshold=1, window=300, group_by="client",
          rationale="A browser presented a session token that was already signed out or revoked.",
          sigma="det-09-session-replay.yml"),
     Rule("DET-10", "Audit ledger integrity failure", "Critical", "T1070", "Defense Evasion",
          ("audit.chain_broken",), rationale="Recomputing the hash chain found an edited or removed event.",
          sigma="det-10-ledger-tamper.yml"),
     Rule("DET-11", "Off-site redirect blocked", "Low", "T1566.002", "Initial Access", ("redirect.blocked",),
+         kind="threshold", threshold=1, window=300, group_by="client",
          rationale="A sign-in link tried to send the browser to another origin after authentication.",
          sigma="det-11-open-redirect.yml"),
 )
@@ -69,9 +75,9 @@ WATCHED = sorted({event for rule in RULES for event in rule.events})
 
 
 def _group(rule, row, detail):
-    if rule.group_by == "client":
+    if rule.group_by == "client" or row["actor"] is None:
         return row["client"]
-    return str(row["actor"]) if row["actor"] is not None else f"anon:{row['client']}"
+    return f"user:{row['actor']}"
 
 
 def _cutoff(row, seconds):
@@ -99,7 +105,8 @@ def evaluate(connection, row):
             _open(connection, rule, row, group)
             continue
         cutoff = _cutoff(row, rule.window)
-        column = "client" if rule.group_by == "client" else "actor"
+        # Anonymous events have no actor, so they are grouped by the client fingerprint instead.
+        column = "client" if rule.group_by == "client" or row["actor"] is None else "actor"
         value = row[column]
         placeholders = ",".join("?" for _ in rule.events)
         events = connection.execute(

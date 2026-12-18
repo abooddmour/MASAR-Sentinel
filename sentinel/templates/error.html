@@ -1,5 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ code }} {{ name }}{% endblock %}
+{% block title %}{{ name }}{% endblock %}
 {% block content %}
-<header class="page"><p class="eyebrow">HTTP {{ code }}</p><h1>{{ name }}</h1><a href="{{ url_for('dashboard') }}">Return to workspace →</a></header>
+<div class="page-head"><div><h1>{{ code }}, {{ name }}</h1>
+  <p>{% if code == 404 %}This page does not exist, or you do not have access to it.{% elif code == 403 %}You do not have access to this. The attempt was recorded.{% elif code == 429 %}Too many requests. Wait a minute and try again.{% elif code == 400 %}The request could not be read. Reload the page and try again.{% else %}Something went wrong on our side. Quote the request ID below if you report it.{% endif %}</p></div></div>
+<dl class="facts"><dt>Request ID</dt><dd class="hash">{{ g.request_id }}</dd></dl>
+{% if leak %}<pre class="leak">{{ leak }}</pre>{% endif %}
+<p class="spaced"><a href="{{ url_for('workspace.dashboard') }}">Back to the overview</a></p>
 {% endblock %}

@@ -1,23 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
+{% block chrome %}{% endblock %}
+{% block footer %}{% endblock %}
 {% block content %}
-<div class="login-layout">
-<header class="login-intro">
-  <p class="eyebrow">Application security</p>
-  <h2>MASAR Sentinel</h2>
-  <p>Inspect access decisions, trace audit events and review incidents in your local workspace.</p>
-</header>
-<section class="panel auth">
-  <p class="eyebrow">Local laboratory</p>
-  <h1>Sign in</h1>
-  <p>Use your local workspace account.</p>
-  {% if error %}<p role="alert" class="warning">{{ error }}</p>{% endif %}
-  <form class="stack" method="post">
-    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    <label>Username<input name="username" autocomplete="username" required maxlength="64"></label>
-    <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
-    <button type="submit">Sign in</button>
-  </form>
-</section>
+<div class="signin">
+  <section class="map" aria-labelledby="signin-title">
+    {% include "_mark.html" %}
+    <h1 id="signin-title">Every request leaves a trace.</h1>
+    <p>MASAR Sentinel records each sign-in, record change and denial in a hash-chained ledger, and turns attack patterns into incidents mapped to MITRE ATT&amp;CK.</p>
+  </section>
+  <section class="pane" aria-label="Sign in">
+    <div>
+      <h2>Sign in</h2>
+      <p class="muted">{{ "Training range on this computer. Use the seeded demo accounts." if is_range else "Use the account your administrator created for you." }}</p>
+    </div>
+    {% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+    <form class="form" method="post" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next or '' }}">
+      <label>Username<input name="username" autocomplete="username" required maxlength="64" autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+      <button type="submit">Sign in</button>
+    </form>
+    <p class="muted">Five wrong passwords in a minute pause the account. Every attempt is recorded.</p>
+  </section>
 </div>
 {% endblock %}

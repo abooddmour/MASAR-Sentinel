@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Document library</h1><p>Shared reference material for the whole team. Read only.</p></div></div>
+{% if files %}
+<div class="table-wrap"><table><thead><tr><th>Document</th><th class="num">Size</th></tr></thead><tbody>
+  {% for name, size in files %}<tr><td><a href="{{ url_for('workspace.open_document', name=name) }}">{{ name }}</a></td><td class="num">{{ "{:,}".format(size) }} bytes</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="muted">The library is empty. Seed the demo data with <code>flask --app sentinel seed-demo</code>.</p>{% endif %}
+{% endblock %}

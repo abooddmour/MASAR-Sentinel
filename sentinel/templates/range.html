@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Range briefing{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Range briefing</h1>
+  <p>Ten controls are switched off in this edition. Reach each objective, then run the same attack against the hardened edition and watch it become an incident.</p></div></div>
+<ul class="figures"><li><strong>{{ reached|length }}/{{ weaknesses|length }}</strong><span>objectives reached</span></li></ul>
+<ul class="objectives">
+  {% for item in weaknesses %}{% set hit = reached.get(item.code) %}
+  <li class="{{ 'done' if hit else '' }}">
+    <span class="code">{{ item.code }}</span>
+    <strong>{{ item.title }}</strong>
+    <span class="muted">{{ item.proof }}. Start at <code>{{ item.surface }}</code>.</span>
+    <small class="muted">{{ item.wstg }}, {{ item.cwe }}, {{ item.owasp }}</small>
+    <small>{% if hit %}Reached {{ hit.first[11:19] }} UTC{% if hit.times > 1 %}, {{ hit.times }} times{% endif %}{% else %}Not reached yet{% endif %}</small>
+  </li>{% endfor %}
+</ul>
+{% if timeline %}
+<section class="panel spaced"><header><h2>Latest objectives</h2></header><div class="body"><ol class="links">
+  {% for row in timeline %}<li><span>#{{ row.seq }}</span><span>{{ row.resource }} at {{ row.occurred[11:19] }}</span><span class="hash">{{ row.detail }}</span></li>{% endfor %}
+</ol></div></section>
+{% endif %}
+{% endblock %}

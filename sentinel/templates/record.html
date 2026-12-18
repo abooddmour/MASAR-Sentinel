@@ -1,15 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Record{% endblock %}
+{% block title %}{{ item.title if item and item.title else "New record" }}{% endblock %}
 {% block content %}
-<header class="page"><p class="eyebrow"><a href="{{ url_for('records') }}">Records</a></p><h1>{{ 'Edit record' if item and not new else 'New record' }}</h1></header>
-<section class="panel form-panel">
-  {% if invalid %}<p role="alert" class="warning">Enter a title, a summary and a supported state.</p>{% endif %}
-  <form class="stack" method="post">
-    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    <label>Title<input name="title" maxlength="120" required value="{{ item.title if item else '' }}"></label>
-    <label>Summary<textarea name="summary" maxlength="1000" required>{{ item.summary if item else '' }}</textarea></label>
-    <label>State<select name="state">{% for state in states %}<option {{ 'selected' if item and item.state == state else '' }}>{{ state }}</option>{% endfor %}</select></label>
-    <button type="submit">Save record</button>
-  </form>
-</section>
+{% set creating = item is none or new or invalid %}
+<div class="page-head"><div>
+  <h1>{{ "New record" if item is none or new else ("Edit record" if invalid else item.title) }}</h1>
+  {% if not creating %}<p>Owned by {{ item.username }}, last updated {{ item.updated_at[:16]|replace("T", " ") }} UTC.</p>{% endif %}
+</div><a href="{{ url_for('workspace.records') }}">Back to records</a></div>
+{% if invalid %}<p class="notice danger" role="alert">Use a title of 1 to 120 characters, a summary of 1 to 1000 characters and a listed state.</p>{% endif %}
+<div class="grid">
+  {% if not creating %}
+  <section class="panel span-6"><header><h2>Summary</h2><span class="tag">{{ item.state }}</span></header>
+    <div class="body">{% if raw %}<p>{{ item.summary | safe }}</p>{% else %}<p>{{ item.summary }}</p>{% endif %}</div>
+  </section>
+  {% endif %}
+  <section class="panel {{ 'span-12' if creating else 'span-6' }}"><header><h2>{{ "Details" if creating else "Edit" }}</h2></header>
+    <div class="body">
+      <form class="form" method="post" action="{{ request.path }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Title<input name="title" value="{{ item.title if item else '' }}" required maxlength="120"></label>
+        <label>Summary<textarea name="summary" required maxlength="1000">{{ item.summary if item else '' }}</textarea></label>
+        <label>State<select name="state">{% for state in states %}<option {% if item and item.state == state %}selected{% endif %}>{{ state }}</option>{% endfor %}</select></label>
+        <button type="submit">Save record</button>
+      </form>
+    </div>
+  </section>
+</div>
 {% endblock %}

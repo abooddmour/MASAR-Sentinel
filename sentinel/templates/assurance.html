@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Purple run{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Purple run evidence</h1>
+  <p>The same ten attacks, run against the training range and the hardened edition. Every file below is checked against its SHA-256 before anything is shown.</p></div></div>
+{% if not evidence.available %}
+<p class="notice danger" role="status">No verified evidence bundle. Generate one with <code>flask --app sentinel purple-run evidence/purple-run</code>. A file whose digest does not match its manifest is never shown.</p>
+{% else %}
+{% set s = report.summary %}
+<ul class="figures">
+  <li><strong>{{ s.range_exploited }}/{{ s.total }}</strong><span>exploited on the range</span></li>
+  <li><strong>{{ s.hardened_blocked }}/{{ s.total }}</strong><span>blocked when hardened</span></li>
+  <li><strong>{{ s.hardened_detected }}/{{ s.total }}</strong><span>turned into incidents</span></li>
+  <li><strong>{{ s.defences_held }}/{{ s.defences_total }}</strong><span>extra defences held</span></li>
+  <li><strong class="{{ 'ok' if s.passed else 'bad' }}">{{ "Pass" if s.passed else "Fail" }}</strong><span>overall verdict</span></li>
+</ul>
+<section class="panel"><header><h2>Twin comparison</h2><p>Run {{ report.finished[:16]|replace("T", " ") }} UTC, commit {{ report.commit[:12] }}</p></header>
+  <div class="twin" role="table" aria-label="Attack results per edition">
+    <div class="head" role="columnheader">Code</div><div class="head" role="columnheader">Attack and control</div>
+    <div class="head rng" role="columnheader">Training range</div><div class="head hrd" role="columnheader">Hardened</div>
+    {% for row in report.scenarios %}
+    <div class="code" role="cell">{{ row.code }}</div>
+    <div role="cell">{{ row.title }}<small>{{ row.wstg }}, {{ row.cwe }}. Control: {{ row.control }}</small></div>
+    <div class="rng" role="cell"><span class="{{ 'bad' if row.range.exploited else 'muted' }}">{{ "Exploited" if row.range.exploited else "Not exploited" }}</span><small>{{ "No incident raised" if not row.range.incidents else row.range.incidents|map(attribute="rule")|join(", ") }}</small></div>
+    <div class="hrd" role="cell"><span class="{{ 'bad' if row.hardened.exploited else 'ok' }}">{{ "Exploited" if row.hardened.exploited else "Blocked" }}</span><small>{{ row.detected_rules|join(", ") or "No incident" }}{% if row.verdict != "pass" %}, check failed{% endif %}</small></div>
+    {% endfor %}
+  </div></section>
+<div class="grid spaced">
+  <section class="panel span-6"><header><h2>Controls never weakened</h2></header><div class="body table-wrap"><table><tbody>
+    {% for row in report.defences %}<tr><td><code>{{ row.code }}</code></td><td>{{ row.title }}</td><td>{{ row.expected_rules|join(", ") }}</td><td class="{{ 'ok' if row.verdict == 'pass' else 'bad' }}">{{ "Held" if row.verdict == "pass" else "Failed" }}</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section class="panel span-6"><header><h2>Ledger heads</h2></header><div class="body"><dl class="facts">
+    {% for name, ledger in report.ledgers.items() %}<dt>{{ name }}</dt><dd>{{ ledger.events }} events, {{ "intact" if ledger.intact else "broken at event " ~ ledger.first_broken_seq }}<br><span class="hash">{{ ledger.head_hash }}</span></dd>{% endfor %}
+  </dl><p class="muted">The hardened ledger is broken on purpose: defence D-03 edits one stored event to prove tampering is caught.</p></div></section>
+</div>
+{% endif %}
+{% if evidence.files %}
+<section class="panel spaced"><header><h2>Sealed files</h2><p>Manifest digest <span class="hash">{{ evidence.seal[:16] }}</span></p></header>
+  <div class="body table-wrap"><table><thead><tr><th>ID</th><th>File</th><th>SHA-256</th><th>Check</th></tr></thead><tbody>
+    {% for item in evidence.files %}<tr><td>{{ item.id }}</td>
+      <td>{% if item.valid %}<a href="{{ url_for('soc.assurance_file', evidence_id=item.id) }}">{{ item.file }}</a>{% else %}{{ item.file }}{% endif %}</td>
+      <td class="hash">{{ item.sha256[:24] }}</td><td class="{{ 'ok' if item.valid else 'bad' }}">{{ "Matches" if item.valid else "Mismatch" }}</td></tr>{% endfor %}
+  </tbody></table></div></section>
+{% endif %}
+{% endblock %}

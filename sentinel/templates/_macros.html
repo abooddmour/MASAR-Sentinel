@@ -1,0 +1,38 @@
+{% macro severity_bars(counts) -%}
+{% set peak = [counts.values() | max if counts else 0, 1] | max %}
+<div class="bars">
+  {% for level in ["Critical", "High", "Medium", "Low"] %}
+  {% set value = counts.get(level, 0) %}
+  <div class="row">
+    <span>{{ level }}</span>
+    <svg viewBox="0 0 100 12" preserveAspectRatio="none" role="img" aria-label="{{ value }} open {{ level|lower }} incidents">
+      <rect class="track" x="0" y="0" width="100" height="12" rx="2"/>
+      {% if value %}<rect class="{{ level }}" x="0" y="0" width="{{ (value / peak * 100) | round(1) }}" height="12" rx="2"/>{% endif %}
+    </svg>
+    <span class="num">{{ value }}</span>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro tactic_matrix(rules, hits) -%}
+{% set ns = namespace(order=[]) %}
+{% for rule in rules %}{% if rule.tactic not in ns.order %}{% set ns.order = ns.order + [rule.tactic] %}{% endif %}{% endfor %}
+<div class="matrix">
+  {% for tactic in ns.order %}
+  <section aria-label="{{ tactic }}">
+    <h3>{{ tactic }}</h3>
+    {% for rule in rules if rule.tactic == tactic %}
+    {% set count = hits.get(rule.id, 0) or 0 %}
+    <div class="tile{% if count %} hot{% endif %}">
+      <b>{{ rule.title }}</b>
+      <small>{{ rule.id }}, {{ rule.technique }}</small>
+      <small class="count">{{ count }} hit{{ "" if count == 1 else "s" }}</small>
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{%- endmacro %}
