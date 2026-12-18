@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """Runtime settings, editions and the training-range vulnerability catalogue."""
 
 import hashlib

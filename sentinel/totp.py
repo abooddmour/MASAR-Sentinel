@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """Time-based one-time passwords (RFC 6238) and recovery codes, standard library only."""
 
 import base64

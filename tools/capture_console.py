@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """Capture console screenshots and an accessibility report for both editions.
 
 Used by the continuous integration workflow. It seeds a disposable laboratory per edition,

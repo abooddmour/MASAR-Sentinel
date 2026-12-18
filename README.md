@@ -3,7 +3,7 @@
 [![CI](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml)
 ![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-24445B)
 ![Flask 3.1](https://img.shields.io/badge/Flask-3.1-24445B)
-[![MIT License](https://img.shields.io/badge/license-MIT-24445B)](LICENSE)
+[![All rights reserved](https://img.shields.io/badge/licence-all%20rights%20reserved-24445B)](LICENSE)
 
 MASAR Sentinel is a small records and incident console that I built as my final project for the MASAR cybersecurity programme. It answers one question with evidence instead of claims: **when an attack is attempted against a web application, does the defence stop it, and does someone find out?**
 
@@ -149,6 +149,8 @@ tools/               console capture used by CI
 
 The training range is intentionally vulnerable. Run it only on your own machine, keep it on loopback, and never put real data in it. The project is for learning and assessment; see [SECURITY.md](SECURITY.md) for how to report a problem in the hardened edition.
 
-## Licence
+## Copyright and ownership
 
-MIT, Copyright (c) 2026 Abood Dmour. The bundled Atkinson Hyperlegible fonts are under the SIL Open Font License, see [`sentinel/static/fonts/OFL.txt`](sentinel/static/fonts/OFL.txt).
+Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved.
+
+MASAR Sentinel is proprietary. I am its sole author and owner, and every commit in its history is under my name. Viewing the repository on GitHub grants no licence: using, copying, modifying, redistributing or building on any part of it needs my written permission, see [LICENSE](LICENSE). Authorship and the few third-party components, the two Atkinson Hyperlegible fonts under the SIL Open Font License, are listed in [NOTICE](NOTICE).

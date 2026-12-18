@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """Blueprints. Each module owns one area of the console."""
 
 from . import admin, auth, rangeview, soc, workspace

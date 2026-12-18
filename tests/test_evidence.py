@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """The evidence vault: nothing is shown unless every sealed file matches its manifest."""
 
 import copy

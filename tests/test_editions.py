@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """Each deliberate weakness works on the range and fails, with an incident, on the hardened edition."""
 
 import re

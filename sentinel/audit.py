@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """Tamper-evident audit ledger.
 
 Every audit row stores the SHA-256 of the previous row's hash together with its own

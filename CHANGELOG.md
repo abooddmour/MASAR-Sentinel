@@ -2,6 +2,12 @@
 
 Dates are day/month/year.
 
+## Unreleased, 19/12/2026
+
+### Changed
+
+- Licence: the project is now proprietary, all rights reserved by Abdel Rahman Wasfi Aldmour (Abood Dmour). LICENSE replaces the earlier MIT licence, a NOTICE file records authorship and the third-party fonts, and every source file carries a copyright line.
+
 ## 2.0.0, 18/12/2026
 
 A rebuild around one question: does each defence stop the attack, and does someone find out?

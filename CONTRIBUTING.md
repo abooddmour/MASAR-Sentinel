@@ -1,6 +1,8 @@
 # Contributing
 
-Thank you for taking a look. The project is small on purpose, so a few rules keep it that way.
+MASAR Sentinel is proprietary software owned by Abdel Rahman Wasfi Aldmour (Abood Dmour), see [LICENSE](LICENSE). Outside contributions are accepted only with his prior written agreement, and any contribution he accepts becomes part of the project under his ownership.
+
+These notes are the rules the project follows. It is small on purpose, so a few rules keep it that way.
 
 1. Use Python 3.12 or 3.13 and install from the lock: `python -m pip install --require-hashes --only-binary=:all: -r requirements.lock`.
 2. Run the suite before opening a pull request: `PYTHONPATH=. python -m unittest discover -s tests -t tests`.

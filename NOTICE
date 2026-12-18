@@ -1,0 +1,40 @@
+MASAR Sentinel
+Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved.
+
+Authorship and ownership
+------------------------
+MASAR Sentinel was designed and written by Abdel Rahman Wasfi Aldmour
+(public name Abood Dmour, GitHub: https://github.com/abooddmour) as his final
+project for the MASAR cybersecurity programme. He is the sole author and the
+sole owner of every file in this repository except the third-party components
+listed below. Every commit in the history is authored under his name.
+
+The source code, templates, stylesheet, detection rules (Sigma and Wazuh),
+threat model, penetration test report, architecture and deployment documents,
+images, evidence bundle and tests are his original work and are covered by the
+proprietary notice in LICENSE.
+
+Third-party components
+----------------------
+These files are not owned by the author. They ship unchanged and remain under
+their own licences, which apply to them instead of LICENSE:
+
+1. Atkinson Hyperlegible Next font
+   File: sentinel/static/fonts/atkinson-next.woff2
+   Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors
+   (https://github.com/googlefonts/atkinson-hyperlegible-next)
+   Licence: SIL Open Font License 1.1, see sentinel/static/fonts/OFL.txt
+
+2. Atkinson Hyperlegible Mono font
+   File: sentinel/static/fonts/atkinson-mono.woff2
+   Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors
+   (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)
+   Licence: SIL Open Font License 1.1, see sentinel/static/fonts/OFL.txt
+
+Libraries the application installs at run time (Flask and its dependencies,
+listed in requirements.lock) and tools used only by the CI workflow (Playwright,
+axe-core) are not part of this repository and stay under their own licences.
+
+Detection rules follow the public Sigma and Wazuh rule formats and refer to
+MITRE ATT&CK, OWASP and CWE identifiers. Those formats and identifiers belong to
+their respective projects; the rules themselves are the author's own work.

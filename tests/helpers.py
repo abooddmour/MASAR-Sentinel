@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
 """Shared fixtures: a disposable laboratory per test case, built with the purple-run Lab."""
 
 import tempfile
