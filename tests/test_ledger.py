@@ -11,7 +11,7 @@ from helpers import LabCase
 class LedgerTests(LabCase):
     def test_every_event_chains_to_the_one_before(self):
         self.lab.sign_in("demo-analyst", "test")
-        with self.lab.connect() as connection:
+        with self.lab.connection() as connection:
             intact, checked, broken = audit.verify_chain(connection)
         self.assertTrue(intact)
         self.assertGreater(checked, 0)
@@ -32,9 +32,9 @@ class LedgerTests(LabCase):
                     client.post("/login", data={"_csrf": lab.token(client), "username": "demo-analyst",
                                                 "password": "wrong password here"})
                 lab.sign_in("demo-analyst", "test")
-                with lab.connect() as connection:
+                with lab.connection() as connection:
                     connection.execute(statement)
-                with lab.connect() as connection:
+                with lab.connection() as connection:
                     intact, _, broken = audit.verify_chain(connection)
                 self.assertFalse(intact)
                 self.assertEqual(broken, 2 if statement.startswith("UPDATE") else 3)
@@ -43,7 +43,7 @@ class LedgerTests(LabCase):
         # A hash chain cannot see removal of its newest rows. The sealed purple-run bundle and
         # an exported head hash are the external anchor (docs/THREAT-MODEL.md, residual risk R-03).
         self.lab.sign_in("demo-analyst", "test")
-        with self.lab.connect() as connection:
+        with self.lab.connection() as connection:
             connection.execute("DELETE FROM audit WHERE seq = (SELECT MAX(seq) FROM audit)")
             self.assertTrue(audit.verify_chain(connection)[0])
 

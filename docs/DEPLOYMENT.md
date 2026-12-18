@@ -1,44 +1,83 @@
-# Local installation
+# Running MASAR Sentinel locally
 
-Use CPython 3.12 x64 on Windows or a compatible manylinux distribution. Run the applicable commands from the repository root.
+Both editions run on your own machine, on 127.0.0.1 only. There is no supported way to expose either edition on a network, and the training range must never be exposed.
 
-~~~powershell
+## Requirements
+
+- CPython 3.12 or 3.13, 64-bit, on Windows, Linux or macOS.
+- Under 30 MB of disk for the virtual environment.
+
+The dependencies are pinned with hashes in `requirements.lock` (generated from `requirements.in` with `uv pip compile --universal --generate-hashes`), so the same files install on every platform.
+
+## Install
+
+Linux and macOS:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+python -m pip check
+```
+
+Windows PowerShell:
+
+```powershell
 py -3.12 -m venv .venv
-$python = ".\.venv\Scripts\python.exe"
-& $python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
-& $python -m pip check
-& $python -m unittest discover -s tests -v
-& $python -m flask --app sentinel:create_app seed-demo
-& $python -m flask --app sentinel:create_app serve
-~~~
+.\.venv\Scripts\Activate.ps1
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+python -m pip check
+```
 
-~~~sh
-python3.12 -m venv .venv
-python_bin=.venv/bin/python
-"$python_bin" -m pip install --require-hashes --only-binary=:all: -r requirements.lock
-"$python_bin" -m pip check
-"$python_bin" -m unittest discover -s tests -v
-"$python_bin" -m flask --app sentinel:create_app seed-demo
-"$python_bin" -m flask --app sentinel:create_app serve
-~~~
+## Start the hardened edition
 
-Open [127.0.0.1:8787](http://127.0.0.1:8787/). Use a synthetic account printed by the seed command. Seeding requires an empty user table. For a private blank workspace, use the local CLI command add-user with a username and choose a password when prompted. Stop the server with Ctrl+C.
+```bash
+flask --app sentinel seed-demo
+flask --app sentinel serve
+```
 
-The default instance directory holds the SQLite database and generated session key. Choose a separate directory with MASAR_DATA_DIR. If port 8787 is occupied, pass --port 8788 to serve and use the corresponding URL.
+`seed-demo` fills an empty data directory with synthetic accounts and records and prints, once, the passwords, the administrator's second-factor secret and its recovery codes. Add the secret to any authenticator app. Open <http://127.0.0.1:8787> and sign in as `demo-admin` or `demo-analyst`.
 
-## Re-run verification
+For a blank workspace without synthetic data, create your own account instead:
 
-From a Git checkout, run python -m scripts.control_run retest runtime-evidence. For the baseline run, clone the Git bundle and check out the baseline revision listed in the evidence; select baseline as the runner's first argument.
+```bash
+flask --app sentinel add-user yourname --role administrator
+```
 
-Use python -m flask --app sentinel:create_app export-audit for live JSON Lines. Future Wazuh evaluation can use an exported synthetic file and an independently provisioned manager. Wazuh integration has no verified execution in this release. [Wazuh decoder documentation](https://documentation.wazuh.com/current/user-manual/data-analysis/decoders.html)
+Administrators enrol a second factor at their first sign-in.
 
-## Historical replay from the source ZIP
+## Start the training range
 
-First verify the distribution against an independently retained checksum list. The replay runs code from the supplied history bundle, so only run a trusted copy. From the extracted project with Git and the locked Python environment installed, run the following with a new destination.
+```bash
+MASAR_EDITION=range flask --app sentinel seed-demo
+MASAR_EDITION=range flask --app sentinel serve
+```
 
-~~~powershell
-& .\.venv\Scripts\python.exe -m scripts.build_proof evidence --verify
-& .\.venv\Scripts\python.exe -m scripts.replay ..\fresh-replay
-~~~
+PowerShell: run `$env:MASAR_EDITION = "range"` first, then the two commands without the prefix.
 
-The replay creates two separate detached clones, runs only the in-process synthetic fixture in each and checks the SQLite join before cleanup. It writes independent-review.json and reproduction files in the new folder. It leaves the distributed history, evidence and running application untouched. Expect new identifiers, timestamps, suite durations and a different bundle digest from EV-27, which used the previous backup. Never use --refresh to repair an untrusted inventory.
+The range listens on <http://127.0.0.1:8788>, shows a striped banner on every page and lists its ten objectives at `/range` after sign-in. It keeps its own database, so nothing you do there touches the hardened edition.
+
+## Settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MASAR_EDITION` | `hardened` | `hardened` or `range` |
+| `MASAR_DATA_DIR` | `instance/<edition>` | Database and session key |
+| `MASAR_EVIDENCE_DIR` | `evidence/purple-run` | Bundle shown on the assurance page |
+| `MASAR_SECRET` | generated | Session signing key, at least 32 characters; when unset a key is generated once and stored as `session.key` with mode 0600 |
+
+## Day-to-day commands
+
+```bash
+flask --app sentinel verify-ledger              # recompute the audit hash chain
+flask --app sentinel export-audit --ecs > a.jsonl
+flask --app sentinel purple-run out/            # attack both editions in throwaway sandboxes
+flask --app sentinel verify-evidence out/       # check a sealed bundle
+PYTHONPATH=. python -m unittest discover -s tests -t tests
+```
+
+The purple run never touches your own data directories; it builds two temporary laboratories and deletes them afterwards.
+
+## Reset
+
+Stop the server with Ctrl+C and delete `instance/hardened` or `instance/range`. The next `seed-demo` starts fresh.

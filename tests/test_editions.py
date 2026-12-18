@@ -78,7 +78,7 @@ class PlatformTests(LabCase):
         self.assertTrue(self.events("csrf.denied"))
 
     def test_administrator_must_enrol_a_second_factor(self):
-        with self.lab.connect() as connection:
+        with self.lab.connection() as connection:
             connection.execute("UPDATE users SET mfa_secret = NULL WHERE username = 'demo-admin'")
         client, response = self.lab.sign_in("demo-admin", "test")
         self.assertTrue(response.headers["Location"].endswith("/"))

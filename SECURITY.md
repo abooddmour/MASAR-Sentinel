@@ -1,7 +1,22 @@
 # Security policy
 
-MASAR Sentinel is a single-host educational assurance lab for synthetic data. Use the supplied loopback command and store instance files under the local user account. Report suspected weaknesses to the repository owner through a private channel. Include the tested revision, expected behavior and observed result. Leave credentials and session data out of evidence.
+## Supported version
 
-Review the [scope and trust assumptions](docs/ARCHITECTURE.md) before changing the listener, authentication or audit pipeline.
+Only the latest release of the **hardened edition** is supported. The training range is vulnerable on purpose; its ten weaknesses are documented in the [penetration test report](reports/PENTEST-REPORT.md) and are not bugs.
 
-Keep local captures, reports, databases and private release archives outside the checkout. Use synthetic screenshots that have been checked for visible identifiers and embedded metadata when updating docs/media. Use a GitHub noreply identity for project commits. The loopback service is reachable by other processes on the same workstation.
+## Reporting a problem
+
+If you find a way past a control in the hardened edition, or a way to reach the training range from anything other than loopback, please report it privately through GitHub's **Report a vulnerability** button on the repository's Security tab. If that button is not shown, open an issue that only asks for a private contact, without details. Include:
+
+- the commit you tested,
+- the edition and the exact request or steps,
+- what you expected and what happened.
+
+Leave real credentials and personal data out of reports. Use the synthetic accounts from `seed-demo`.
+
+## Safe use
+
+- Run both editions on your own machine only. Neither edition is designed to be exposed on a network.
+- Never put real data into either edition.
+- Keep `instance/` (databases and session keys) out of version control; `.gitignore` already does this.
+- The accepted residual risks are listed in the [threat model](docs/THREAT-MODEL.md#residual-risks).

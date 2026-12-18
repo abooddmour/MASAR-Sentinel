@@ -2,9 +2,9 @@
   "version": 2,
   "tool": "MASAR Sentinel purple run",
   "sentinel": "2.0.0",
-  "commit": "060cab8077499d0d64de3ba5ed7f20707f03f755",
-  "started": "2026-12-18T07:01:44+00:00",
-  "finished": "2026-12-18T07:01:49+00:00",
+  "commit": "53a4b997bdd435ea6746aa2963c3f9d99f2f463f",
+  "started": "2026-12-18T07:20:38+00:00",
+  "finished": "2026-12-18T07:20:43+00:00",
   "method": "OWASP WSTG 4.2 test cases, executed in-process against disposable SQLite laboratories",
   "summary": {
     "total": 10,
@@ -21,7 +21,7 @@
       "title": "SQL injection in record search",
       "wstg": "WSTG-INPV-05",
       "cwe": "CWE-89",
-      "owasp": "A03:2021",
+      "owasp": "A05:2025",
       "control": "Bound parameters and literal matching",
       "range": {
         "request": "GET /records?q=zz')) OR 1=1 --",
@@ -60,7 +60,7 @@
       "title": "Insecure direct object reference",
       "wstg": "WSTG-ATHZ-04",
       "cwe": "CWE-639",
-      "owasp": "A01:2021",
+      "owasp": "A01:2025",
       "control": "Server-side ownership check",
       "range": {
         "request": "GET /records/3..5 as analyst",
@@ -116,7 +116,7 @@
       "title": "Stored cross-site scripting",
       "wstg": "WSTG-INPV-02",
       "cwe": "CWE-79",
-      "owasp": "A03:2021",
+      "owasp": "A05:2025",
       "control": "Context-aware escaping and a script-free CSP",
       "range": {
         "request": "POST /records/new with a script in the summary, then GET the record",
@@ -159,7 +159,7 @@
       "title": "Cross-site request forgery",
       "wstg": "WSTG-SESS-05",
       "cwe": "CWE-352",
-      "owasp": "A01:2021",
+      "owasp": "A01:2025",
       "control": "Per-session token with constant-time comparison",
       "range": {
         "request": "POST /account without the anti-forgery token",
@@ -198,15 +198,15 @@
       "title": "Unlimited password guessing",
       "wstg": "WSTG-ATHN-03",
       "cwe": "CWE-307",
-      "owasp": "A07:2021",
+      "owasp": "A07:2025",
       "control": "Per-account and per-client sign-in budget",
       "range": {
-        "request": "POST /login x14 from the range wordlist",
+        "request": "POST /login x20 from the range wordlist",
         "http_counts": {
           "303": 1,
-          "401": 13
+          "401": 19
         },
-        "correct_guess_position": 14,
+        "correct_guess_position": 20,
         "signed_in_and_read_flag": true,
         "exploited": true,
         "incidents": [],
@@ -218,7 +218,7 @@
           "401": 5,
           "429": 25
         },
-        "correct_guess_position": 22,
+        "correct_guess_position": 15,
         "signed_in_and_read_flag": false,
         "exploited": false,
         "incidents": [
@@ -245,7 +245,7 @@
       "title": "Username enumeration",
       "wstg": "WSTG-IDNT-04",
       "cwe": "CWE-204",
-      "owasp": "A07:2021",
+      "owasp": "A07:2025",
       "control": "Uniform failure response and dummy hash",
       "range": {
         "request": "POST /login for two real and two unknown usernames",
@@ -302,7 +302,7 @@
       "title": "Open redirect after sign-in",
       "wstg": "WSTG-CLNT-04",
       "cwe": "CWE-601",
-      "owasp": "A01:2021",
+      "owasp": "A01:2025",
       "control": "Same-origin relative path allow-list",
       "range": {
         "request": "POST /login with next=https://phish.invalid/welcome",
@@ -343,7 +343,7 @@
       "title": "Path traversal in the document library",
       "wstg": "WSTG-ATHZ-01",
       "cwe": "CWE-22",
-      "owasp": "A01:2021",
+      "owasp": "A01:2025",
       "control": "Exact-name allow-list instead of file paths",
       "range": {
         "request": "GET /documents/open?name=../restricted/escrow-keys.txt",
@@ -382,7 +382,7 @@
       "title": "Verbose database errors",
       "wstg": "WSTG-ERRH-01",
       "cwe": "CWE-209",
-      "owasp": "A05:2021",
+      "owasp": "A10:2025",
       "control": "Generic error envelope with a request ID",
       "range": {
         "request": "GET /records?sort=title'",
@@ -421,7 +421,7 @@
       "title": "Mass assignment of the role field",
       "wstg": "WSTG-ATHZ-03",
       "cwe": "CWE-915",
-      "owasp": "A01:2021",
+      "owasp": "A01:2025",
       "control": "Explicit field allow-list on profile updates",
       "range": {
         "request": "POST /account with role=administrator",
@@ -505,8 +505,8 @@
     {
       "code": "D-03",
       "title": "Audit ledger tampering",
-      "request": "Edit one stored audit event, then verify the chain",
-      "first_broken_seq": 12,
+      "request": "Rewrite the stored V-09 privilege.tamper event, then verify the chain",
+      "first_broken_seq": 53,
       "http": 303,
       "incidents": [
         {
@@ -525,18 +525,18 @@
   ],
   "ledgers": {
     "range": {
-      "events": 56,
+      "events": 68,
       "intact": true,
       "first_broken_seq": null,
-      "head_seq": 56,
-      "head_hash": "6ed94d5f29cb8f9028b8c5a2e1816a51975588b76e692e77b38f1036928eac8c"
+      "head_seq": 68,
+      "head_hash": "1b96d7d9f9081f6613e57964e601618a88d64cec0aecc77e285305cc273f1ab1"
     },
     "hardened": {
-      "events": 12,
+      "events": 67,
       "intact": false,
-      "first_broken_seq": 12,
+      "first_broken_seq": 53,
       "head_seq": 67,
-      "head_hash": "eae8020a434bd6ce50faa4861019f9c70a1c0a7da2687fbf8ea19e73324e218c"
+      "head_hash": "c707dd7249a5c6322f35ed196659b7fd49c3f73312acac15969f7e207caebd22"
     }
   },
   "rules": {

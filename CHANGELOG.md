@@ -1,15 +1,42 @@
 # Changelog
 
-## 1.0.1 · 2026-12-16
+Dates are day/month/year.
 
-- Added eight paired defensive checks and request-correlation evidence for the final academy review.
-- Preserved the hardened application, earlier evidence, and original assessment revisions.
-- Recorded the boundaries of the defensive assessment.
+## 2.0.0, 18/12/2026
 
-## 1.0.0 · 2026-12-16
+A rebuild around one question: does each defence stop the attack, and does someone find out?
 
-- Added a local records workspace, account administration, scope checks, audit logging and incident review.
-- Added correlated request integrity and sign-in throttling detections.
-- Fixed the response for an untrusted Host so the service returns a plain HTTP 400 from the routing error handler.
-- Fixed the CLI's dedicated loopback launcher so it starts from a Flask command.
-- Added the verifiable evidence graph, comparison view, detection coverage and evidence downloads.
+### Added
+
+- Two editions from one codebase. The training range switches ten controls off behind `weak("V-xx")` gates and listens on loopback only; the hardened edition keeps every control on and does not register the range routes.
+- Purple run (`flask --app sentinel purple-run`): ten attacks against both editions plus three probes of controls that are never weakened, judged from database flags and ledger events, sealed in a SHA-256 manifest.
+- `verify-evidence` command and strict validation of every report field before the console shows it.
+- Hash-chained audit ledger with `verify-ledger`, a live chain rail in the console header and Elastic Common Schema export.
+- Detection engine with eleven rules (single, threshold and distinct-value) mapped to MITRE ATT&CK, opened in the same transaction as the event.
+- Sigma v2 rules with correlations and Wazuh 4.x rules, both kept in step with the engine by tests.
+- Second factor: RFC 6238 codes from the standard library, replay guard, one-time recovery codes, forced enrolment for administrators, revocation after repeated wrong codes.
+- Server-side sessions stored as digests, revoked on sign-out, with replay detection.
+- New console design with its own palette, Atkinson Hyperlegible fonts, severity bars, an ATT&CK tile matrix and a twin comparison on the assurance page. No inline script or style anywhere, so the Content Security Policy stays strict.
+- Penetration test report following WSTG 4.2 with CVSS v3.1, OWASP Top 10:2025 and ASVS 5.0 mappings.
+- Threat model, detection guide, architecture and deployment guides, and an Arabic guide.
+- CI on Ubuntu and Windows with Python 3.12 and 3.13, the purple run, a dependency audit, and console screenshots with an axe accessibility scan.
+- Universal hashed lock file generated from `requirements.in`.
+
+### Changed
+
+- The single `sentinel.py` module became the `sentinel` package with views split by area.
+- OWASP mappings moved from the 2021 to the 2025 Top 10.
+
+### Removed
+
+- The v1 replay and capture scripts, the historical evidence graph and the old screenshots. The v1 assessment is kept in `docs/history/v1-assessment.md` and the v1 code stays available at the `v1.0.0` tag.
+
+## 1.0.1, 16/12/2026
+
+- Added eight paired defensive checks and request correlation evidence for the academy review.
+
+## 1.0.0, 16/12/2026
+
+- Local records workspace, account administration, scope checks, audit logging and incident review.
+- Request integrity and sign-in throttling detections.
+- Fixed the response for an untrusted Host header (plain HTTP 400).

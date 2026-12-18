@@ -1,34 +1,122 @@
-# Architecture and scope
+# Architecture
 
-The owned assessment perimeter comprises this project's source, ephemeral Flask fixtures and the local process listening on IPv4 127.0.0.1. Data and credentials are synthetic. Third-party systems, networks outside the host, and personal records are out of scope. Assessment and deployment were confined to the local workstation.
+MASAR Sentinel is one Flask package, `sentinel`, backed by a single SQLite file per edition. There is no JavaScript in the hardened edition and no outbound network call anywhere in the application.
 
-~~~mermaid
-flowchart LR
-  Browser[Local browser] -->|HTTP loopback| Web[Flask and Jinja]
-  Web --> Guard[Session, role, CSRF and ownership checks]
-  Guard --> SQLite[(SQLite records and audit journal)]
-  SQLite --> Rules[Application detection rules]
-  Rules --> Queue[Administrator incident review]
-  Runner[Isolated verification fixtures] --> Raw[HTTP results, audit JSONL and Git]
-  Raw --> Manifest[SHA-256 manifest]
-  Manifest --> Proof[Verification summary and evidence graph]
-  Proof --> Web
-~~~
+## Package layout
 
-| Boundary | Enforcement | Limitation |
+| Module | Responsibility |
+|---|---|
+| `sentinel/__init__.py` | `create_app(config, edition)`: settings, secret key, database, request guards, error handlers, blueprints |
+| `sentinel/config.py` | Defaults per edition and the catalogue of the ten range weaknesses (`WEAKNESSES`) |
+| `sentinel/db.py` | Schema and the per-request SQLite connection (`db()`, also a transaction context) |
+| `sentinel/security.py` | Sessions, CSRF, loopback guard, input inspection, safe redirects, headers, `weak()` and `objective()` |
+| `sentinel/audit.py` | Append-only ledger with hash chaining, `verify_chain`, ECS export |
+| `sentinel/detection.py` | Rule catalogue (DET-01 to DET-11) and the engine that turns events into incidents |
+| `sentinel/totp.py` | RFC 6238 codes, replay window, recovery codes |
+| `sentinel/views/` | `auth` (sign-in, second factor), `workspace` (records, documents, account), `soc` (incidents, activity, ledger, detections, assurance), `admin` (accounts), `rangeview` (objectives, range only) |
+| `sentinel/purple.py` | The attack playbook, the three defence probes and the sealed report |
+| `sentinel/evidence.py` | Manifest reading, digest checks and strict report validation for the console |
+| `sentinel/seed.py` | Synthetic accounts, records, documents and range flags |
+| `sentinel/cli.py` | `seed-demo`, `serve`, `add-user`, `export-audit`, `verify-ledger`, `purple-run`, `verify-evidence` |
+
+## One codebase, two editions
+
+```mermaid
+flowchart TB
+    C["create_app(edition)"] --> G{"edition"}
+    G -->|hardened| H["all guards on<br/>inspect_request() on every request<br/>range blueprint not registered"]
+    G -->|range| R["weak(V-xx) returns True for the ten codes<br/>objective() records range.objective<br/>/range blueprint registered"]
+    H --> S[("instance/hardened/sentinel.sqlite3")]
+    R --> T[("instance/range/sentinel.sqlite3")]
+```
+
+`weak(code)` returns `True` only when the application was built as the range and the code is one of the ten in `WEAKNESSES`. Every weakened branch is therefore searchable with one grep, and a reviewer can read the full difference between the editions without comparing two trees. Controls that are never weakened (the loopback guard, the second factor, session revocation and the ledger) have no `weak()` branch at all.
+
+`objective(code)` writes a `range.objective` event in the range so the purple run can prove an exploit happened from database ground truth rather than from response text alone.
+
+## Request path
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant F as before_request
+    participant V as View
+    participant A as audit.record
+    participant E as Detection engine
+    B->>F: request
+    F->>F: request ID, loopback check, Host allow-list
+    F->>F: load session (digest lookup, expiry, stage)
+    F->>F: CSRF check on every POST
+    F->>F: inspect_request() in the hardened edition
+    F->>V: route
+    V->>A: event, outcome, actor, client, detail
+    A->>A: link prev_hash to the head, hash = SHA-256 over canonical fields
+    A->>E: evaluate rules for this event
+    E->>E: open or update an incident in the same transaction
+    V-->>B: response with CSP and security headers
+```
+
+Recording the event and opening the incident happen in one SQLite transaction, so a crash cannot leave an event without its incident or the other way round.
+
+## Data model
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : "signs in with"
+    users ||--o{ recovery_codes : "holds"
+    users ||--o{ records : "owns"
+    users ||--o{ audit : "acts in"
+    audit ||--o{ incidents : "opens"
+    users {
+        int id
+        text username
+        text password_hash "scrypt"
+        text role "analyst or administrator"
+        text mfa_secret
+        int mfa_last_step "replay guard"
+    }
+    sessions {
+        text digest "SHA-256 of the cookie token"
+        text stage "mfa, active or revoked"
+        int expires
+    }
+    audit {
+        int seq
+        text event
+        text outcome
+        text prev_hash
+        text hash
+    }
+    incidents {
+        text rule
+        text severity
+        text technique
+        text state "New, Investigating, Resolved"
+        int hits
+    }
+```
+
+Session cookies carry a random token; only its SHA-256 digest is stored, so a copy of the database does not hand out live sessions. Recovery codes are stored the same way.
+
+## Ledger
+
+Each event's hash covers `prev_hash` and the canonical JSON of its own fields. `verify_chain` walks the table in sequence order and reports the first event whose stored hash or link does not match. Editing, deleting or reordering any event breaks the chain from that point. Removing the newest events leaves a shorter chain that is still internally valid; the threat model lists this as residual risk R-03 and the purple run records the head hash outside the database so it can be compared later.
+
+## Detection engine
+
+Rules come in three kinds:
+
+| Kind | Fires when | Example |
 |---|---|---|
-| Network | Local serve command binds to 127.0.0.1. The app checks peer and Host values. | Other local processes can reach it. HTTP is restricted to local use. |
-| Identity | Scrypt hashes, expiring random session IDs stored as SHA-256 digests, revocation on sign-out and account-state change. | No MFA, self-service password rotation or recovery. |
-| Authorization | Server checks role and ownership. Analyst can create and edit owned records. Administrator can see all records and manage users. | Two roles and one ownership boundary. |
-| Requests | Per-session CSRF tokens, constant-time comparison, Jinja escaping, bound SQL values, size limits, and defensive headers. | Verification applies to documented routes and fixtures. |
-| Sign-in | Five failures in 60 seconds trigger a 429 on the next attempt. SQLite serializes attempts. | Shared single-host budget can delay a legitimate sign-in. |
-| Telemetry | UTC, request ID, actor ID, operation, resource and outcome. Incidents and triggering audit events share a transaction. | Coverage depends on specific rules and locally stored events. |
-| Evidence | Summaries require matching artifact hashes. Verified files are available to signed-in users. | A local operator controls the manifest. No external signature or write-once archive. |
+| single | one matching event | DET-08 privilege tampering |
+| threshold | `threshold` matching events for the same group inside `window` seconds | DET-05 three access denials in two minutes |
+| distinct | `threshold` different values of a field for the same group inside `window` | DET-04 four usernames from one client in five minutes |
 
-Packaged proof documents the assessment. Live record counts and the activity page reflect the current database. Browser captures use disposable synthetic fixtures.
+A rule groups by actor or by client. Anonymous events fall back to the client key. When a rule fires again for the same group while its incident is still open, the engine raises the hit count instead of opening a duplicate. See [DETECTIONS.md](DETECTIONS.md) for the full catalogue and the Sigma and Wazuh exports.
 
-## Read-only comparison
+## Purple run
 
-The current process only reads archived measurements. No historical application is started by the UI. Both signed-in roles can read the synthetic evidence vault. Only an administrator can view current security activity. The comparison requires matched files and checks incident and event joins. The graph falls back to the labeled original FND-01 graph when replay data is unavailable.
+`purple.run(output)` builds two disposable laboratories in a temporary directory, seeds each with the same synthetic data plus random `MASAR{V-xx:...}` flags, and drives them through Flask test clients. Each scenario uses its own User-Agent so its events can be found in the ledger. A weakness counts as exploited only when its flag or its `range.objective` event is present; a hardened block counts as detected only when the expected rule has an incident. V-09 runs last because it promotes the analyst account, which would change the outcome of the other scenarios.
 
-An operator with write access to the folder controls both inputs and manifest. Keep an independent trusted digest. Files must be flat, single-link regular files at most 10 MB. The manifest limit is 256 KB. Neither hashes nor local timestamps prove who collected an event or when. The release verifier checks the complete distribution, while the UI may still show individual verified items when another file fails.
+The output directory holds `purple-report.json`, `purple-report.md`, `ledger-range.ecs.jsonl`, `ledger-hardened.ecs.jsonl`, `incidents-hardened.json` and `manifest.json` with the SHA-256 of each file and a seal over the manifest. The assurance page and `verify-evidence` refuse the bundle if any digest differs or the report does not match the expected schema.

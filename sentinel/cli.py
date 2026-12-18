@@ -98,3 +98,17 @@ def register(app):
         click.echo(f"Sealed evidence written to {output}")
         if not summary["passed"]:
             raise click.ClickException("The purple run found a regression.")
+
+    @app.cli.command("verify-evidence")
+    @click.argument("directory", type=click.Path(file_okay=False, exists=True, path_type=Path))
+    def verify_evidence(directory):
+        """Check every sealed file against the manifest. Exit status 1 when anything differs."""
+        from .evidence import load_evidence
+        result = load_evidence(directory)
+        for item in result["files"]:
+            click.echo(f"  {'ok ' if item['valid'] else 'BAD'}  {item['file']}")
+        if not result["available"]:
+            raise click.ClickException("The evidence bundle does not verify.")
+        summary = result["report"]["summary"]
+        click.echo(f"Evidence verified: {len(result['files'])} files, passed={summary['passed']}, "
+                   f"seal {result['seal']}")

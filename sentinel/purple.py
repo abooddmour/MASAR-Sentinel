@@ -16,7 +16,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -48,6 +48,16 @@ class Lab:
         connection = sqlite3.connect(self.root / "sentinel.sqlite3")
         connection.row_factory = sqlite3.Row
         return connection
+
+    @contextmanager
+    def connection(self):
+        """Open, commit on success and always close, so temporary directories can be removed on Windows."""
+        connection = self.connect()
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
 
     def query(self, sql, *values):
         with closing(self.connect()) as connection:
@@ -240,14 +250,16 @@ def d_replay(lab):
 
 def d_ledger(lab):
     with closing(lab.connect()) as connection, connection:
-        # Rewrite the oldest stored event the way an intruder would cover a trace.
-        connection.execute("""UPDATE audit SET outcome = 'allowed', detail = '{"note":"routine"}'
-                              WHERE seq = (SELECT MIN(seq) FROM audit)""")
-    intact_before, _, broken = verify_chain(lab.connect())
+        # Rewrite the record of the V-09 escalation attempt the way an intruder would cover a trace.
+        connection.execute("""UPDATE audit SET event = 'account.updated', outcome = 'allowed', detail = '{}'
+                              WHERE seq = (SELECT COALESCE(MAX(seq), (SELECT MIN(seq) FROM audit))
+                                           FROM audit WHERE event = 'privilege.tamper')""")
+    with closing(lab.connect()) as connection:
+        intact_before, _, broken = verify_chain(connection)
     client, _ = lab.sign_in("demo-admin", "D-03")
     response = client.post("/soc/ledger", data={"_csrf": lab.token(client, "/soc/ledger")})
     held = not intact_before and response.status_code == 303
-    return {"request": "Edit one stored audit event, then verify the chain", "first_broken_seq": broken,
+    return {"request": "Rewrite the stored V-09 privilege.tamper event, then verify the chain", "first_broken_seq": broken,
             "http": response.status_code}, held, {"DET-10"}
 
 
@@ -269,16 +281,17 @@ def _export(lab, path):
     from .audit import ecs
     rows = lab.query("SELECT * FROM audit ORDER BY seq")
     path.write_text("".join(json.dumps(ecs(row), separators=(",", ":")) + "\n" for row in rows), encoding="utf-8")
-    intact, checked, broken = verify_chain(lab.connect())
+    with closing(lab.connect()) as connection:
+        intact, _, broken = verify_chain(connection)
     last = rows[-1] if rows else None
-    return {"events": checked, "intact": intact, "first_broken_seq": broken,
+    return {"events": len(rows), "intact": intact, "first_broken_seq": broken,
             "head_seq": last["seq"] if last else 0, "head_hash": last["hash"] if last else None}
 
 
 def run(output):
     output = Path(output)
     started = datetime.now(timezone.utc)
-    with tempfile.TemporaryDirectory(prefix="masar-purple-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="masar-purple-", ignore_cleanup_errors=True) as temporary:
         root = Path(temporary)
         labs = {edition: Lab(edition, root) for edition in (RANGE, HARDENED)}
         scenarios = []
@@ -381,6 +394,6 @@ def markdown(report):
     for edition, ledger in report["ledgers"].items():
         lines.append(f"- {edition}: {ledger['events']} events, head `{ledger['head_hash']}`, "
                      f"chain {'intact' if ledger['intact'] else 'broken at ' + str(ledger['first_broken_seq'])}")
-    lines += ["", "The hardened ledger is broken on purpose by scenario D-03, which edits one stored event to "
-              "prove that tampering is detected.", ""]
+    lines += ["", "The hardened ledger is broken on purpose by scenario D-03, which rewrites the stored record "
+              "of the V-09 escalation attempt to prove that tampering is detected.", ""]
     return "\n".join(lines)

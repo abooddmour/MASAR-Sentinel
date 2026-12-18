@@ -9,7 +9,7 @@ from sentinel.purple import run
 
 class PurpleRunTests(unittest.TestCase):
     def test_full_run_passes_and_seals_a_verifiable_bundle(self):
-        output = Path(self.enterContext(tempfile.TemporaryDirectory())) / "bundle"
+        output = Path(self.enterContext(tempfile.TemporaryDirectory(ignore_cleanup_errors=True))) / "bundle"
         report = run(output)
         summary = report["summary"]
         self.assertTrue(summary["passed"], json.dumps(summary))

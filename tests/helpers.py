@@ -11,7 +11,7 @@ class LabCase(unittest.TestCase):
     edition = "hardened"
 
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory(ignore_cleanup_errors=True)))
         self.lab = Lab(self.edition, self.root)
 
     def events(self, name):

@@ -24,7 +24,7 @@ REPORT = {
 
 class EvidenceTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory(ignore_cleanup_errors=True)))
         self.ledger = self.root / "ledger.jsonl"
         self.ledger.write_bytes(b"{}\n")
         self.inventory = self.root / "manifest.json"
@@ -100,7 +100,7 @@ class EvidenceTests(unittest.TestCase):
                 self.assertIsNone(result["report"])
 
     def test_empty_directory_is_not_an_error(self):
-        empty = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        empty = Path(self.enterContext(tempfile.TemporaryDirectory(ignore_cleanup_errors=True)))
         self.assertEqual(load_evidence(empty), {"files": [], "report": None, "available": False, "seal": None})
 
 

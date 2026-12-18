@@ -1,5 +1,26 @@
 # Evidence
 
-Extract the contents of Evidence.zip into this directory or point MASAR_EVIDENCE_DIR to the extracted directory. The archived private source release includes its matching evidence. A fresh repository checkout can operate with live telemetry before evidence is installed.
+`purple-run/` holds the latest sealed purple-run bundle:
 
-Each manifest record supplies an ID, UTC collection time, file name and SHA-256 digest. The UI hashes files before listing or serving a match. The manifest and vault share a local trust boundary. Controlled events in the evidence came from synthetic fixtures. Hashes verify file integrity against an independently trusted manifest. The collection process determines the evidentiary value of each event.
+| File | Content |
+|---|---|
+| `purple-report.json` | Every scenario with its request, response, flags, incidents and verdict |
+| `purple-report.md` | The same results as a readable table |
+| `ledger-range.ecs.jsonl` | The training range's audit ledger in Elastic Common Schema |
+| `ledger-hardened.ecs.jsonl` | The hardened edition's audit ledger in Elastic Common Schema |
+| `incidents-hardened.json` | Incidents the hardened edition opened |
+| `manifest.json` | SHA-256 of each file; the console's seal is the SHA-256 of this manifest |
+
+Check the bundle:
+
+```bash
+flask --app sentinel verify-evidence evidence/purple-run
+```
+
+Make a fresh one:
+
+```bash
+flask --app sentinel purple-run evidence/purple-run
+```
+
+The hardened ledger in the bundle is broken on purpose: scenario D-03 rewrites the stored record of the V-09 escalation attempt to prove that `verify-ledger` and DET-10 catch it. All data is synthetic. The seal proves integrity against a value you already trust; it is not a signature (see residual risk R-04 in the threat model).

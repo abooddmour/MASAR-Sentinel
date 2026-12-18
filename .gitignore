@@ -70,3 +70,8 @@ backups/
 public-sanitize/
 .envrc
 *.crt.key
+
+# Tool output
+node_modules/
+console-capture/
+purple-run-output/

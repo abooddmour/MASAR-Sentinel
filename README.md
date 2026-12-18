@@ -1,62 +1,154 @@
-![MASAR Sentinel — web application controls and incident detection](docs/media/banner.png)
+<p align="center"><img src="docs/media/twin-range.svg" alt="MASAR Sentinel: a training range exploited 10 of 10 times and a hardened edition that blocked and detected all 10" width="100%"></p>
 
-[![Verify defensive controls](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/verify.yml)
-[![12 tests passed at 42cfe0d](https://img.shields.io/badge/tests_at_42cfe0d-12_passed-00786D)](https://github.com/abooddmour/MASAR-Sentinel/actions/runs/49901780692)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-24445B)
+[![CI](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml)
+![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-24445B)
+![Flask 3.1](https://img.shields.io/badge/Flask-3.1-24445B)
 [![MIT License](https://img.shields.io/badge/license-MIT-24445B)](LICENSE)
 
-MASAR Sentinel is a local Flask and SQLite application for tracing a security decision from an HTTP response to the audit event, detection rule and incident that follow. Analysts work with their own records. Administrators can inspect all records and review incidents.
+MASAR Sentinel is a small records and incident console that I built as my final project for the MASAR cybersecurity programme. It answers one question with evidence instead of claims: **when an attack is attempted against a web application, does the defence stop it, and does someone find out?**
 
-[Architecture](docs/ARCHITECTURE.md) · [Verified findings](reports/ASSESSMENT.md) · [Run locally](#run-locally)
+To answer it, the same Flask application is built as two editions from one codebase:
 
-![MASAR Sentinel workspace and control results in a synthetic session](docs/media/overview.png)
+- **The training range** switches ten controls off on purpose, one per OWASP weakness, and only listens on loopback. It is the target for practice and for the penetration test report.
+- **The hardened edition** keeps every control on. Each refused request is written to a hash-chained audit ledger, eleven detection rules mapped to MITRE ATT&CK read that ledger, and an incident opens for an administrator to work.
 
-## How a denial reaches the reviewer
+An automated **purple run** fires the same ten attacks at both editions, probes three controls that are never weakened, and seals the result in a SHA-256 manifest that the console verifies before it shows anything.
+
+[Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Threat model](docs/THREAT-MODEL.md) &nbsp;|&nbsp; [Detections](docs/DETECTIONS.md) &nbsp;|&nbsp; [Penetration test report](reports/PENTEST-REPORT.md) &nbsp;|&nbsp; [Deployment](docs/DEPLOYMENT.md) &nbsp;|&nbsp; [الدليل بالعربي](docs/ar/README.md)
+
+## Latest purple run
+
+The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `purple-run` CI job attacks both editions again on every push, uploads the fresh bundle as an artifact, and checks the committed one file by file with `flask --app sentinel verify-evidence`.
+
+| | Result |
+|---|---|
+| Training range exploited | **10 / 10** |
+| Hardened edition blocked | **10 / 10** |
+| Hardened edition detected | **10 / 10** |
+| Controls never weakened that held | **3 / 3** |
+
+| Code | Weakness in the range | OWASP 2025 | Control in the hardened edition | Detection |
+|---|---|---|---|---|
+| V-01 | SQL injection in record search | A05 Injection | Bound parameters, literal substring match | DET-06 |
+| V-02 | Insecure direct object reference | A01 Broken Access Control | Server-side ownership check | DET-01, DET-05 |
+| V-03 | Stored cross-site scripting | A05 Injection | Context-aware escaping, script-free CSP | DET-06 |
+| V-04 | Cross-site request forgery | A01 Broken Access Control | Per-session token, constant-time compare | DET-02 |
+| V-05 | Unlimited password guessing | A07 Authentication Failures | Per-account and per-client budget | DET-03 |
+| V-06 | Username enumeration | A07 Authentication Failures | Uniform failure and dummy hash | DET-04 |
+| V-07 | Open redirect after sign-in | A01 Broken Access Control | Same-origin relative path allow-list | DET-11 |
+| V-08 | Path traversal in the document library | A01 Broken Access Control | Exact-name allow-list | DET-06 |
+| V-09 | Mass assignment of the role field | A01 Broken Access Control | Explicit field allow-list | DET-08 |
+| V-10 | Verbose database errors | A10 Mishandling of Exceptional Conditions | Generic error with a request ID | DET-06 |
+
+| Code | Control that is never weakened | Detection |
+|---|---|---|
+| D-01 | Guessing the second factor revokes the pending sign-in | DET-07 |
+| D-02 | A signed-out session token is refused when replayed | DET-09 |
+| D-03 | Editing a stored audit event breaks the hash chain | DET-10 |
+
+## How it fits together
 
 ```mermaid
 flowchart LR
-    B[Local browser] -->|HTTP 127.0.0.1| F[Flask]
-    F --> P[Session and access checks]
-    P --> A[(SQLite audit)]
-    A -->|Matched event| I[(Linked incident)]
-    I --> R[Administrator review]
-    R --> A
+    subgraph app["One codebase: create_app(edition)"]
+        direction TB
+        W["weak(code)<br/>gate per control"]
+    end
+    app -->|MASAR_EDITION=range| R["Training range<br/>127.0.0.1:8788<br/>10 controls switched off"]
+    app -->|default| H["Hardened edition<br/>127.0.0.1:8787<br/>every control on"]
+    P["Purple run<br/>same 10 attacks + 3 defence probes"] --> R
+    P --> H
+    R --> RE["range.objective events<br/>flags captured"]
+    H --> HE["denied events<br/>DET rules open incidents"]
+    RE --> S["Sealed bundle<br/>SHA-256 manifest"]
+    HE --> S
 ```
 
-The application uses scrypt password hashes, revocable sessions and per-session CSRF tokens. Its evidence view reads a separately supplied manifest and verifies file digests. The comparison page connects historical test results to audit and incident records.
+Every weakened line of code sits behind `weak("V-xx")`, so the difference between the editions is a reviewable list rather than two forks. The range blueprint is not registered at all in the hardened edition, and the server refuses any Host header other than loopback.
 
-## Verified outcomes
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant G as Request guards
+    participant V as View
+    participant L as Audit ledger
+    participant D as Detection engine
+    participant I as Incidents
+    B->>G: POST /account with role=administrator
+    G->>V: Host, CSRF and session checks pass
+    V-->>B: 303, reserved field ignored
+    V->>L: privilege.tamper (prev_hash + SHA-256)
+    L->>D: evaluate the new event
+    D->>I: DET-08 Critical, T1098
+    I-->>B: the administrator works it in the console
+```
 
-| Historical observation | Retest |
+## What is inside
+
+- **Hash-chained audit ledger.** Each event stores the previous hash and a SHA-256 over its canonical fields. `verify-ledger` recomputes the chain and raises DET-10 on the first edited or removed event. Exports follow the Elastic Common Schema.
+- **Detection engine.** Eleven rules of three kinds (single event, threshold, distinct values) run inside the same transaction as the event. Each rule carries its ATT&CK technique and ships as [Sigma](detections/sigma) and [Wazuh](detections/wazuh) content that the tests keep in step with the engine.
+- **Second factor.** RFC 6238 one-time passwords written with the standard library, a replay guard, one-time recovery codes, and forced enrolment for administrators.
+- **Sessions and requests.** scrypt password hashes, server-side revocable sessions, per-session CSRF tokens, a strict Content Security Policy with no inline script or style, and request size limits.
+- **Incident console.** Severity bars, an ATT&CK tile matrix, incident states (New, Investigating, Resolved) with notes, the activity feed, the ledger with its live head, and an assurance page that shows the sealed evidence next to its verdict.
+- **Evidence bundle.** The purple run writes a JSON and Markdown report, both ledgers in ECS, the hardened incidents and a manifest of SHA-256 digests. A bundle with one changed byte is withdrawn from the console.
+
+## Run it
+
+Python 3.12 or 3.13. Everything listens on 127.0.0.1 only and every account is synthetic.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+
+flask --app sentinel seed-demo   # prints the synthetic passwords and the admin second factor once
+flask --app sentinel serve       # hardened edition on http://127.0.0.1:8787
+```
+
+The training range keeps its own data directory and port:
+
+```bash
+MASAR_EDITION=range flask --app sentinel seed-demo
+MASAR_EDITION=range flask --app sentinel serve   # http://127.0.0.1:8788, objectives at /range
+```
+
+On Windows PowerShell, set the edition with `$env:MASAR_EDITION = "range"` first.
+
+| Command | What it does |
 |---|---|
-| FND-01 · The application rejected an invalid form, but the denial had no incident. | HTTP 403 persisted. DET-02 opened a correlated incident that an administrator reviewed. |
-| FND-02 · Sign-in throttling produced an audit event without an incident. | HTTP 429 persisted. DET-03 opened an incident. |
-| FND-03 · An untrusted Host caused a server error during rejection. | The corrected handler returned HTTP 400. |
+| `flask --app sentinel purple-run DIR` | Attacks both editions in throwaway sandboxes and seals the results in `DIR` |
+| `flask --app sentinel verify-evidence DIR` | Checks every sealed file against its digest |
+| `flask --app sentinel verify-ledger` | Recomputes the audit hash chain |
+| `flask --app sentinel export-audit --ecs` | Writes the ledger as ECS JSON Lines |
+| `flask --app sentinel add-user NAME` | Creates an account, asking for the passphrase without echo |
 
-A separate browser comparison requested the same synthetic record under both roles. The analyst received 403 and the administrator received 200. The denied request correlated to DET-01. [Assessment detail and screenshots](reports/ASSESSMENT.md)
+## Tests and CI
 
-![Recorded baseline and retest for the three findings](docs/media/comparison.png)
+```bash
+PYTHONPATH=. python -m unittest discover -s tests -t tests -v
+```
 
-## Run locally
+The suite covers the RFC 6238 test vectors, the ledger chain and its limits, every weakness in the range, every block and detection in the hardened edition, the platform guards, the purple run end to end and tampering with the evidence bundle. The [CI workflow](.github/workflows/ci.yml) runs it on Ubuntu and Windows with Python 3.12 and 3.13, runs the purple run, audits the locked dependencies, and captures screenshots of both editions with an axe accessibility scan as downloadable artifacts.
 
-From the repository root on Windows with CPython 3.12 x64 installed:
+## Repository map
 
-~~~powershell
-py -3.12 -m venv .venv
-$python = ".\.venv\Scripts\python.exe"
-& $python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
-& $python -m flask --app sentinel:create_app seed-demo
-& $python -m flask --app sentinel:create_app serve
-~~~
+```text
+sentinel/            the application package (views, ledger, detection, TOTP, purple run)
+  templates/         console pages
+  static/            stylesheet, Atkinson Hyperlegible fonts (OFL)
+detections/          Sigma and Wazuh rules generated from the engine's catalogue
+evidence/purple-run/ the latest sealed purple-run bundle
+reports/             penetration test report
+docs/                architecture, threat model, detections, deployment, Arabic guide
+tests/               unittest suite
+tools/               console capture used by CI
+```
 
-Open [the local application](http://127.0.0.1:8787/) with a generated demo account. The seed command expects an empty user table. The live workflows use the local database. The historical comparison requires the private release evidence installed separately.
+## Scope and safety
 
-## Documentation
+The training range is intentionally vulnerable. Run it only on your own machine, keep it on loopback, and never put real data in it. The project is for learning and assessment; see [SECURITY.md](SECURITY.md) for how to report a problem in the hardened edition.
 
-- [Architecture and trust boundaries](docs/ARCHITECTURE.md)
-- [Linux installation, configuration and verification](docs/DEPLOYMENT.md)
-- [Detection and incident review](reports/INCIDENT-RESPONSE.md)
-- [Research and attribution](docs/RESEARCH.md)
-- [Security policy](SECURITY.md) and [MIT license](LICENSE)
+## Licence
 
-The assessment covers selected defensive controls. The intentionally vulnerable educational edition and the comprehensive penetration test required by the academic web testing category remain incomplete.
+MIT, Copyright (c) 2026 Abood Dmour. The bundled Atkinson Hyperlegible fonts are under the SIL Open Font License, see [`sentinel/static/fonts/OFL.txt`](sentinel/static/fonts/OFL.txt).
