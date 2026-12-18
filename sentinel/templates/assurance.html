@@ -16,13 +16,13 @@
 </ul>
 <section class="panel"><header><h2>Twin comparison</h2><p>Run {{ report.finished[:16]|replace("T", " ") }} UTC, commit {{ report.commit[:12] }}</p></header>
   <div class="twin" role="table" aria-label="Attack results per edition">
-    <div class="head" role="columnheader">Code</div><div class="head" role="columnheader">Attack and control</div>
-    <div class="head rng" role="columnheader">Training range</div><div class="head hrd" role="columnheader">Hardened</div>
+    <div class="row" role="row"><div class="head" role="columnheader">Code</div><div class="head" role="columnheader">Attack and control</div>
+    <div class="head rng" role="columnheader">Training range</div><div class="head hrd" role="columnheader">Hardened</div></div>
     {% for row in report.scenarios %}
-    <div class="code" role="cell">{{ row.code }}</div>
+    <div class="row" role="row"><div class="code" role="cell">{{ row.code }}</div>
     <div role="cell">{{ row.title }}<small>{{ row.wstg }}, {{ row.cwe }}. Control: {{ row.control }}</small></div>
     <div class="rng" role="cell"><span class="{{ 'bad' if row.range.exploited else 'muted' }}">{{ "Exploited" if row.range.exploited else "Not exploited" }}</span><small>{{ "No incident raised" if not row.range.incidents else row.range.incidents|map(attribute="rule")|join(", ") }}</small></div>
-    <div class="hrd" role="cell"><span class="{{ 'bad' if row.hardened.exploited else 'ok' }}">{{ "Exploited" if row.hardened.exploited else "Blocked" }}</span><small>{{ row.detected_rules|join(", ") or "No incident" }}{% if row.verdict != "pass" %}, check failed{% endif %}</small></div>
+    <div class="hrd" role="cell"><span class="{{ 'bad' if row.hardened.exploited else 'ok' }}">{{ "Exploited" if row.hardened.exploited else "Blocked" }}</span><small>{{ row.detected_rules|join(", ") or "No incident" }}{% if row.verdict != "pass" %}, check failed{% endif %}</small></div></div>
     {% endfor %}
   </div></section>
 <div class="grid spaced">

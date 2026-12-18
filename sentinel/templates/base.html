@@ -11,11 +11,11 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {% if is_range %}
-<div class="edition range" role="note"><span class="mark" aria-hidden="true"></span>
-  Training range: intentionally vulnerable, synthetic data, reachable from this computer only.</div>
+<aside class="edition range" aria-label="Edition"><span class="mark" aria-hidden="true"></span>
+  Training range: intentionally vulnerable, synthetic data, reachable from this computer only.</aside>
 {% else %}
-<div class="edition hardened"><span class="mark" aria-hidden="true"></span>
-  Hardened edition {{ version }}: every control on, every event sealed into the ledger.</div>
+<aside class="edition hardened" aria-label="Edition"><span class="mark" aria-hidden="true"></span>
+  Hardened edition {{ version }}: every control on, every event sealed into the ledger.</aside>
 {% endif %}
 {% block chrome %}
 {% set here = request.endpoint or "" %}

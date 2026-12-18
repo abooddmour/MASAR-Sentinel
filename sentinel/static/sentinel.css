@@ -187,7 +187,8 @@ button.danger { background: transparent; color: var(--rose); border-color: #7a3c
 
 /* ---------- twin comparison ---------- */
 .twin { display: grid; grid-template-columns: 5.5rem minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
-.twin > div { padding: .8rem .75rem; border-bottom: 1px solid var(--line-soft); }
+.twin > .row { display: contents; }
+.twin > .row > div { padding: .8rem .75rem; border-bottom: 1px solid var(--line-soft); }
 .twin .head { color: var(--dust); font-size: var(--step--1); border-bottom-color: var(--line); }
 .twin .code { font-family: var(--mono); color: var(--sandstone); }
 .twin .rng { background: #2b2224; }
