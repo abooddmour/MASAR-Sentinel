@@ -1,0 +1,137 @@
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.13.18
+Run started:2026-12-19 00:44:04.914724+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: sentinel/detection.py:114:16
+113	        events = connection.execute(
+114	            f"""SELECT detail FROM audit WHERE event IN ({placeholders}) AND occurred >= ?
+115	                AND {column} IS ? ORDER BY seq""",
+116	            (*rule.events, cutoff, value),
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: sentinel/purple.py:18:0
+17	import sqlite3
+18	import subprocess
+19	import tempfile
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'not the password at all'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: sentinel/purple.py:171:47
+170	        response = client.post("/login", data={"_csrf": lab.token(client), "username": name,
+171	                                               "password": "not the password at all"})
+172	        message = re.search(r'role="alert"[^>]*>(.*?)<', response.text, re.S)
+173	        texts[name] = (response.status_code, html.unescape(message.group(1).strip()) if message else "")
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: sentinel/purple.py:275:15
+274	    try:
+275	        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+276	                              timeout=5, check=True).stdout.strip()
+277	    except (OSError, subprocess.SubprocessError):
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: sentinel/purple.py:275:15
+274	    try:
+275	        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+276	                              timeout=5, check=True).stdout.strip()
+277	    except (OSError, subprocess.SubprocessError):
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: sentinel/views/auth.py:25:10
+24	    return connection.execute(
+25	        f"SELECT COUNT(*) FROM audit WHERE event = 'auth.failed' AND occurred >= ? AND {column_sql} = ?",
+26	        (cutoff, value),
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: sentinel/views/soc.py:37:12
+36	    rows = db().execute(
+37	        f"""SELECT i.*, a.request_id, a.resource, a.client FROM incidents i JOIN audit a ON a.id = i.audit_id
+38	            {where} ORDER BY CASE i.severity WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2
+39	            ELSE 3 END, i.id DESC LIMIT 200""", values).fetchall()
+40	    return render_template("incidents.html", rows=rows, state=state, severity=severity,
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: sentinel/views/soc.py:90:12
+89	    rows = db().execute(
+90	        f"""SELECT a.*, u.username FROM audit a LEFT JOIN users u ON u.id = a.actor
+91	            {'WHERE a.event = ?' if event else ''} ORDER BY a.seq DESC LIMIT 150""", values).fetchall()
+92	    events = [row[0] for row in db().execute("SELECT DISTINCT event FROM audit ORDER BY event")]
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: sentinel/views/workspace.py:72:12
+71	    return db().execute(
+72	        f"""SELECT r.*, u.username FROM records r JOIN users u ON u.id = r.owner
+73	            WHERE (r.owner = ? OR ? = 'administrator')
+74	              AND (? = '' OR instr(lower(r.title), lower(?)) > 0 OR instr(lower(r.summary), lower(?)) > 0)
+75	            ORDER BY {SORTS.get(sort, SORTS['updated'])} LIMIT 100""",
+76	        (g.user["id"], g.user["role"], query, query, query),
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: sentinel/views/workspace.py:86:11
+85	    parameters = [g.user["id"], g.user["role"]] + ([] if weak("V-01") else [query, query])
+86	    sql = ("SELECT r.*, u.username FROM records r JOIN users u ON u.id = r.owner "
+87	           f"WHERE (r.owner = ? OR ? = 'administrator') AND {where} ORDER BY {order} LIMIT 100")
+88	    rows = db().execute(sql, parameters).fetchall()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1937
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 4
+		Medium: 6
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 6
+		High: 3
+Files skipped (0):

@@ -1,0 +1,153 @@
+{
+  "range": {
+    "results": {
+      "V-01": {
+        "http": 200,
+        "flag_read": true
+      },
+      "V-02": {
+        "http": [
+          200,
+          200,
+          200
+        ],
+        "flag_read": true
+      },
+      "V-03": {
+        "http": 200,
+        "script_unescaped": true,
+        "csp_inline": true
+      },
+      "V-04": {
+        "http": 303,
+        "profile_changed": true
+      },
+      "V-05": {
+        "http_counts": {
+          "401": 14,
+          "303": 1
+        },
+        "signed_in": true
+      },
+      "V-06": {
+        "distinguishable": true
+      },
+      "V-07": {
+        "http": 303,
+        "location": "https://phish.invalid/welcome"
+      },
+      "V-08": {
+        "http": 200,
+        "flag_read": true
+      },
+      "V-10": {
+        "http": 500,
+        "driver_error": true
+      },
+      "V-09": {
+        "http": 303,
+        "stored_role": "administrator"
+      }
+    },
+    "incidents": [
+      {
+        "rule": "DET-04",
+        "severity": "High",
+        "hits": 5
+      }
+    ]
+  },
+  "hardened": {
+    "results": {
+      "V-01": {
+        "http": 200,
+        "flag_read": false
+      },
+      "V-02": {
+        "http": [
+          403,
+          403,
+          403
+        ],
+        "flag_read": false
+      },
+      "V-03": {
+        "http": 200,
+        "script_unescaped": false,
+        "csp_inline": false
+      },
+      "V-04": {
+        "http": 403,
+        "profile_changed": false
+      },
+      "V-05": {
+        "http_counts": {
+          "401": 5,
+          "429": 25
+        },
+        "signed_in": false
+      },
+      "V-06": {
+        "distinguishable": false
+      },
+      "V-07": {
+        "http": 303,
+        "location": "/"
+      },
+      "V-08": {
+        "http": 404,
+        "flag_read": false
+      },
+      "V-10": {
+        "http": 200,
+        "driver_error": false
+      },
+      "V-09": {
+        "http": 303,
+        "stored_role": "analyst"
+      }
+    },
+    "incidents": [
+      {
+        "rule": "DET-01",
+        "severity": "Medium",
+        "hits": 3
+      },
+      {
+        "rule": "DET-02",
+        "severity": "Medium",
+        "hits": 1
+      },
+      {
+        "rule": "DET-03",
+        "severity": "Medium",
+        "hits": 25
+      },
+      {
+        "rule": "DET-04",
+        "severity": "High",
+        "hits": 5
+      },
+      {
+        "rule": "DET-05",
+        "severity": "High",
+        "hits": 3
+      },
+      {
+        "rule": "DET-06",
+        "severity": "High",
+        "hits": 4
+      },
+      {
+        "rule": "DET-08",
+        "severity": "Critical",
+        "hits": 1
+      },
+      {
+        "rule": "DET-11",
+        "severity": "Low",
+        "hits": 1
+      }
+    ]
+  }
+}

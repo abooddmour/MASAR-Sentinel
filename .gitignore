@@ -10,6 +10,8 @@ runtime-evidence/
 evidence/*
 !evidence/README.md
 !evidence/purple-run/
+!evidence/http-walkthrough/
+!evidence/tool-runs/
 
 # Personal, runtime and unpublished assessment material
 .env.*
@@ -63,6 +65,8 @@ tmp/
 *.webp
 *.png
 !docs/media/*.png
+!docs/media/screens/
+!docs/media/screens/*.png
 !static/*.png
 screenshots/
 captures/
