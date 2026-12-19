@@ -14,7 +14,7 @@ To answer it, the same Flask application is built as two editions from one codeb
 
 An automated **purple run** fires the same ten attacks at both editions, probes three controls that are never weakened, and seals the result in a SHA-256 manifest that the console verifies before it shows anything.
 
-[Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Threat model](docs/THREAT-MODEL.md) &nbsp;|&nbsp; [Detections](docs/DETECTIONS.md) &nbsp;|&nbsp; [Penetration test report](reports/PENTEST-REPORT.md) &nbsp;|&nbsp; [Deployment](docs/DEPLOYMENT.md) &nbsp;|&nbsp; [الدليل بالعربي](docs/ar/README.md)
+[Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Threat model](docs/THREAT-MODEL.md) &nbsp;|&nbsp; [Detections](docs/DETECTIONS.md) &nbsp;|&nbsp; [Penetration test report](reports/PENTEST-REPORT.md) &nbsp;|&nbsp; [Methodology](docs/METHODOLOGY.md) &nbsp;|&nbsp; [ASVS 5.0 coverage](docs/ASVS-COVERAGE.md) &nbsp;|&nbsp; [Deployment](docs/DEPLOYMENT.md) &nbsp;|&nbsp; [الدليل بالعربي](docs/ar/README.md)
 
 ## Latest purple run
 
@@ -45,6 +45,37 @@ The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `pu
 | D-01 | Guessing the second factor revokes the pending sign-in | DET-07 |
 | D-02 | A signed-out session token is refused when replayed | DET-09 |
 | D-03 | Editing a stored audit event breaks the hash chain | DET-10 |
+
+## The console
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/screens/hardened-dashboard.png" alt="Hardened edition overview with open incidents by severity, the triage queue and ATT&CK coverage tiles"></td>
+<td width="50%"><img src="docs/media/screens/range-range.png" alt="Training range briefing with the ten objectives and the time each was reached"></td>
+</tr>
+<tr>
+<td><b>Overview.</b> Incidents by severity, the triage queue, ATT&amp;CK coverage and the live ledger rail in the header.</td>
+<td><b>Training range.</b> The striped banner marks the vulnerable twin; each objective records when it was reached.</td>
+</tr>
+<tr>
+<td><img src="docs/media/screens/hardened-incident.png" alt="Incident page for a password spraying pattern with ATT&CK mapping, triage form and surrounding events"></td>
+<td><img src="docs/media/screens/hardened-assurance.png" alt="Purple run evidence page comparing both editions attack by attack"></td>
+</tr>
+<tr>
+<td><b>Incident.</b> What happened, the ATT&amp;CK technique, triage state and the events around it.</td>
+<td><b>Assurance.</b> The sealed purple run, attack by attack, checked against its SHA-256 manifest before it is shown.</td>
+</tr>
+</table>
+
+Real screenshots from headless Chromium, captured by `tools/capture_console.py`; CI captures every page of both editions on each push.
+
+## Testing evidence
+
+| Evidence | What it shows |
+|---|---|
+| [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and three defence probes against both editions |
+| [`evidence/http-walkthrough`](evidence/http-walkthrough) | Every finding sent over real HTTP to both editions, with the raw requests and responses |
+| [`evidence/tool-runs`](evidence/tool-runs) | sqlmap confirming V-01 in the range and finding nothing in the hardened edition; Bandit static analysis with a full triage |
 
 ## How it fits together
 
@@ -142,7 +173,7 @@ evidence/purple-run/ the latest sealed purple-run bundle
 reports/             penetration test report
 docs/                architecture, threat model, detections, deployment, Arabic guide
 tests/               unittest suite
-tools/               console capture used by CI
+tools/               console capture and the live HTTP walkthrough
 ```
 
 ## Scope and safety
@@ -151,6 +182,6 @@ The training range is intentionally vulnerable. Run it only on your own machine,
 
 ## Copyright and ownership
 
-Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved.
+Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved.
 
 MASAR Sentinel is proprietary. I am its sole author and owner, and every commit in its history is under my name. Viewing the repository on GitHub grants no licence: using, copying, modifying, redistributing or building on any part of it needs my written permission, see [LICENSE](LICENSE). Authorship and the few third-party components, the two Atkinson Hyperlegible fonts under the SIL Open Font License, are listed in [NOTICE](NOTICE).

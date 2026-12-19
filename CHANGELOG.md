@@ -4,9 +4,22 @@ Dates are day/month/year.
 
 ## Unreleased, 19/12/2026
 
+### Added
+
+- Assessment methodology (`docs/METHODOLOGY.md`) with standards, phases, tools and the evidence standard that separates proven from inferred results.
+- OWASP ASVS 5.0 coverage table for the hardened edition, chapter by chapter, with the remaining gaps.
+- Live HTTP walkthrough (`tools/http_walkthrough.py`): every finding replayed over real TCP against `flask serve`, with raw request and response transcripts in `evidence/http-walkthrough`.
+- Tool runs in `evidence/tool-runs`: sqlmap against both editions and Bandit static analysis with a full triage.
+- Full rules of engagement in the penetration test report, and for every finding its root cause, expected and observed behaviour, and proof level.
+- Console screenshots in the README.
+
 ### Changed
 
-- Licence: the project is now proprietary, all rights reserved by Abdel Rahman Wasfi Aldmour (Abood Dmour). LICENSE replaces the earlier MIT licence, a NOTICE file records authorship and the third-party fonts, and every source file carries a copyright line.
+- The High severity colour is slightly lighter so that it keeps a 4.5:1 contrast on highlighted table rows, as flagged by the axe scan.
+- The accessibility report written by `tools/capture_console.py` now lists the failing elements.
+- The owner's full legal name, Abdel Rahman Wasfi Fawwaz Aldhmour, is used in every copyright line and document.
+
+- Licence: the project is now proprietary, all rights reserved by Abdel Rahman Wasfi Fawwaz Aldhmour. LICENSE replaces the earlier MIT licence, a NOTICE file records authorship and the third-party fonts, and every source file carries a copyright line.
 
 ## 2.0.0, 18/12/2026
 
