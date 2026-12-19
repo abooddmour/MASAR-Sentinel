@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
+# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
 """Capture console screenshots and an accessibility report for both editions.
 
 Used by the continuous integration workflow. It seeds a disposable laboratory per edition,
@@ -67,7 +67,7 @@ def axe_scan(page, axe_source):
     page.add_script_tag(content=axe_source)
     return page.evaluate(
         "async () => { const r = await axe.run(document, {resultTypes: ['violations']});"
-        " return r.violations.map(v => ({id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length})); }")
+        " return r.violations.map(v => ({id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, targets: v.nodes.map(n => n.target.join(' ') + ' :: ' + n.failureSummary)})); }")
 
 
 def slug(path):
