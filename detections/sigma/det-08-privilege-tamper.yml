@@ -4,7 +4,7 @@ status: test
 description: A profile request tried to set a field reserved for administrators.
 references:
     - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
-author: Abood Dmour
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 tags:
     - attack.privilege-escalation

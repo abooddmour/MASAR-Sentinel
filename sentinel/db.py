@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
+# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
 """SQLite schema and per-request connections."""
 
 import sqlite3

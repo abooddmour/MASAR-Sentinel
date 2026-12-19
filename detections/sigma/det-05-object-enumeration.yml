@@ -5,7 +5,7 @@ status: test
 description: One account hit three access denials within two minutes, which suggests ID probing.
 references:
     - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
-author: Abood Dmour
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 tags:
     - attack.discovery
@@ -27,7 +27,7 @@ title: MASAR Sentinel DET-05 - Object enumeration burst
 id: ac50e9aa-2a31-54ec-89e5-09e2f989a869
 status: test
 description: One account hit three access denials within two minutes, which suggests ID probing.
-author: Abood Dmour
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 correlation:
     type: event_count

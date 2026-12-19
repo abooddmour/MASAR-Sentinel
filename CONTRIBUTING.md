@@ -1,6 +1,6 @@
 # Contributing
 
-MASAR Sentinel is proprietary software owned by Abdel Rahman Wasfi Aldmour (Abood Dmour), see [LICENSE](LICENSE). Outside contributions are accepted only with his prior written agreement, and any contribution he accepts becomes part of the project under his ownership.
+MASAR Sentinel is proprietary software owned by Abdel Rahman Wasfi Fawwaz Aldhmour, see [LICENSE](LICENSE). Outside contributions are accepted only with his prior written agreement, and any contribution he accepts becomes part of the project under his ownership.
 
 These notes are the rules the project follows. It is small on purpose, so a few rules keep it that way.
 

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
+# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
 """MASAR Sentinel: one application, two editions.
 
 ``create_app()`` builds the hardened edition. ``create_range_app()`` builds the training

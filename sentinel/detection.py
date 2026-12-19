@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
+# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
 """Detection engine: single-event, threshold and distinct-value rules.
 
 Rules run inside the transaction that writes the triggering audit event, so an

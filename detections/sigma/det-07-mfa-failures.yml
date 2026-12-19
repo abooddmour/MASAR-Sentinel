@@ -5,7 +5,7 @@ status: test
 description: Three wrong one-time codes for the same account within five minutes.
 references:
     - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
-author: Abood Dmour
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 tags:
     - attack.credential-access
@@ -27,7 +27,7 @@ title: MASAR Sentinel DET-07 - Second factor failures
 id: e66f331a-2462-5e45-b10d-e915ba4ae588
 status: test
 description: Three wrong one-time codes for the same account within five minutes.
-author: Abood Dmour
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 correlation:
     type: event_count

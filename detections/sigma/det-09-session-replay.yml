@@ -4,7 +4,7 @@ status: test
 description: A browser presented a session token that was already signed out or revoked.
 references:
     - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
-author: Abood Dmour
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 tags:
     - attack.defense-evasion

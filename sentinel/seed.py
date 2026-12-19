@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
+# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
 """Synthetic laboratory data. Nothing here describes a real person, system or organisation."""
 
 import hashlib

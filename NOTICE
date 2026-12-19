@@ -1,13 +1,13 @@
 MASAR Sentinel
-Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved.
+Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved.
 
 Authorship and ownership
 ------------------------
-MASAR Sentinel was designed and written by Abdel Rahman Wasfi Aldmour
-(public name Abood Dmour, GitHub: https://github.com/abooddmour) as his final
+MASAR Sentinel was designed and written by Abdel Rahman Wasfi Fawwaz Aldhmour
+(GitHub: https://github.com/abooddmour) as his final
 project for the MASAR cybersecurity programme. He is the sole author and the
 sole owner of every file in this repository except the third-party components
-listed below. Every commit in the history is authored under his name.
+listed below. Every commit in the history is authored under his GitHub account, abooddmour.
 
 The source code, templates, stylesheet, detection rules (Sigma and Wazuh),
 threat model, penetration test report, architecture and deployment documents,

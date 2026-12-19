@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Abdel Rahman Wasfi Aldmour (Abood Dmour). All rights reserved. See LICENSE.
+# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
 """Evidence vault: a manifest of SHA-256 digests guards every file the console shows.
 
 Files are read with the same bounded checks (regular file, single link, size limit,

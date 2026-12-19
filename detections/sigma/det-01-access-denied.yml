@@ -4,7 +4,7 @@ status: test
 description: A signed-in user requested an object or page outside their role or ownership.
 references:
     - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
-author: Abood Dmour
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 tags:
     - attack.initial-access
