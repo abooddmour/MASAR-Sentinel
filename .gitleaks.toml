@@ -1,0 +1,11 @@
+# Secret scanning for MASAR Sentinel. The default gitleaks rules apply to the whole history.
+# evidence/ holds synthetic laboratory output only: shortened session tokens, fake range flags
+# and SHA-256 digests. It is allow-listed so that those values do not read as leaked secrets.
+title = "MASAR Sentinel"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic evidence from the disposable laboratory"
+paths = ['''^evidence/''']

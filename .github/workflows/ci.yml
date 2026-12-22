@@ -27,10 +27,10 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - name: Install the hashed lock
@@ -45,10 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.lock'
@@ -58,7 +58,7 @@ jobs:
         run: python -m flask --app sentinel verify-evidence purple-run-output
       - name: Verify the committed bundle
         run: python -m flask --app sentinel verify-evidence evidence/purple-run
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: purple-run-evidence
@@ -70,10 +70,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: python -m pip install pip-audit==2.10.1
@@ -85,10 +85,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.lock'
@@ -97,9 +97,54 @@ jobs:
       - run: npm install --no-save --ignore-scripts axe-core@4.14.1
       - name: Capture both editions
         run: python tools/capture_console.py console-capture --axe node_modules/axe-core/axe.min.js
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: console-screenshots
           path: console-capture
+          retention-days: 30
+
+  secrets:
+    name: Secret scan of the whole history
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks over every commit
+        run: >
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /repo --config /repo/.gitleaks.toml --redact --verbose --exit-code 1
+
+  zap-baseline:
+    name: ZAP baseline scan of the hardened edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.lock'
+      - name: Serve a seeded hardened edition on loopback
+        run: |
+          python -m flask --app sentinel seed-demo > /dev/null
+          python -m flask --app sentinel serve &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8787/login && break; sleep 1; done
+      - name: ZAP baseline (passive scan; the training range is never scanned)
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:2.17.1 \
+            zap-baseline.py -t http://127.0.0.1:8787/login -r zap-report.html -J zap-report.json -w zap-report.md -I || true
+          test -s zap/zap-report.json
+          python tools/zap_summary.py zap/zap-report.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-baseline
+          path: zap
           retention-days: 30

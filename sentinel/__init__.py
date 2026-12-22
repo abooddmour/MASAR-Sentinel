@@ -20,7 +20,7 @@ from .audit import utc
 from .config import EDITIONS, HARDENED, RANGE, WEAKNESSES, defaults
 from .evidence import load_evidence
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 __all__ = ["create_app", "create_range_app", "load_evidence", "utc", "__version__"]
 
 
