@@ -1,0 +1,23 @@
+{
+  "hardened": {
+    "/login": [],
+    "/": [],
+    "/records": [],
+    "/soc/incidents": [],
+    "/soc/activity": [],
+    "/soc/ledger": [],
+    "/soc/detections": [],
+    "/assurance": [],
+    "/account": [],
+    "/account/security": [],
+    "/admin/users": []
+  },
+  "range": {
+    "/login": [],
+    "/": [],
+    "/records": [],
+    "/range/": [],
+    "/soc/incidents": [],
+    "/soc/ledger": []
+  }
+}
