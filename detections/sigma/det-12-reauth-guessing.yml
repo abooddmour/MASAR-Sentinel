@@ -1,0 +1,41 @@
+title: MASAR Sentinel DET-12 base event - auth.reauth_failed
+id: 49f6fd78-5737-5579-82da-ac426a9bcb13
+name: masar_det_12_base
+status: test
+description: Three wrong current passwords for one account within fifteen minutes, the pattern of a stolen session trying to change the credentials.
+references:
+    - https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
+date: 2026-12-18
+tags:
+    - attack.credential-access
+    - attack.t1110
+logsource:
+    product: masar_sentinel
+    service: audit
+    definition: ECS JSON lines from `flask --app sentinel export-audit --ecs`
+detection:
+    selection:
+        event.dataset: masar.audit
+        event.action: auth.reauth_failed
+    condition: selection
+falsepositives:
+    - Authorised testing with the purple run or a scoped penetration test
+level: high
+---
+title: MASAR Sentinel DET-12 - Re-authentication guessing
+id: 8296580c-213a-5101-b837-f429eaa8b792
+status: test
+description: Three wrong current passwords for one account within fifteen minutes, the pattern of a stolen session trying to change the credentials.
+author: Abdel Rahman Wasfi Fawwaz Aldhmour
+date: 2026-12-18
+correlation:
+    type: event_count
+    rules:
+        - masar_det_12_base
+    group-by:
+        - user.id
+    timespan: 15m
+    condition:
+        gte: 3
+level: high

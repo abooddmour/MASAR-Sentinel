@@ -111,6 +111,13 @@ h3 { font-size: var(--step-0); }
 .panel.flat { background: transparent; }
 
 /* figures: plain numbers set large, each with what it counts */
+.steps { list-style: none; counter-reset: step; display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 0 0 1.75rem; padding: 0; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2rem auto; column-gap: .75rem; color: var(--dust); font-size: var(--step--1); }
+.steps li::before { content: counter(step); grid-row: span 2; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line); font: 600 var(--step--1) var(--mono); color: var(--dust); }
+.steps li[aria-current="step"]::before { border-color: var(--sandstone); color: var(--sandstone); }
+.steps li b { color: var(--bone); font-weight: 600; font-size: var(--step-0); }
+.steps li[aria-current="step"] b { color: var(--sandstone); }
 .assure { list-style: none; margin: 1.5rem 0 0; padding: 1.1rem 0 0; border-top: 1px dashed var(--line); display: grid; gap: .9rem; }
 .assure li { display: grid; grid-template-columns: .65rem 1fr; column-gap: .75rem; font-size: var(--step--1); }
 .assure li::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; margin-top: .3rem; grid-row: span 2; background: var(--juniper); }

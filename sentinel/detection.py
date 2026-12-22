@@ -70,6 +70,11 @@ RULES = (
          kind="threshold", threshold=1, window=300, group_by="client",
          rationale="A sign-in link tried to send the browser to another origin after authentication.",
          sigma="det-11-open-redirect.yml"),
+    Rule("DET-12", "Re-authentication guessing", "High", "T1110", "Credential Access", ("auth.reauth_failed",),
+         kind="threshold", threshold=3, window=900, group_by="actor",
+         rationale="Three wrong current passwords for one account within fifteen minutes, the pattern of a "
+                   "stolen session trying to change the credentials.",
+         sigma="det-12-reauth-guessing.yml"),
 )
 BY_ID = {rule.id: rule for rule in RULES}
 WATCHED = sorted({event for rule in RULES for event in rule.events})

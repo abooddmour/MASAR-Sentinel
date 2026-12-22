@@ -11,7 +11,7 @@ import time
 import uuid
 from pathlib import Path
 
-from flask import Flask, Response, g, render_template, request
+from flask import Flask, Response, flash, g, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException, SecurityError
 
 from . import db as database
@@ -47,6 +47,17 @@ def _secret(app):
     app.config["SECRET_KEY"] = value
 
 
+def _started_by_flask_run():
+    """True when Flask's built-in `run` command is loading the application."""
+    try:
+        import click
+        from flask.cli import run_command
+    except ImportError:  # pragma: no cover - Flask always ships both
+        return False
+    context = click.get_current_context(silent=True)
+    return context is not None and context.command is run_command
+
+
 def create_app(config=None, edition=None):
     edition = edition or (config or {}).get("EDITION") or os.environ.get("MASAR_EDITION", HARDENED)
     if edition not in EDITIONS:
@@ -56,6 +67,10 @@ def create_app(config=None, edition=None):
     if config:
         app.config.update(config)
     app.config["EDITION"] = edition
+    if _started_by_flask_run():
+        # `flask run` can bind any interface and load the debugger (`--debugger`) even when
+        # debug mode is off. `flask --app sentinel serve` is the one way to serve Sentinel.
+        raise RuntimeError("`flask run` is refused. Start Sentinel with `flask --app sentinel serve`.")
     if app.debug:
         # The interactive debugger wraps the application from outside, beyond the loopback and
         # Host guards, so `flask run --debug` or FLASK_DEBUG=1 would expose it. Refuse to start.
@@ -80,6 +95,11 @@ def create_app(config=None, edition=None):
         g.session_row = None
         security.loopback_only()
         security.load_session()
+        if g.get("session_expired") and request.method == "POST" and request.endpoint != "auth.login":
+            # The session ended while a form was open: send the user to sign in again instead of
+            # recording a forged-request denial that did not happen.
+            flash("Your session ended after 15 minutes without use. Sign in again; nothing was saved.")
+            return redirect(url_for("auth.login"), code=303)
         if request.method == "POST" and request.endpoint and request.endpoint != "static":
             exempt = request.endpoint == "workspace.account" and security.weak("V-04")
             if not exempt and not security.csrf_valid():

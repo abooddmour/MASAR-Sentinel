@@ -172,7 +172,7 @@ def account():
         if reserved and not weak("V-09"):
             # The attempt is evidence even when the rest of the form is invalid.
             with connection:
-                audit.record("privilege.tamper", "denied", "account", {"fields": reserved[:6]})
+                audit.record("privilege.tamper", "denied", "account", {"fields": [name[:40] for name in reserved[:6]]})
         return render_template("account.html", error="Use a display name of 1 to 60 characters."), 400
     with connection:
         if weak("V-04") and not csrf_valid():
@@ -185,7 +185,7 @@ def account():
                 connection.execute("UPDATE users SET role = ? WHERE id = ?", (role, g.user["id"]))
                 objective("V-09", role=role)
         elif reserved:
-            audit.record("privilege.tamper", "denied", "account", {"fields": reserved[:6]})
+            audit.record("privilege.tamper", "denied", "account", {"fields": [name[:40] for name in reserved[:6]]})
         audit.record("account.updated", "allowed", "account")
     flash("Profile saved." if not reserved or weak("V-09") else "Profile saved. Reserved fields were ignored.")
     return redirect(url_for("workspace.account"), code=303)

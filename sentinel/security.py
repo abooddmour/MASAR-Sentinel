@@ -21,7 +21,8 @@ from .config import (IDLE_SECONDS, MFA_PENDING_SECONDS, RANGE, SESSION_SECONDS, 
 from .db import db
 
 LOOPBACK = {"127.0.0.1", "::1"}
-SKIP_INSPECTION = {"password", "password_confirm", "current_password", "_csrf", "code"}
+SKIP_INSPECTION = {"password", "password_confirm", "current_password", "new_password", "new_password_confirm",
+                   "_csrf", "code"}
 
 # A small, dependency-free signature set. It is a tripwire, not a filter: the hardened
 # edition is safe because of parameterised SQL, escaping and allow-lists, and these
@@ -148,6 +149,7 @@ def load_session():
                          {"idle_seconds": now() - row["last_seen"]})
         g.actor_override = None
         session.clear()
+        g.session_expired = True
         return
     if now() - (row["last_seen"] or 0) >= 60:
         # Touch at most once a minute so that reading pages does not turn into constant writes.

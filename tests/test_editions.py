@@ -6,7 +6,7 @@ import unittest
 
 from sentinel import create_app, totp
 from sentinel.config import WEAKNESS_CODES
-from sentinel.purple import ATTACKS, EXPECTED, d_ledger, d_mfa, d_replay
+from sentinel.purple import ATTACKS, EXPECTED, d_ledger, d_mfa, d_reauth, d_replay
 
 from helpers import LabCase
 
@@ -45,7 +45,7 @@ class HardenedAttackTests(LabCase):
                 self.assertLessEqual(EXPECTED[code], opened)
 
     def test_controls_that_are_never_weakened(self):
-        for check in (d_mfa, d_replay, d_ledger):
+        for check in (d_mfa, d_replay, d_ledger, d_reauth):
             with self.subTest(check=check.__name__):
                 observed, held, expected = check(self.lab)
                 self.assertTrue(held, observed)
@@ -85,19 +85,30 @@ class PlatformTests(LabCase):
         self.assertTrue(response.headers["Location"].endswith("/"))
         self.assertTrue(client.get("/soc/incidents").headers["Location"].endswith("/account/security"))
         page = client.get("/account/security")
-        secret = re.search(r"<code>([A-Z2-7 ]+)</code>", page.text).group(1).replace(" ", "")
+        # Step 1: no setup key exists or is shown until the password is confirmed.
+        self.assertIsNone(re.search(r"<code>[A-Z2-7 ]{20,}</code>", page.text))
+        self.assertIsNone(self.lab.query("SELECT pending_mfa FROM sessions WHERE stage = 'active'")[0]["pending_mfa"])
         token = re.search(r'name="_csrf" value="([0-9a-f]{64})"', page.text).group(1)
-        self.assertNotIn(secret, str(client.get_cookie("masar_hardened").value))
-        code = totp.code_at(secret, totp.current_step())
-        wrong = client.post("/account/security", data={"_csrf": token, "code": code,
+        wrong = client.post("/account/security", data={"_csrf": token, "step": "password",
                                                        "current_password": "not-the-password"})
         self.assertEqual(wrong.status_code, 401)
         self.assertEqual(len(self.events("auth.reauth_failed")), 1)
-        enrolled = client.post("/account/security", data={"_csrf": token, "code": code,
-                                                          "current_password": self.lab.passwords["demo-admin"]})
+        shown = client.post("/account/security", data={"_csrf": token, "step": "password",
+                                                       "current_password": self.lab.passwords["demo-admin"]})
+        secret = re.search(r"<code>([A-Z2-7 ]+)</code>", shown.text).group(1).replace(" ", "")
+        self.assertNotIn(secret, str(client.get_cookie("masar_hardened").value))
+        # The key is shown once: a reload (or a thief holding the cookie) does not see it again.
+        self.assertNotIn(totp.grouped(secret), client.get("/account/security").text)
+        old_cookie = client.get_cookie("masar_hardened").value
+        code = totp.code_at(secret, totp.current_step())
+        enrolled = client.post("/account/security", data={"_csrf": token, "step": "code", "code": code})
         self.assertEqual(enrolled.status_code, 200)
         self.assertEqual(len(re.findall(r"[0-9a-f]{6}-[0-9a-f]{6}", enrolled.text)), 8)
         self.assertEqual(client.get("/soc/incidents").status_code, 200)
+        # Enrolment rotates this browser's token, so a copied cookie stops working.
+        thief = self.lab.client("thief")
+        thief.set_cookie("masar_hardened", old_cookie)
+        self.assertEqual(thief.get("/soc/incidents").status_code, 302)
 
     def test_analyst_cannot_reach_operations(self):
         client, _ = self.lab.sign_in("demo-analyst", "test")
@@ -234,6 +245,60 @@ class PlatformTests(LabCase):
                                                    "new_password": "x" * 12, "new_password_confirm": "x" * 12})
         self.assertEqual(client.get("/account").status_code, 302)
         self.assertTrue(self.events("session.revoked"))
+        self.assertTrue(self.incidents("DET-12"))
+
+    def test_parallel_guesses_cannot_exceed_the_reauthentication_budget(self):
+        import threading
+        client, _ = self.lab.sign_in("demo-analyst", "parallel")
+        token = self.lab.token(client, "/account")
+        cookie = client.get_cookie("masar_hardened").value
+        password = self.lab.passwords["demo-analyst"]
+        guesses = [f"guess-{n}" for n in range(24)] + [password]
+
+        def attempt(guess):
+            thief = self.lab.client("parallel")
+            thief.set_cookie("masar_hardened", cookie)
+            thief.post("/account/password", data={"_csrf": token, "current_password": guess,
+                                                  "new_password": "attacker passphrase 2026",
+                                                  "new_password_confirm": "attacker passphrase 2026"})
+
+        threads = [threading.Thread(target=attempt, args=(guess,)) for guess in guesses]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertLessEqual(len(self.events("auth.reauth_failed")), 5)
+        self.assertFalse(self.events("auth.password_changed"))
+
+    def test_new_passphrases_are_not_inspected_for_payloads(self):
+        client, _ = self.lab.sign_in("demo-analyst", "payload")
+        token = self.lab.token(client, "/account")
+        odd = "{{curly}} passphrase 2026 <svg>"
+        client.post("/account/password", data={"_csrf": token, "current_password": self.lab.passwords["demo-analyst"],
+                                               "new_password": odd, "new_password_confirm": odd})
+        self.assertFalse(self.events("input.suspicious"))
+
+    def test_open_form_after_idle_timeout_signs_in_again_without_a_csrf_incident(self):
+        client, _ = self.lab.sign_in("demo-analyst", "idle-form")
+        token = self.lab.token(client, "/account")
+        with self.lab.connection() as connection:
+            connection.execute("UPDATE sessions SET last_seen = last_seen - 3600 WHERE stage = 'active'")
+        response = client.post("/account", data={"_csrf": token, "display_name": "Later"})
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(response.headers["Location"].endswith("/login"))
+        self.assertFalse(self.events("csrf.denied"))
+
+    def test_flask_run_is_refused(self):
+        import os
+        import subprocess
+        import sys
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        env = dict(os.environ, MASAR_DATA_DIR=str(self.root / "run"), PYTHONPATH=str(root))
+        result = subprocess.run([sys.executable, "-m", "flask", "--app", "sentinel", "run", "--port", "8899"],
+                                cwd=root, env=env, capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("flask run", result.stderr + result.stdout)
 
     def test_idle_session_ends(self):
         client, _ = self.lab.sign_in("demo-analyst", "idle")

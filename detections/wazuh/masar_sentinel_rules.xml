@@ -68,6 +68,12 @@
     <description>MASAR Sentinel: redirect.blocked</description>
   </rule>
 
+  <rule id="100720" level="3">
+    <if_sid>100700</if_sid>
+    <field name="event.action">^auth\.reauth_failed$</field>
+    <description>MASAR Sentinel: auth.reauth_failed</description>
+  </rule>
+
   <rule id="100750" level="8">
     <if_sid>100710</if_sid>
     <description>DET-01 Access boundary enforced</description>
@@ -169,6 +175,16 @@
       <id>T1566.002</id>
     </mitre>
     <group>det-11,</group>
+  </rule>
+
+  <rule id="100761" level="11" frequency="3" timeframe="900">
+    <if_matched_sid>100720</if_matched_sid>
+    <same_field>user.id</same_field>
+    <description>DET-12 Re-authentication guessing: 3 or more within 15 minutes</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>det-12,</group>
   </rule>
 
 </group>

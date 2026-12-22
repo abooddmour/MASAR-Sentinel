@@ -4,7 +4,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "11 detection rules from the MASAR Sentinel engine, mapped to MITRE ATT&CK. Score is the number of rules that cover the technique.",
+  "description": "12 detection rules from the MASAR Sentinel engine, mapped to MITRE ATT&CK. Score is the number of rules that cover the technique.",
   "sorting": 3,
   "layout": {
     "layout": "side",
@@ -46,14 +46,18 @@
     {
       "techniqueID": "T1110",
       "tactic": "credential-access",
-      "score": 1,
+      "score": 2,
       "color": "",
-      "comment": "DET-07 Second factor failures (High)",
+      "comment": "DET-07 Second factor failures (High); DET-12 Re-authentication guessing (High)",
       "enabled": true,
       "metadata": [
         {
           "name": "DET-07",
           "value": "Three wrong one-time codes for the same account within five minutes."
+        },
+        {
+          "name": "DET-12",
+          "value": "Three wrong current passwords for one account within fifteen minutes, the pattern of a stolen session trying to change the credentials."
         }
       ],
       "showSubtechniques": false

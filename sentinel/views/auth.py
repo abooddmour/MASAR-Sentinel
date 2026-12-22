@@ -141,74 +141,102 @@ def second_factor():
 def _reauthenticate(connection, resource):
     """Confirm the current password before a credential change (ASVS 5.0 V6.4 and V7.5).
 
-    Returns None when the password matches. Otherwise records the failure and returns the
-    response to send: a stolen session cannot guess its way into changing the credentials.
+    Returns None when the password matches, "wrong" when it does not, or a redirect when the
+    account's budget is spent and the session that sent the guesses has been ended. The count,
+    the check and the record happen under one write lock, so parallel requests from a stolen
+    cookie cannot buy more guesses than the budget allows.
     """
     password = request.form.get("current_password", "")
-    user = connection.execute("SELECT password_hash FROM users WHERE id = ?", (g.user["id"],)).fetchone()
-    if len(password) <= 128 and check_password_hash(user["password_hash"], password):
-        return None
     with connection:
-        audit.record("auth.reauth_failed", "denied", resource)
+        connection.execute("BEGIN IMMEDIATE")
         recent = connection.execute(
             "SELECT COUNT(*) FROM audit WHERE event = 'auth.reauth_failed' AND actor = ? AND occurred >= ?",
             (g.user["id"], audit.utc(-MFA_WINDOW)),
         ).fetchone()[0]
-        if recent >= REAUTH_BUDGET:
+        exhausted = recent >= REAUTH_BUDGET
+        if not exhausted:
+            user = connection.execute("SELECT password_hash FROM users WHERE id = ?", (g.user["id"],)).fetchone()
+            if len(password) <= 128 and check_password_hash(user["password_hash"], password):
+                return None
+            audit.record("auth.reauth_failed", "denied", resource, {"attempt": recent + 1})
+            exhausted = recent + 1 >= REAUTH_BUDGET
+        if exhausted:
             revoke_current(connection)
             audit.record("session.revoked", "denied", resource, {"reason": "re-authentication attempts"})
-    if recent >= REAUTH_BUDGET:
-        flash("Too many wrong passwords. Sign in again.")
+    if exhausted:
+        flash("Too many wrong passwords for this account. Sign in again.")
         return redirect(url_for("auth.login"), code=303)
     return "wrong"
 
 
-def _pending_secret(connection):
+def _set_pending_secret(connection, secret):
     """The setup key waits on the server-side session row, never in the browser's cookie."""
-    row = connection.execute("SELECT pending_mfa FROM sessions WHERE digest = ?",
-                             (digest(session.get("sid", "")),)).fetchone()
-    if row and row["pending_mfa"]:
-        return row["pending_mfa"]
-    secret = totp.new_secret()
     with connection:
         connection.execute("UPDATE sessions SET pending_mfa = ? WHERE digest = ?",
                            (secret, digest(session.get("sid", ""))))
-    return secret
+
+
+def _pending_secret(connection):
+    row = connection.execute("SELECT pending_mfa FROM sessions WHERE digest = ?",
+                             (digest(session.get("sid", "")),)).fetchone()
+    return row["pending_mfa"] if row else None
 
 
 @bp.route("/account/security", methods=["GET", "POST"])
 @require()
 def enroll():
+    """Turn on two-factor sign-in in two steps.
+
+    1. Confirm the current password. Only then is a setup key created and shown, once.
+    2. Confirm a code from the authenticator. The factor is stored, every other session ends
+       and this browser gets a fresh token, so nobody who saw the old cookie keeps a session.
+    """
     connection = db()
     if g.user["mfa"]:
         remaining = connection.execute(
             "SELECT COUNT(*) FROM recovery_codes WHERE user_id = ? AND used_at IS NULL", (g.user["id"],)
         ).fetchone()[0]
         return render_template("security.html", enrolled=True, remaining=remaining)
-    secret = _pending_secret(connection)
-    context = {"secret": totp.grouped(secret), "uri": totp.provisioning_uri(secret, g.user["username"]),
-               "required": g.user["role"] == "administrator"}
-    if request.method == "GET":
-        return render_template("security.html", **context)
-    refused = _reauthenticate(connection, "account/security")
-    if refused == "wrong":
-        return render_template("security.html", error="Your current password did not match.", **context), 401
-    if refused is not None:
-        return refused
-    step = totp.verify(secret, request.form.get("code", ""), 0)
-    if step is None:
-        return render_template("security.html", error="That code did not match. Check the clock on your device.",
-                               **context), 400
+    required = g.user["role"] == "administrator"
+    pending = _pending_secret(connection)
+    step = request.form.get("step", "")
+    if request.method == "GET" or step not in ("password", "code"):
+        return render_template("security.html", stage="confirm", required=required, waiting=bool(pending))
+    if step == "password":
+        refused = _reauthenticate(connection, "account/security")
+        if refused == "wrong":
+            return render_template("security.html", stage="confirm", required=required, waiting=bool(pending),
+                                   error="Your current password did not match."), 401
+        if refused is not None:
+            return refused
+        secret = totp.new_secret()
+        _set_pending_secret(connection, secret)
+        return render_template("security.html", stage="setup", required=required, secret=totp.grouped(secret),
+                               uri=totp.provisioning_uri(secret, g.user["username"]))
+    if not pending:
+        return render_template("security.html", stage="confirm", required=required, waiting=False,
+                               error="Confirm your password first to get a setup key."), 400
+    totp_step = totp.verify(pending, request.form.get("code", ""), 0)
+    if totp_step is None:
+        return render_template("security.html", stage="code", required=required,
+                               error="That code did not match. Check the clock on your device, "
+                                     "or confirm your password again for a new key."), 400
     codes = totp.recovery_codes()
     with connection:
+        connection.execute("BEGIN IMMEDIATE")
+        current = connection.execute("SELECT mfa_secret FROM users WHERE id = ?", (g.user["id"],)).fetchone()
+        if current["mfa_secret"]:
+            # A parallel request finished first; its recovery codes are the ones that count.
+            return redirect(url_for("auth.enroll"), code=303)
         connection.execute("UPDATE users SET mfa_secret = ?, mfa_last_step = ? WHERE id = ?",
-                           (secret, step, g.user["id"]))
+                           (pending, totp_step, g.user["id"]))
         connection.execute("DELETE FROM recovery_codes WHERE user_id = ?", (g.user["id"],))
         connection.executemany("INSERT INTO recovery_codes (user_id, digest) VALUES (?, ?)",
                                [(g.user["id"], totp.code_digest(code)) for code in codes])
         connection.execute("UPDATE sessions SET pending_mfa = NULL WHERE user_id = ?", (g.user["id"],))
         ended = revoke_others(connection, g.user["id"])
         audit.record("mfa.enrolled", "allowed", "account/security", {"other_sessions_ended": ended})
+        promote_session(connection)
     return render_template("security.html", enrolled=True, fresh_codes=codes, remaining=len(codes))
 
 

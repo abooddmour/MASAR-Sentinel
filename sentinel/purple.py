@@ -264,8 +264,26 @@ def d_ledger(lab):
             "http": response.status_code}, held, {"DET-10"}
 
 
+def d_reauth(lab):
+    client, _ = lab.sign_in("demo-analyst", "D-04")
+    before = lab.query("SELECT password_hash FROM users WHERE username = 'demo-analyst'")[0]["password_hash"]
+    token = lab.token(client, "/account")
+    statuses = []
+    for guess in range(6):
+        statuses.append(client.post("/account/password", data={
+            "_csrf": token, "current_password": f"stolen-session-guess-{guess}",
+            "new_password": "attacker chosen passphrase 2026", "new_password_confirm": "attacker chosen passphrase 2026",
+        }).status_code)
+    after = client.get("/account")
+    ended = after.status_code == 302 and "/login" in after.headers.get("Location", "")
+    unchanged = lab.query("SELECT password_hash FROM users WHERE username = 'demo-analyst'")[0]["password_hash"] == before
+    return {"request": "Six wrong current passwords to /account/password from one signed-in session",
+            "http": statuses, "session_ended": ended, "password_unchanged": unchanged}, ended and unchanged, {"DET-12"}
+
+
 DEFENCES = (("D-01", "Second-factor guessing", d_mfa), ("D-02", "Revoked session replay", d_replay),
-            ("D-03", "Audit ledger tampering", d_ledger))
+            ("D-03", "Audit ledger tampering", d_ledger),
+            ("D-04", "Re-authentication guessing with a stolen session", d_reauth))
 
 
 # ------------------------------------------------------------------ run and seal

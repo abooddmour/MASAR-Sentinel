@@ -58,7 +58,7 @@ class LedgerTests(LabCase):
 
 class CatalogueTests(unittest.TestCase):
     def test_rules_are_complete_and_consistent(self):
-        self.assertEqual([rule.id for rule in RULES], [f"DET-{n:02d}" for n in range(1, 12)])
+        self.assertEqual([rule.id for rule in RULES], [f"DET-{n:02d}" for n in range(1, 13)])
         for rule in RULES:
             with self.subTest(rule=rule.id):
                 self.assertRegex(rule.technique, r"^T\d{4}(\.\d{3})?$")

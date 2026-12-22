@@ -127,13 +127,20 @@ def initialise(path, edition=None):
 
 
 def _upgrade(connection):
-    """Add the columns that schema 3 introduced to a data directory created by 2.0."""
+    """Add the columns that schema 3 introduced to a data directory created by 2.0.
+
+    Runs under a write lock, so two processes starting on the same directory cannot both
+    try to add the same column.
+    """
+    connection.execute("BEGIN IMMEDIATE")
     columns = {row[1] for row in connection.execute("PRAGMA table_info(sessions)")}
     if "last_seen" not in columns:
         connection.execute("ALTER TABLE sessions ADD COLUMN last_seen INTEGER NOT NULL DEFAULT 0")
     if "pending_mfa" not in columns:
         connection.execute("ALTER TABLE sessions ADD COLUMN pending_mfa TEXT")
-    connection.execute("UPDATE meta SET value = ? WHERE key = 'schema_version'", (str(SCHEMA_VERSION),))
+    connection.execute("UPDATE meta SET value = ? WHERE key = 'schema_version' AND CAST(value AS INTEGER) < ?",
+                       (str(SCHEMA_VERSION), SCHEMA_VERSION))
+    connection.commit()
 
 
 def close(_error=None):

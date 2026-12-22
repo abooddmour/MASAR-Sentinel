@@ -31,7 +31,7 @@ from sentinel.config import HARDENED, RANGE  # noqa: E402
 from sentinel.purple import Lab  # noqa: E402
 
 PORTS = {HARDENED: 8817, RANGE: 8818}
-OPTIONS = ["--batch", "--flush-session", "--disable-coloring", "--dbms=SQLite", "--level=2", "--risk=1",
+OPTIONS = ["-p", "q", "--batch", "--flush-session", "--disable-coloring", "--dbms=SQLite", "--level=2", "--risk=1",
            "--technique=BT"]
 
 
