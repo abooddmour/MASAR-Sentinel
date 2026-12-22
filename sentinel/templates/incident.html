@@ -14,7 +14,7 @@
       <dt>Client</dt><dd class="hash">{{ item.client }}</dd>
       <dt>Request</dt><dd class="hash">{{ item.request_id }}</dd>
       <dt>Ledger event</dt><dd>#{{ item.seq }} <span class="hash">{{ item.hash[:16] }}</span></dd>
-      {% for key, value in detail.items() %}<dt>{{ key }}</dt><dd><code>{{ value }}</code></dd>{% endfor %}
+      {% for key, value in detail.items() %}<dt>{{ key|replace("_", " ") }}</dt><dd><code>{{ value|join(", ") if value is sequence and value is not string else value }}</code></dd>{% endfor %}
       <dt>Opened</dt><dd>{{ item.opened[:19]|replace("T", " ") }} UTC</dd>
       {% if item.note %}<dt>Note</dt><dd>{{ item.note }}</dd>{% endif %}
     </dl></div></section>
@@ -36,7 +36,7 @@
     {% if rule.blind_spot %}<div class="span-5 blind"><b>What this rule cannot see</b>{{ rule.blind_spot }}</div>{% endif %}
   </div></section>
   {% endif %}
-  <section class="panel span-12"><header><h2>Events around it</h2><p>Same client or account, inside the rule window</p></header>
+  <section class="panel span-12"><header><h2>Events around it</h2><p>Same client or account, inside the rule window{% if related_total > related|length %}. Showing {{ related|length }} of {{ related_total }} around the event that fired; <a href="{{ url_for('soc.activity') }}">see all activity</a>{% endif %}</p></header>
     <div class="body table-wrap"><table><thead><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th>Actor</th><th>Resource</th><th>Outcome</th></tr></thead><tbody>
       {% for row in related %}<tr {% if row.seq == item.seq %}class="focus-row"{% endif %}><td>{{ row.seq }}{% if row.seq == item.seq %} <span class="tag sev-{{ item.severity }}">this incident</span>{% endif %}</td><td>{{ row.occurred[11:19] }}</td><td><code>{{ row.event }}</code></td>
         <td>{{ row.username or "anonymous" }}</td><td>{{ row.resource }}</td><td class="out-{{ row.outcome }}">{{ row.outcome }}</td></tr>{% endfor %}

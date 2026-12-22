@@ -71,13 +71,16 @@ def incident(incident_id):
     related = connection.execute(
         """SELECT a.*, u.username FROM audit a LEFT JOIN users u ON u.id = a.actor
            WHERE (a.client = ? OR (a.actor IS NOT NULL AND a.actor IS ?)) AND a.occurred BETWEEN ? AND ?
-           ORDER BY a.seq LIMIT 60""",
+           ORDER BY a.seq LIMIT 500""",
         (item["client"], item["actor"], (opened - window).isoformat(timespec="milliseconds"),
          (opened + window).isoformat(timespec="milliseconds"))).fetchall()
+    # Keep the table readable: the events just before and after the one that fired.
+    focus = next((n for n, row in enumerate(related) if row["seq"] == item["seq"]), 0)
+    shown = related[max(focus - 8, 0):focus + 9]
     history = [dict(row, change=json.loads(row["detail"] or "{}")) for row in connection.execute(
         "SELECT * FROM audit WHERE event = 'incident.transitioned' AND resource = ? ORDER BY seq",
         (f"incident:{incident_id}",))]
-    return render_template("incident.html", item=item, rule=rule, related=related, history=history,
+    return render_template("incident.html", item=item, rule=rule, related=shown, related_total=len(related), history=history,
                            detail=json.loads(item["detail"] or "{}"), next_states=TRANSITIONS[item["state"]])
 
 

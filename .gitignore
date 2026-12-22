@@ -46,6 +46,7 @@ tmp/
 *.tgz
 *.rar
 *.gif
+!docs/media/walkthrough.gif
 *.jpg
 *.jpeg
 *.webp
