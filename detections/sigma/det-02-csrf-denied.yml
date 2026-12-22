@@ -19,5 +19,6 @@ detection:
         event.action: csrf.denied
     condition: selection
 falsepositives:
+    - A form left open across a session change, such as a second sign-in in another tab
     - Authorised testing with the purple run or a scoped penetration test
 level: medium

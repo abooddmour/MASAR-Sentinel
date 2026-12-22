@@ -19,5 +19,6 @@ detection:
         event.action: input.suspicious
     condition: selection
 falsepositives:
+    - A record legitimately describing an attack, for example a summary that quotes a payload
     - Authorised testing with the purple run or a scoped penetration test
 level: high

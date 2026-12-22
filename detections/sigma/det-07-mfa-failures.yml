@@ -20,6 +20,7 @@ detection:
         event.action: mfa.failed
     condition: selection
 falsepositives:
+    - A user whose device clock has drifted
     - Authorised testing with the purple run or a scoped penetration test
 level: high
 ---

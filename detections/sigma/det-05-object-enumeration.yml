@@ -8,7 +8,7 @@ references:
 author: Abdel Rahman Wasfi Fawwaz Aldhmour
 date: 2026-12-18
 tags:
-    - attack.discovery
+    - attack.initial-access
     - attack.t1190
 logsource:
     product: masar_sentinel
@@ -20,6 +20,7 @@ detection:
         event.action: access.denied
     condition: selection
 falsepositives:
+    - An analyst opening several links to other owners' records from an old report
     - Authorised testing with the purple run or a scoped penetration test
 level: high
 ---

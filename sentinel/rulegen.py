@@ -21,6 +21,8 @@ WAZUH_LEVEL = {"Low": 5, "Medium": 8, "High": 11, "Critical": 14}
 WAZUH_BASE = 100700
 WAZUH_EVENT_BASE = 100710
 WAZUH_RULE_BASE = 100750
+VALIDATED = "#d4a24c"
+GAP = "#d4707a"
 
 
 def slug(text):
@@ -30,6 +32,25 @@ def slug(text):
 def correlated(rule):
     """Rules that count events over a window need a base rule plus a Sigma correlation."""
     return rule.kind == "distinct" or (rule.kind == "threshold" and rule.threshold > 1)
+
+
+TESTING = "Authorised testing with the purple run or a scoped penetration test"
+
+# Techniques an attacker against this application would plausibly use that no rule covers.
+# They are shown in the Navigator layer as known gaps, never counted as coverage.
+GAPS = (
+    ("T1078", "initial-access", "Valid Accounts: a correct password and second factor raise nothing by design."),
+    ("T1539", "credential-access", "Steal Web Session Cookie: a stolen, still-valid session looks like its owner "
+                                   "until it guesses a password or is replayed after sign-out."),
+    ("T1595.002", "reconnaissance", "Vulnerability Scanning: there is no rule on bursts of 404 or 400 responses."),
+)
+
+
+def false_positives(rule):
+    items = list(rule.false_positives)
+    if TESTING not in items:
+        items.append(TESTING)
+    return items
 
 
 def rule_uuid(rule, part):
@@ -75,7 +96,7 @@ def _detection_block(rule, name=None, title=None):
     lines += [
         "    condition: selection",
         "falsepositives:",
-        "    - Authorised testing with the purple run or a scoped penetration test",
+        *[f"    - {item}" for item in false_positives(rule)],
         f"level: {rule.severity.lower()}",
     ]
     return lines
@@ -158,7 +179,11 @@ def wazuh():
 
 
 def navigator_layer():
-    """An ATT&CK Navigator layer: every technique the engine watches, scored by rule count."""
+    """An ATT&CK Navigator layer with two states, never a coverage percentage.
+
+    Validated: the technique has a rule here, and that rule has passing positive, benign and
+    incomplete fixtures plus a purple-run scenario. Known gap: a plausible technique with no rule.
+    """
     techniques = {}
     for rule in RULES:
         key = (rule.technique, slug(rule.tactic))
@@ -169,25 +194,31 @@ def navigator_layer():
             "techniqueID": technique,
             "tactic": tactic,
             "score": len(rules),
-            "color": "",
-            "comment": "; ".join(f"{rule.id} {rule.title} ({rule.severity})" for rule in rules),
+            "color": VALIDATED,
+            "comment": "Validated in the lab: " + "; ".join(f"{rule.id} {rule.title} ({rule.severity})" for rule in rules),
             "enabled": True,
-            "metadata": [{"name": rule.id, "value": rule.rationale} for rule in rules],
+            "metadata": [{"name": rule.id, "value": f"{rule.rationale} Blind spot: {rule.blind_spot}"} for rule in rules],
+            "showSubtechniques": "." in technique,
+        })
+    for technique, tactic, why in GAPS:
+        entries.append({
+            "techniqueID": technique, "tactic": tactic, "score": 0, "color": GAP,
+            "comment": f"Known gap. {why}", "enabled": True, "metadata": [{"name": "state", "value": "known gap"}],
             "showSubtechniques": "." in technique,
         })
     layer = {
         "name": "MASAR Sentinel detection coverage",
         "versions": {"layer": "4.5"},
         "domain": "enterprise-attack",
-        "description": f"{len(RULES)} detection rules from the MASAR Sentinel engine, mapped to MITRE ATT&CK. "
-                       "Score is the number of rules that cover the technique.",
+        "description": f"{len(RULES)} detection rules from the MASAR Sentinel engine, mapped to MITRE ATT&CK, and "
+                       f"{len(GAPS)} known gaps. Sandstone: validated in the lab by fixtures and the purple run. "
+                       "Rose: known gap. Not a coverage claim.",
         "sorting": 3,
         "layout": {"layout": "side", "showName": True, "showID": True},
         "hideDisabled": False,
         "techniques": entries,
-        "gradient": {"colors": ["#2c3835", "#d4a24c"], "minValue": 0,
-                     "maxValue": max(len(rules) for rules in techniques.values())},
-        "legendItems": [{"label": "Covered by a MASAR Sentinel rule", "color": "#d4a24c"}],
+        "legendItems": [{"label": "Validated in the lab", "color": VALIDATED},
+                        {"label": "Known gap, no rule", "color": GAP}],
         "metadata": [{"name": "source", "value": REFERENCE}],
         "showTacticRowBackground": True,
         "tacticRowBackground": "#1b2422",
@@ -197,11 +228,50 @@ def navigator_layer():
     return json.dumps(layer, indent=2, ensure_ascii=False) + "\n"
 
 
+def reference():
+    """detections/README.md: every rule with its logic, false positives and blind spot."""
+    lines = [
+        "# Detection rules",
+        "",
+        "Generated from `sentinel/detection.py` by `flask --app sentinel export-detections`. Do not edit by hand:",
+        "a test fails when this file differs from the engine.",
+        "",
+        "Each rule is tested with a matching sequence, a benign lookalike that must stay quiet and an incomplete",
+        "event (`tests/fixtures/detections.json`), and exercised end to end by the purple run.",
+        "",
+        "| Rule | Title | Severity | ATT&CK | Logic |",
+        "|---|---|---|---|---|",
+    ]
+    for rule in RULES:
+        lines.append(f"| {rule.id} | {rule.title} | {rule.severity} | {rule.technique} ({rule.tactic}) | {logic(rule)} |")
+    for rule in RULES:
+        lines += ["", f"## {rule.id} {rule.title}", "", rule.rationale, "",
+                  f"- Watches: {', '.join(f'`{event}`' for event in rule.events)}",
+                  f"- Logic: {logic(rule)}",
+                  f"- Known false positives: {'; '.join(false_positives(rule))}",
+                  f"- Blind spot: {rule.blind_spot}",
+                  f"- Content: [Sigma](sigma/{rule.sigma}), Wazuh rule {WAZUH_RULE_BASE + RULES.index(rule)}"]
+    lines += ["", "## Known gaps", ""]
+    lines += [f"- {technique} ({tactic}): {why}" for technique, tactic, why in GAPS]
+    return "\n".join(lines) + "\n"
+
+
+def logic(rule):
+    if rule.kind == "single":
+        return "every event"
+    if rule.kind == "distinct":
+        return f"{rule.threshold} distinct `{rule.distinct}` per {rule.group_by} in {rule.window // 60} min"
+    if rule.threshold == 1:
+        return f"grouped per {rule.group_by} for {rule.window // 60} min"
+    return f"{rule.threshold} per {rule.group_by} in {rule.window // 60} min"
+
+
 def render():
     """Every generated file, as {relative path: text}."""
     files = {f"sigma/{rule.sigma}": sigma(rule) for rule in RULES}
     files["wazuh/masar_sentinel_rules.xml"] = wazuh()
     files["attack-navigator-layer.json"] = navigator_layer()
+    files["README.md"] = reference()
     return files
 
 

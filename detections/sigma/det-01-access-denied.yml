@@ -19,5 +19,6 @@ detection:
         event.action: access.denied
     condition: selection
 falsepositives:
+    - A user following a stale bookmark to a record that was reassigned
     - Authorised testing with the purple run or a scoped penetration test
 level: medium

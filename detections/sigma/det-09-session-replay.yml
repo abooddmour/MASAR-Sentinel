@@ -19,5 +19,6 @@ detection:
         event.action: session.replayed
     condition: selection
 falsepositives:
+    - A browser restoring an old tab after sign-out
     - Authorised testing with the purple run or a scoped penetration test
 level: high

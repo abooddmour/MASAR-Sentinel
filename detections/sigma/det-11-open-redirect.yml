@@ -19,5 +19,6 @@ detection:
         event.action: redirect.blocked
     condition: selection
 falsepositives:
+    - A user pasting a full URL into the next parameter by mistake
     - Authorised testing with the purple run or a scoped penetration test
 level: low

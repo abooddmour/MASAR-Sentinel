@@ -1,0 +1,891 @@
+{
+ "description": "Detection fixtures: each case is replayed into an empty ledger and must open, or not open, an incident for its rule.",
+ "cases": [
+  {
+   "rule": "DET-01",
+   "case": "benign",
+   "description": "The same user saving their own record",
+   "events": [
+    {
+     "event": "record.updated",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-01",
+   "case": "incomplete",
+   "description": "access.denied with no actor and no detail is still grouped by client",
+   "events": [
+    {
+     "event": "access.denied",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-01",
+   "case": "match",
+   "description": "One access.denied event",
+   "events": [
+    {
+     "event": "access.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-02",
+   "case": "benign",
+   "description": "A profile saved with a valid token",
+   "events": [
+    {
+     "event": "account.updated",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-02",
+   "case": "incomplete",
+   "description": "csrf.denied with no actor and no detail is still grouped by client",
+   "events": [
+    {
+     "event": "csrf.denied",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-02",
+   "case": "match",
+   "description": "One csrf.denied event",
+   "events": [
+    {
+     "event": "csrf.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-03",
+   "case": "benign",
+   "description": "One wrong password, well under the budget",
+   "events": [
+    {
+     "event": "auth.failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-03",
+   "case": "incomplete",
+   "description": "auth.throttled with no actor and no detail is still grouped by client",
+   "events": [
+    {
+     "event": "auth.throttled",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-03",
+   "case": "match",
+   "description": "One auth.throttled event",
+   "events": [
+    {
+     "event": "auth.throttled",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-04",
+   "case": "benign",
+   "description": "One user mistyping their own password six times",
+   "events": [
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-04",
+   "case": "benign-spread",
+   "description": "Four usernames failing from four addresses",
+   "events": [
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.30",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.31",
+     "detail": {
+      "username": "ben"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.32",
+     "detail": {
+      "username": "cara"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.33",
+     "detail": {
+      "username": "dev"
+     },
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-04",
+   "case": "incomplete",
+   "description": "Failures with no username field are not counted as distinct",
+   "events": [
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-04",
+   "case": "match",
+   "description": "Four usernames failing from one address",
+   "events": [
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ana"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "ben"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "cara"
+     },
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {
+      "username": "dev"
+     },
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-05",
+   "case": "benign",
+   "description": "2 access.denied events for one account, under the threshold",
+   "events": [
+    {
+     "event": "access.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "access.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-05",
+   "case": "benign-spread",
+   "description": "3 access.denied events spread over 3 accounts",
+   "events": [
+    {
+     "event": "access.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "access.denied",
+     "actor": 2,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "access.denied",
+     "actor": 3,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-05",
+   "case": "incomplete",
+   "description": "3 anonymous access.denied events fall back to grouping by client",
+   "events": [
+    {
+     "event": "access.denied",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "access.denied",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "access.denied",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-05",
+   "case": "match",
+   "description": "3 access.denied events for one account",
+   "events": [
+    {
+     "event": "access.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "access.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "access.denied",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-06",
+   "case": "benign",
+   "description": "A record created with ordinary text",
+   "events": [
+    {
+     "event": "record.created",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-06",
+   "case": "incomplete",
+   "description": "input.suspicious with no actor and no detail is still grouped by client",
+   "events": [
+    {
+     "event": "input.suspicious",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-06",
+   "case": "match",
+   "description": "One input.suspicious event",
+   "events": [
+    {
+     "event": "input.suspicious",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-07",
+   "case": "benign",
+   "description": "2 mfa.failed events for one account, under the threshold",
+   "events": [
+    {
+     "event": "mfa.failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "mfa.failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-07",
+   "case": "benign-spread",
+   "description": "3 mfa.failed events spread over 3 accounts",
+   "events": [
+    {
+     "event": "mfa.failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "mfa.failed",
+     "actor": 2,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "mfa.failed",
+     "actor": 3,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-07",
+   "case": "incomplete",
+   "description": "3 anonymous mfa.failed events fall back to grouping by client",
+   "events": [
+    {
+     "event": "mfa.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "mfa.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "mfa.failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-07",
+   "case": "match",
+   "description": "3 mfa.failed events for one account",
+   "events": [
+    {
+     "event": "mfa.failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "mfa.failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "mfa.failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-08",
+   "case": "benign",
+   "description": "An ordinary profile update",
+   "events": [
+    {
+     "event": "account.updated",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-08",
+   "case": "incomplete",
+   "description": "privilege.tamper with no actor and no detail still opens an incident",
+   "events": [
+    {
+     "event": "privilege.tamper",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-08",
+   "case": "match",
+   "description": "One privilege.tamper event",
+   "events": [
+    {
+     "event": "privilege.tamper",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {
+      "fields": [
+       "role"
+      ]
+     },
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-09",
+   "case": "benign",
+   "description": "A normal sign-out",
+   "events": [
+    {
+     "event": "auth.signed_out",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-09",
+   "case": "incomplete",
+   "description": "session.replayed with no actor and no detail is still grouped by client",
+   "events": [
+    {
+     "event": "session.replayed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-09",
+   "case": "match",
+   "description": "One session.replayed event",
+   "events": [
+    {
+     "event": "session.replayed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-10",
+   "case": "benign",
+   "description": "An ordinary profile update",
+   "events": [
+    {
+     "event": "account.updated",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-10",
+   "case": "incomplete",
+   "description": "audit.chain_broken with no actor and no detail still opens an incident",
+   "events": [
+    {
+     "event": "audit.chain_broken",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-10",
+   "case": "match",
+   "description": "One audit.chain_broken event",
+   "events": [
+    {
+     "event": "audit.chain_broken",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {
+      "first_broken_seq": 7
+     },
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-11",
+   "case": "benign",
+   "description": "A sign-in that returns to a same-origin page",
+   "events": [
+    {
+     "event": "auth.succeeded",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "allowed"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-11",
+   "case": "incomplete",
+   "description": "redirect.blocked with no actor and no detail is still grouped by client",
+   "events": [
+    {
+     "event": "redirect.blocked",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-11",
+   "case": "match",
+   "description": "One redirect.blocked event",
+   "events": [
+    {
+     "event": "redirect.blocked",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-12",
+   "case": "benign",
+   "description": "2 auth.reauth_failed events for one account, under the threshold",
+   "events": [
+    {
+     "event": "auth.reauth_failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.reauth_failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-12",
+   "case": "benign-spread",
+   "description": "3 auth.reauth_failed events spread over 3 accounts",
+   "events": [
+    {
+     "event": "auth.reauth_failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.reauth_failed",
+     "actor": 2,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.reauth_failed",
+     "actor": 3,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": false
+  },
+  {
+   "rule": "DET-12",
+   "case": "incomplete",
+   "description": "3 anonymous auth.reauth_failed events fall back to grouping by client",
+   "events": [
+    {
+     "event": "auth.reauth_failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.reauth_failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.reauth_failed",
+     "actor": null,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  },
+  {
+   "rule": "DET-12",
+   "case": "match",
+   "description": "3 auth.reauth_failed events for one account",
+   "events": [
+    {
+     "event": "auth.reauth_failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.reauth_failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    },
+    {
+     "event": "auth.reauth_failed",
+     "actor": 1,
+     "client": "203.0.113.10",
+     "detail": {},
+     "outcome": "denied"
+    }
+   ],
+   "expect": true
+  }
+ ]
+}

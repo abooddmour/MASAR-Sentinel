@@ -19,5 +19,6 @@ detection:
         event.action: privilege.tamper
     condition: selection
 falsepositives:
+    - A tester replaying a captured profile form that includes extra fields
     - Authorised testing with the purple run or a scoped penetration test
 level: critical
