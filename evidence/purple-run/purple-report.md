@@ -1,11 +1,11 @@
 # Purple run report
 
-Sentinel 2.1.0 · commit `2196b96daabd` · 2026-12-22T03:50:15+00:00
+Sentinel 2.2.0 · commit `56fc237b06b6` · 2026-12-22T08:24:29+00:00
 
 - Training range exploited: **10/10**
 - Hardened edition blocked: **10/10**
 - Hardened edition detected: **10/10**
-- Controls never weakened held: **3/3**
+- Controls never weakened held: **4/4**
 - Overall: **PASS**
 
 | Code | Weakness | WSTG | Range | Hardened | Incident rules | Verdict |
@@ -26,10 +26,11 @@ Sentinel 2.1.0 · commit `2196b96daabd` · 2026-12-22T03:50:15+00:00
 | D-01 | Second-factor guessing | DET-07 | PASS |
 | D-02 | Revoked session replay | DET-09 | PASS |
 | D-03 | Audit ledger tampering | DET-10 | PASS |
+| D-04 | Re-authentication guessing with a stolen session | DET-12 | PASS |
 
 ## Ledger heads
 
-- range: 62 events, head `808b494c47b022c06edb45720fcc43c98c55c7fd0183476bf48bebc2afebec3a`, chain intact
-- hardened: 67 events, head `b4c09146d88372a7f637e2a4f31c771b34e98c47fc05dbe5658b3e65ecedeba4`, chain broken at 53
+- range: 56 events, head `a310274b2676b1a5d2046280b586afa65ba98f572ecc04c31bcbd66dda226881`, chain intact
+- hardened: 75 events, head `b2df2a76c8cd44b8feb857a98d5a0a403ded32ef141bbb23a1b651030af2eadd`, chain broken at 53
 
 The hardened ledger is broken on purpose by scenario D-03, which rewrites the stored record of the V-09 escalation attempt to prove that tampering is detected.

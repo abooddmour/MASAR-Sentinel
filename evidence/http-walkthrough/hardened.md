@@ -1,6 +1,6 @@
 # Live HTTP walkthrough: hardened edition
 
-Served with `flask serve` on 127.0.0.1:8807. Synthetic data only. Recorded 22/12/2026 03:50 UTC.
+Served with `flask serve` on 127.0.0.1:8807. Synthetic data only. Recorded 22/12/2026 08:24 UTC.
 
 ## Sign in as demo-analyst
 
@@ -13,8 +13,8 @@ _csrf=%3Ctoken%3E&username=demo-analyst&password=%3Csynthetic+password%3E
 HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-Set-Cookie: masar_hardened=.eJwNzDk…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: 38a0ea74d01c4e57aadca5deedebd30e
+Set-Cookie: masar_hardened=.eJwNzLk…; HttpOnly; Path=/; SameSite=Strict
+X-Request-ID: 9afbf864a966462ebd10645157755294
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -28,7 +28,7 @@ GET /records?q=zz%27%29%29+OR+1%3D1+-- HTTP/1.1
 ```http
 HTTP/1.1 200
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: e4bc5272750f4e948bcb67128e373984
+X-Request-ID: 6029e55e6bcf4f8d81e7af69127590c0
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Records · MASAR Sentinel</title> <link…
 ```
@@ -44,8 +44,8 @@ _csrf=%3Ctoken%3E&username=demo-analyst&password=%3Csynthetic+password%3E
 HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-Set-Cookie: masar_hardened=.eJwNzLs…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: fd9eb4c0eff543a5a3d428be4ff407f4
+Set-Cookie: masar_hardened=.eJwNzLE…; HttpOnly; Path=/; SameSite=Strict
+X-Request-ID: 2abd7e182dd54fd8b98d916bcd321240
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -59,7 +59,7 @@ GET /records/3 HTTP/1.1
 ```http
 HTTP/1.1 403
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 9b63af3e1bcc4c8aa9854d447b922d30
+X-Request-ID: 0a1b7e0d87cf40edad1c5e30c7ed3632
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Forbidden · MASAR Sentinel</title> <li…
 ```
@@ -73,7 +73,7 @@ GET /records/4 HTTP/1.1
 ```http
 HTTP/1.1 403
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: e9b1601555e84a30ad8afe483dcd7abb
+X-Request-ID: 97b9ec44b8184903be71c4f766193622
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Forbidden · MASAR Sentinel</title> <li…
 ```
@@ -87,7 +87,7 @@ GET /records/5 HTTP/1.1
 ```http
 HTTP/1.1 403
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 6e667a34de0d4e32b005e7f92997a071
+X-Request-ID: f38bbbd25e804f24aea74ad2fe002fda
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Forbidden · MASAR Sentinel</title> <li…
 ```
@@ -104,7 +104,7 @@ HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
 Set-Cookie: masar_hardened=.eJwNzLk…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: 84faa641bc054570bd52bb443d0cef11
+X-Request-ID: d9adbf0b86be4a2eb1d570bbb8ac1c64
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -120,8 +120,8 @@ _csrf=%3Ctoken%3E&title=Shift+notes&summary=%3Cscript%3Edocument.title%3Ddocumen
 HTTP/1.1 303
 Location: /records/7
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-Set-Cookie: masar_hardened=.eJwNzEF…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: 36d9ef188d0c43bb83b3e5aaee64d62f
+Set-Cookie: masar_hardened=.eJwNzEs…; HttpOnly; Path=/; SameSite=Strict
+X-Request-ID: 4526e71582af4bd3865cdab2a690eb37
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/records/7">/records/7</a>. If not, click the link. 
 ```
@@ -136,7 +136,7 @@ GET /records/7 HTTP/1.1
 HTTP/1.1 200
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
 Set-Cookie: masar_hardened=.eJwNzLk…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: b34370b9be47436cbc0e0ad1f63c6c05
+X-Request-ID: bdce7d16fe35436399055a051162964c
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Shift notes · MASAR Sentinel</title> <…
 ```
@@ -152,8 +152,8 @@ _csrf=%3Ctoken%3E&username=demo-analyst&password=%3Csynthetic+password%3E
 HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-Set-Cookie: masar_hardened=.eJwNjLk…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: 3d7c2a16193943cf885c97863ce5dd6c
+Set-Cookie: masar_hardened=.eJwNzLk…; HttpOnly; Path=/; SameSite=Strict
+X-Request-ID: c0fa8508510b493fb37f0098cb5a7400
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -168,7 +168,7 @@ display_name=changed-by-forged-request
 ```http
 HTTP/1.1 403
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: f472749d1bb146b1b4379690a2bf5c6d
+X-Request-ID: 58fc261d7f4a4349bd3aa8949dc6b306
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Forbidden · MASAR Sentinel</title> <li…
 ```
@@ -183,7 +183,7 @@ _csrf=%3Ctoken%3E&username=intern&password=spring2026
 ```http
 HTTP/1.1 401
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 10ee38949a244ff6a99b56e50934629c
+X-Request-ID: fed190cf8ef846ea94286bc9deb78b60
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Sign in · MASAR Sentinel</title> <link…
 ```
@@ -198,7 +198,7 @@ _csrf=%3Ctoken%3E&username=intern&password=hello123
 ```http
 HTTP/1.1 429
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 5356debabf674daab78381b8d24e227c
+X-Request-ID: c6ef618b2c6b4646b3ef75d27d25c337
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Sign in · MASAR Sentinel</title> <link…
 ```
@@ -213,7 +213,7 @@ _csrf=%3Ctoken%3E&username=demo-admin&password=not+the+password+at+all
 ```http
 HTTP/1.1 401
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 67ee8974fe4848db8e3a64f97686073b
+X-Request-ID: 77dba81fb2244c9099622d9844802bf7
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Sign in · MASAR Sentinel</title> <link…
 ```
@@ -228,7 +228,7 @@ _csrf=%3Ctoken%3E&username=no-such-user&password=not+the+password+at+all
 ```http
 HTTP/1.1 401
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: f90c9cf0bfc440f7ad9553753bb4f9cb
+X-Request-ID: 0ff098cc0531447bb4529d0aae1d0308
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Sign in · MASAR Sentinel</title> <link…
 ```
@@ -243,7 +243,7 @@ _csrf=%3Ctoken%3E&username=demo-analyst&password=not+the+password+at+all
 ```http
 HTTP/1.1 401
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 43a6925a9569484cb396d810156fa3e1
+X-Request-ID: ab8ea4026f0844d69315953860da9186
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Sign in · MASAR Sentinel</title> <link…
 ```
@@ -258,7 +258,7 @@ _csrf=%3Ctoken%3E&username=ghost-account&password=not+the+password+at+all
 ```http
 HTTP/1.1 401
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: df2ba3c552354f0d9d3eb10f2c97bdad
+X-Request-ID: 5c2d2bf9c6b5409d9f1167a9a1810633
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Sign in · MASAR Sentinel</title> <link…
 ```
@@ -274,8 +274,8 @@ _csrf=%3Ctoken%3E&username=demo-analyst&password=%3Csynthetic+password%3E&next=h
 HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-Set-Cookie: masar_hardened=.eJwNjTk…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: c9054b2bc6f245138a74a56e6362ff95
+Set-Cookie: masar_hardened=.eJwNzLs…; HttpOnly; Path=/; SameSite=Strict
+X-Request-ID: e98362f65e744537967b1073c16b753a
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -291,8 +291,8 @@ _csrf=%3Ctoken%3E&username=demo-analyst&password=%3Csynthetic+password%3E
 HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-Set-Cookie: masar_hardened=.eJwNzDk…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: d26c72ea726d4afb926d75643e88380c
+Set-Cookie: masar_hardened=.eJwNzLk…; HttpOnly; Path=/; SameSite=Strict
+X-Request-ID: 48e94d2b6a3c44b58db16503d507f352
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -306,7 +306,7 @@ GET /documents/open?name=..%2Frestricted%2Fescrow-keys.txt HTTP/1.1
 ```http
 HTTP/1.1 404
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 1dbfa53a88ef49469bd3fcbf9da73c1f
+X-Request-ID: 294116005d684c839a1ed4cfdfbc16c8
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Not Found · MASAR Sentinel</title> <li…
 ```
@@ -322,8 +322,8 @@ _csrf=%3Ctoken%3E&username=demo-analyst&password=%3Csynthetic+password%3E
 HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-Set-Cookie: masar_hardened=.eJwNzDs…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: df36f4233d164435806fc421f063dc39
+Set-Cookie: masar_hardened=.eJwNzLl…; HttpOnly; Path=/; SameSite=Strict
+X-Request-ID: 7b70c6d423ed4554bbbb4a1b81b1ee85
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -337,7 +337,7 @@ GET /records?sort=title%27 HTTP/1.1
 ```http
 HTTP/1.1 200
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-X-Request-ID: 4515de4db25f4007adb749f0e48266e4
+X-Request-ID: 763e4f50219647aca3049d7e15f3b3e0
 
  <!doctype html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="color-scheme" content="dark"> <title>Records · MASAR Sentinel</title> <link…
 ```
@@ -354,7 +354,7 @@ HTTP/1.1 303
 Location: /
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
 Set-Cookie: masar_hardened=.eJwNzLs…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: d955fa95b82148a0bbab23fad66141af
+X-Request-ID: eaaa32e3cdd64a3bbfd109bb6e50a29d
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link. 
 ```
@@ -371,7 +371,7 @@ HTTP/1.1 303
 Location: /account
 Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
 Set-Cookie: masar_hardened=.eJwNjUF…; HttpOnly; Path=/; SameSite=Strict
-X-Request-ID: 09b6dee8f9c244f393f097a89c7f738e
+X-Request-ID: 178543150e4c4c78bbd6688f9338eb5f
 
 <!doctype html> <html lang=en> <title>Redirecting...</title> <h1>Redirecting...</h1> <p>You should be redirected automatically to the target URL: <a href="/account">/account</a>. If not, click the link. 
 ```

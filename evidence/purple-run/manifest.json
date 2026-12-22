@@ -6,32 +6,32 @@
     {
       "id": "EV-01",
       "file": "incidents-hardened.json",
-      "timestamp": "2026-12-22T03:50:15+00:00",
-      "sha256": "60744bfc2d923568accd7a037e20bbefdef6f87b0a210d0987b55c2c03b36dd1"
+      "timestamp": "2026-12-22T08:24:29+00:00",
+      "sha256": "54ee7c5ee3bdbbf7fc2d8ff5c11b8e451dd26ac5e906efdb15dc36c7039c777f"
     },
     {
       "id": "EV-02",
       "file": "ledger-hardened.ecs.jsonl",
-      "timestamp": "2026-12-22T03:50:15+00:00",
-      "sha256": "59db8cd66f3baf2c5c28f22db7af74b533a3f515269f67edcc9a046e25c988b3"
+      "timestamp": "2026-12-22T08:24:29+00:00",
+      "sha256": "f835a45e3bab834ec197bf64c82ffa1a643ab668e3443ea6fb111b088a9fe927"
     },
     {
       "id": "EV-03",
       "file": "ledger-range.ecs.jsonl",
-      "timestamp": "2026-12-22T03:50:15+00:00",
-      "sha256": "8686a5f18067750aca731acef414b766ab21cb8dfb03ed7ebd9e65b9b3f1b045"
+      "timestamp": "2026-12-22T08:24:29+00:00",
+      "sha256": "7fe836fdc612e12416500c450fee1f7a798d3ce66a6e67957b11f870b98fb84d"
     },
     {
       "id": "EV-04",
       "file": "purple-report.json",
-      "timestamp": "2026-12-22T03:50:15+00:00",
-      "sha256": "5a1cc64984d9c0f1dcc2672c3218b394e50b17f79652476c3b1f2bde1f1ff3a8"
+      "timestamp": "2026-12-22T08:24:29+00:00",
+      "sha256": "1a5b9e5ff27c32bd06d6536d264a7aa501c2ee6fed056bdaa740e59db8fd5535"
     },
     {
       "id": "EV-05",
       "file": "purple-report.md",
-      "timestamp": "2026-12-22T03:50:15+00:00",
-      "sha256": "fdee58b4a4e62800efce63e874379ef4b81d7dfef07dbf465043d8d171bfeb08"
+      "timestamp": "2026-12-22T08:24:29+00:00",
+      "sha256": "010e5a9846474d19f7b792dce81a34f0246f5afca33305f0eb2b744b28d5e3fc"
     }
   ]
 }

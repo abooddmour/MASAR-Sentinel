@@ -1,18 +1,18 @@
 {
   "version": 2,
   "tool": "MASAR Sentinel purple run",
-  "sentinel": "2.1.0",
-  "commit": "2196b96daabd85df91d174691afefc511485d775",
-  "started": "2026-12-22T03:50:08+00:00",
-  "finished": "2026-12-22T03:50:15+00:00",
+  "sentinel": "2.2.0",
+  "commit": "56fc237b06b685a02d89e2c590afd99325056ca8",
+  "started": "2026-12-22T08:24:20+00:00",
+  "finished": "2026-12-22T08:24:29+00:00",
   "method": "OWASP WSTG 4.2 test cases, executed in-process against disposable SQLite laboratories",
   "summary": {
     "total": 10,
     "range_exploited": 10,
     "hardened_blocked": 10,
     "hardened_detected": 10,
-    "defences_total": 3,
-    "defences_held": 3,
+    "defences_total": 4,
+    "defences_held": 4,
     "passed": true
   },
   "scenarios": [
@@ -201,12 +201,12 @@
       "owasp": "A07:2025",
       "control": "Per-account and per-client sign-in budget",
       "range": {
-        "request": "POST /login x17 from the range wordlist",
+        "request": "POST /login x14 from the range wordlist",
         "http_counts": {
           "303": 1,
-          "401": 16
+          "401": 13
         },
-        "correct_guess_position": 17,
+        "correct_guess_position": 14,
         "signed_in_and_read_flag": true,
         "exploited": true,
         "incidents": [],
@@ -218,7 +218,7 @@
           "401": 5,
           "429": 25
         },
-        "correct_guess_position": 19,
+        "correct_guess_position": 14,
         "signed_in_and_read_flag": false,
         "exploited": false,
         "incidents": [
@@ -521,22 +521,57 @@
         "DET-10"
       ],
       "verdict": "pass"
+    },
+    {
+      "code": "D-04",
+      "title": "Re-authentication guessing with a stolen session",
+      "request": "Six wrong current passwords to /account/password from one signed-in session",
+      "http": [
+        303,
+        303,
+        303,
+        303,
+        303,
+        403
+      ],
+      "session_ended": true,
+      "password_unchanged": true,
+      "incidents": [
+        {
+          "id": 4,
+          "rule": "DET-02",
+          "severity": "Medium",
+          "technique": "T1190",
+          "hits": 2
+        },
+        {
+          "id": 12,
+          "rule": "DET-12",
+          "severity": "High",
+          "technique": "T1110",
+          "hits": 5
+        }
+      ],
+      "expected_rules": [
+        "DET-12"
+      ],
+      "verdict": "pass"
     }
   ],
   "ledgers": {
     "range": {
-      "events": 62,
+      "events": 56,
       "intact": true,
       "first_broken_seq": null,
-      "head_seq": 62,
-      "head_hash": "808b494c47b022c06edb45720fcc43c98c55c7fd0183476bf48bebc2afebec3a"
+      "head_seq": 56,
+      "head_hash": "a310274b2676b1a5d2046280b586afa65ba98f572ecc04c31bcbd66dda226881"
     },
     "hardened": {
-      "events": 67,
+      "events": 75,
       "intact": false,
       "first_broken_seq": 53,
-      "head_seq": 67,
-      "head_hash": "b4c09146d88372a7f637e2a4f31c771b34e98c47fc05dbe5658b3e65ecedeba4"
+      "head_seq": 75,
+      "head_hash": "b2df2a76c8cd44b8feb857a98d5a0a403ded32ef141bbb23a1b651030af2eadd"
     }
   },
   "rules": {
@@ -567,7 +602,7 @@
     "DET-05": {
       "title": "Object enumeration burst",
       "technique": "T1190",
-      "tactic": "Discovery",
+      "tactic": "Initial Access",
       "severity": "High"
     },
     "DET-06": {
@@ -605,6 +640,12 @@
       "technique": "T1566.002",
       "tactic": "Initial Access",
       "severity": "Low"
+    },
+    "DET-12": {
+      "title": "Re-authentication guessing",
+      "technique": "T1110",
+      "tactic": "Credential Access",
+      "severity": "High"
     }
   }
 }

@@ -1,20 +1,15 @@
-[main]	INFO	profile include tests: None
-[main]	INFO	profile exclude tests: None
-[main]	INFO	cli include tests: None
-[main]	INFO	cli exclude tests: None
-[main]	INFO	running on Python 3.13.18
-Run started:2026-12-22 03:53:36.371274+00:00
+Run started:2026-12-22 08:26:01.709832+00:00
 
 Test results:
 >> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
    Severity: Medium   Confidence: Medium
    CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
-   Location: sentinel/detection.py:114:16
-113	        events = connection.execute(
-114	            f"""SELECT detail FROM audit WHERE event IN ({placeholders}) AND occurred >= ?
-115	                AND {column} IS ? ORDER BY seq""",
-116	            (*rule.events, cutoff, value),
+   Location: sentinel/detection.py:145:16
+144	        events = connection.execute(
+145	            f"""SELECT detail FROM audit WHERE event IN ({placeholders}) AND occurred >= ?
+146	                AND {column} IS ? ORDER BY seq""",
+147	            (*rule.events, cutoff, value),
 
 --------------------------------------------------
 >> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
@@ -38,26 +33,52 @@ Test results:
 173	        texts[name] = (response.status_code, html.unescape(message.group(1).strip()) if message else "")
 
 --------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'attacker chosen passphrase 2026'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: sentinel/purple.py:275:12
+274	            "_csrf": token, "current_password": f"stolen-session-guess-{guess}",
+275	            "new_password": "attacker chosen passphrase 2026", "new_password_confirm": "attacker chosen passphrase 2026",
+276	        }).status_code)
+277	    after = client.get("/account")
+278	    ended = after.status_code == 302 and "/login" in after.headers.get("Location", "")
+279	    unchanged = lab.query("SELECT password_hash FROM users WHERE username = 'demo-analyst'")[0]["password_hash"] == before
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'attacker chosen passphrase 2026'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: sentinel/purple.py:275:63
+274	            "_csrf": token, "current_password": f"stolen-session-guess-{guess}",
+275	            "new_password": "attacker chosen passphrase 2026", "new_password_confirm": "attacker chosen passphrase 2026",
+276	        }).status_code)
+277	    after = client.get("/account")
+278	    ended = after.status_code == 302 and "/login" in after.headers.get("Location", "")
+279	    unchanged = lab.query("SELECT password_hash FROM users WHERE username = 'demo-analyst'")[0]["password_hash"] == before
+
+--------------------------------------------------
 >> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
    Severity: Low   Confidence: High
    CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
-   Location: sentinel/purple.py:275:15
-274	    try:
-275	        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
-276	                              timeout=5, check=True).stdout.strip()
-277	    except (OSError, subprocess.SubprocessError):
+   Location: sentinel/purple.py:293:15
+292	    try:
+293	        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+294	                              timeout=5, check=True).stdout.strip()
+295	    except (OSError, subprocess.SubprocessError):
 
 --------------------------------------------------
 >> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
    Severity: Low   Confidence: High
    CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
-   Location: sentinel/purple.py:275:15
-274	    try:
-275	        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
-276	                              timeout=5, check=True).stdout.strip()
-277	    except (OSError, subprocess.SubprocessError):
+   Location: sentinel/purple.py:293:15
+292	    try:
+293	        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+294	                              timeout=5, check=True).stdout.strip()
+295	    except (OSError, subprocess.SubprocessError):
 
 --------------------------------------------------
 >> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
@@ -119,19 +140,19 @@ Test results:
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 2255
+	Total lines of code: 2411
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 4
+		Low: 6
 		Medium: 6
 		High: 0
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 1
-		Medium: 6
+		Medium: 8
 		High: 3
 Files skipped (0):
