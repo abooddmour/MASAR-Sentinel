@@ -21,17 +21,17 @@ This document explains how MASAR Sentinel was tested: the standards, the order o
 4. **Exploitation to proof.** A weakness was only reported as a finding once it reached its objective: a planted flag read, or a `range.objective` event written by the application itself. A suspicious response on its own was never enough.
 5. **Detection check.** Every attack was replayed unchanged against the hardened edition to confirm two separate things: the control refused it, and the expected detection rule opened an incident.
 6. **Tool-assisted confirmation.** Manual results were cross-checked with established tools (below), and the source of the hardened edition was scanned statically.
-7. **Reporting and retest.** Findings were written up with root cause, expected and observed behaviour, proof level and remediation. After the security review fixes, the whole set was run again, and CI now repeats it on every push.
+7. **Reporting and retest.** Findings were written up with root cause, expected and observed behaviour, proof level and remediation. After the security review fixes, the whole set was run again, and CI now repeats it on every push. The fixes from the 2.1.0 review are retested by the edition tests listed in section 8 of the report.
 
 ## Tools
 
 | Tool | Version | Used for | Output |
 |---|---|---|---|
-| Manual HTTP walkthrough (`tools/http_walkthrough.py`) | in repository | Every finding sent over real TCP to `flask serve` on loopback, raw exchanges recorded | [`evidence/http-walkthrough`](../evidence/http-walkthrough) |
+| Manual HTTP walkthrough (`tools/http_walkthrough.py`) | in repository | Every finding sent over real TCP to `flask serve` on 127.0.0.1:8807 (hardened) and 8808 (range), raw exchanges recorded | [`evidence/http-walkthrough`](../evidence/http-walkthrough) |
 | sqlmap | 1.10.12 | Independent confirmation of V-01, and of its absence in the hardened edition | [`evidence/tool-runs`](../evidence/tool-runs) |
 | Bandit | 1.9.4 | Static analysis of the `sentinel` package, every result triaged | [`evidence/tool-runs/BANDIT-TRIAGE.md`](../evidence/tool-runs/BANDIT-TRIAGE.md) |
-| pip-audit | latest in CI | Known vulnerabilities in the locked dependencies | CI job `supply-chain` |
-| Headless Chromium with axe-core | Chromium 131, axe-core 4.10 | Console screenshots and an accessibility scan of every page | CI job `console`, [`docs/media/screens`](media/screens) |
+| pip-audit | 2.10.1 | Known vulnerabilities in the locked dependencies | CI job `supply-chain` |
+| Headless Chromium with axe-core (`tools/capture_console.py`) | Chromium bundled with Playwright 1.66.0, axe-core 4.14.1 | Console screenshots and an accessibility scan of every page | CI job `console`, [`docs/media/screens`](media/screens) |
 | Purple run (`flask --app sentinel purple-run`) | in repository | The ten attacks and three defence probes against both editions, sealed with SHA-256 | [`evidence/purple-run`](../evidence/purple-run) |
 
 ## Evidence standard

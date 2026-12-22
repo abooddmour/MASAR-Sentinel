@@ -5,7 +5,21 @@ The detection engine in `sentinel/detection.py` holds eleven rules. They run in 
 - [`detections/sigma`](../detections/sigma): one file per rule, Sigma v2. DET-04, DET-05 and DET-07 use correlation rules (`value_count` and `event_count`) over a named base rule.
 - [`detections/wazuh/masar_sentinel_rules.xml`](../detections/wazuh/masar_sentinel_rules.xml): Wazuh 4.x rules with IDs 100700 to 100799. Per-event rules sit at 100710 and up; the DET rules at 100750 and up use `frequency`, `timeframe` and `same_field` or `different_field` where the engine uses thresholds.
 
-`tests/test_ledger.py` loads both files and fails if a rule's ID, title, technique, event, threshold or window drifts from the engine's catalogue.
+- [`detections/attack-navigator-layer.json`](../detections/attack-navigator-layer.json): a MITRE ATT&CK Navigator layer (layer format 4.5, Enterprise domain) that marks every technique the engine watches, scored by the number of rules that cover it.
+
+All three are generated from the engine's catalogue by `sentinel/rulegen.py`, never edited by hand:
+
+```bash
+flask --app sentinel export-detections            # writes to detections/
+flask --app sentinel export-detections out/       # or to another directory
+```
+
+`tests/test_ledger.py` fails if the committed files differ by a single byte from what `rulegen` produces, and separately checks that each rule's ID, title, technique, event, threshold and window match the catalogue and that the Navigator layer covers every rule. Sigma rule IDs are UUID version 5 values derived from the rule ID, so they stay the same each time the files are generated.
+
+### Loading the Navigator layer
+
+1. Download the layer from the Detections page (**Download ATT&CK Navigator layer**, administrators only, served at `/soc/detections/navigator.json`), or take `detections/attack-navigator-layer.json` from the repository.
+2. Open the MITRE ATT&CK Navigator, choose **Open Existing Layer**, then **Upload from local**, and pick the file.
 
 ## Catalogue
 
@@ -34,10 +48,24 @@ The detection engine in `sentinel/detection.py` holds eleven rules. They run in 
 | `auth.failed`, `auth.throttled` | The sign-in view and its budgets |
 | `input.suspicious` | `security.inspect_request()`, which looks for SQL, script, traversal and template signatures in query and form fields, and the search view for unknown sort keys |
 | `mfa.failed` | The second-factor view |
-| `privilege.tamper` | The profile view when a reserved field such as `role` is submitted |
+| `privilege.tamper` | The profile view when a reserved field such as `role` is submitted, even when the rest of the form is invalid |
 | `session.replayed` | `security.load_session()` when a revoked token is presented |
 | `audit.chain_broken` | `flask --app sentinel verify-ledger` and the ledger page |
 | `redirect.blocked` | `security.safe_next()` |
+
+## Recorded without a rule of their own
+
+These ledger events are written for investigation and export but do not open an incident by themselves:
+
+| Event | Written by |
+|---|---|
+| `auth.reauth_failed` | A wrong current password on the passphrase change or second-factor enrolment |
+| `session.revoked` | The session that sends the account's fifth wrong current password within 15 minutes is ended (detail `reason: re-authentication attempts`); the same event, with `reason: second-factor attempts`, follows five wrong codes in one pending sign-in |
+| `auth.password_changed` | A successful passphrase change, with `other_sessions_ended` in its detail |
+| `mfa.enrolled` | A successful second-factor enrolment, now with `other_sessions_ended` in its detail |
+| `session.idle_expired` | `security.load_session()` when a session has been unused for more than 15 minutes |
+
+No rule watches `session.revoked` either. What does raise an incident is the next step: when a revoked or signed-out token is presented again, `load_session()` writes `session.replayed` and DET-09 opens.
 
 `inspect_request()` is a tripwire, not the defence. The defence for each payload is the control itself (bound parameters, escaping, the name allow-list). The tripwire exists so that an attempt is seen even when it fails.
 

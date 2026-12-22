@@ -8,16 +8,17 @@ MASAR Sentinel is one Flask package, `sentinel`, backed by a single SQLite file 
 |---|---|
 | `sentinel/__init__.py` | `create_app(config, edition)`: settings, secret key, database, request guards, error handlers, blueprints |
 | `sentinel/config.py` | Defaults per edition and the catalogue of the ten range weaknesses (`WEAKNESSES`) |
-| `sentinel/db.py` | Schema and the per-request SQLite connection (`db()`, also a transaction context) |
-| `sentinel/security.py` | Sessions, CSRF, loopback guard, input inspection, safe redirects, headers, `weak()` and `objective()` |
+| `sentinel/db.py` | Schema (version 3) and the per-request SQLite connection (`db()`, also a transaction context); upgrades a 2.0 data directory in place |
+| `sentinel/security.py` | Sessions (absolute and idle expiry, revocation of other sessions), CSRF, loopback guard, input inspection, safe redirects, headers, `weak()` and `objective()` |
 | `sentinel/audit.py` | Append-only ledger with hash chaining, `verify_chain`, ECS export |
 | `sentinel/detection.py` | Rule catalogue (DET-01 to DET-11) and the engine that turns events into incidents |
+| `sentinel/rulegen.py` | Detection as code: renders the catalogue as Sigma, Wazuh and an ATT&CK Navigator layer for `detections/` |
 | `sentinel/totp.py` | RFC 6238 codes, replay window, recovery codes |
-| `sentinel/views/` | `auth` (sign-in, second factor), `workspace` (records, documents, account), `soc` (incidents, activity, ledger, detections, assurance), `admin` (accounts), `rangeview` (objectives, range only) |
+| `sentinel/views/` | `auth` (sign-in, second factor, passphrase change), `workspace` (records, documents, account), `soc` (incidents, activity, ledger, detections, assurance), `admin` (accounts), `rangeview` (objectives, range only) |
 | `sentinel/purple.py` | The attack playbook, the three defence probes and the sealed report |
 | `sentinel/evidence.py` | Manifest reading, digest checks and strict report validation for the console |
 | `sentinel/seed.py` | Synthetic accounts, records, documents and range flags |
-| `sentinel/cli.py` | `seed-demo`, `serve`, `add-user`, `export-audit`, `verify-ledger`, `purple-run`, `verify-evidence` |
+| `sentinel/cli.py` | `seed-demo`, `serve`, `add-user`, `export-audit`, `verify-ledger`, `export-detections`, `purple-run`, `verify-evidence` |
 
 ## One codebase, two editions
 
@@ -46,7 +47,7 @@ sequenceDiagram
     participant E as Detection engine
     B->>F: request
     F->>F: request ID, loopback check, Host allow-list
-    F->>F: load session (digest lookup, expiry, stage)
+    F->>F: load session (digest lookup, expiry, idle timeout, stage)
     F->>F: CSRF check on every POST
     F->>F: inspect_request() in the hardened edition
     F->>V: route
@@ -79,7 +80,9 @@ erDiagram
     sessions {
         text digest "SHA-256 of the cookie token"
         text stage "mfa, active or revoked"
-        int expires
+        int expires "absolute, 30 minutes"
+        int last_seen "idle timeout, 15 minutes"
+        text pending_mfa "setup key during enrolment"
     }
     audit {
         int seq
@@ -97,7 +100,7 @@ erDiagram
     }
 ```
 
-Session cookies carry a random token; only its SHA-256 digest is stored, so a copy of the database does not hand out live sessions. Recovery codes are stored the same way.
+Session cookies carry a random token; only its SHA-256 digest is stored, so a copy of the database does not hand out live sessions. Recovery codes are stored the same way. Schema 3 added `last_seen` and `pending_mfa` to `sessions`; a data directory created by 2.0 gains both columns at the next start, while one created by 1.x is refused.
 
 ## Ledger
 
@@ -113,7 +116,7 @@ Rules come in three kinds:
 | threshold | `threshold` matching events for the same group inside `window` seconds | DET-05 three access denials in two minutes |
 | distinct | `threshold` different values of a field for the same group inside `window` | DET-04 four usernames from one client in five minutes |
 
-A rule groups by actor or by client. Anonymous events fall back to the client key. When a rule fires again for the same group while its incident is still open, the engine raises the hit count instead of opening a duplicate. See [DETECTIONS.md](DETECTIONS.md) for the full catalogue and the Sigma and Wazuh exports.
+A rule groups by actor or by client. Anonymous events fall back to the client key. When a rule fires again for the same group while its incident is still open, the engine raises the hit count instead of opening a duplicate. `sentinel/rulegen.py` renders the same catalogue as the Sigma, Wazuh and ATT&CK Navigator files in `detections/`, and a test fails if the committed files differ from its output. See [DETECTIONS.md](DETECTIONS.md) for the full catalogue and the exports.
 
 ## Purple run
 

@@ -49,8 +49,9 @@ flowchart LR
 | T-01b | Spoofing | Guessing the second factor after a stolen password | Five wrong codes revoke the pending session; ten wrong codes per account in 15 minutes lock the second factor across all sessions; ASCII-only code check | D-01, DET-07, DET-03 |
 | T-02 | Spoofing | Guessing the second factor | Pending session revoked after repeated wrong codes, replay guard on the TOTP step | D-01, DET-07 |
 | T-03 | Spoofing | Replaying a session token after sign-out | Server-side session table, revocation on sign-out, digest-only storage | D-02, DET-09 |
+| T-03b | Spoofing | Abusing a stolen live session to take the account over for good | Passphrase change and second-factor enrolment need the current password; five wrong current passwords for the account in 15 minutes end the session; a successful change ends every other session of the account and issues a fresh token; sessions end after 15 minutes unused and 30 minutes at most; the second-factor setup key stays on the server-side session row, never in the cookie | Edition tests (`test_password_change_needs_the_current_password_and_ends_other_sessions`, `test_repeated_wrong_current_passwords_end_the_session`, `test_idle_session_ends`, `test_administrator_must_enrol_a_second_factor`); a replayed ended session opens DET-09 |
 | T-04 | Tampering | Cross-site request forgery | Per-session token on every POST, constant-time comparison, SameSite=Strict | V-04, DET-02 |
-| T-05 | Tampering | Mass assignment to raise one's own role | Explicit field allow-list on profile updates | V-09, DET-08 |
+| T-05 | Tampering | Mass assignment to raise one's own role | Explicit field allow-list on profile updates; the attempt is recorded as `privilege.tamper` even when the rest of the form is invalid | V-09, DET-08 |
 | T-06 | Tampering | Editing or deleting audit events | Hash chain with `verify-ledger`, DET-10 | D-03 |
 | T-07 | Tampering | SQL injection | Bound parameters only, literal substring matching with `instr`, sort keys from an allow-list | V-01, V-10, DET-06 |
 | T-08 | Tampering | Stored script injection | Jinja autoescape, CSP without inline script or style | V-03, DET-06 |
@@ -63,6 +64,7 @@ flowchart LR
 | T-15 | Elevation of privilege | An analyst opening administrator pages | Role check on every operations route | Platform tests |
 | T-16 | Elevation of privilege | Reaching the range from the hardened build | Range blueprint not registered, `weak()` always false | Edition tests |
 | T-17 | Spoofing | A remote host reaching the server | Bound to 127.0.0.1, remote address and Host header both checked | Platform tests |
+| T-17b | Elevation of privilege | Running code through the interactive Werkzeug debugger, which sits outside every request guard | `create_app` refuses debug mode and refuses `flask run`; `flask serve` starts without the debugger or the reloader, on 127.0.0.1 only | `test_debug_mode_and_flask_run_are_refused` |
 | T-18 | Tampering | A forged evidence bundle shown as genuine | Digest check of every file and schema validation | Evidence tests |
 
 ## Residual risks

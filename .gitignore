@@ -13,52 +13,38 @@ evidence/*
 !evidence/http-walkthrough/
 !evidence/tool-runs/
 
-# Personal, runtime and unpublished assessment material
+# Local secrets, runtime data and logs
 .env.*
 !.env.example
+.envrc
 *.pem
 *.pfx
 *.p12
+*.crt.key
 *.sqlite
 *.sqlite-*
 *.db
 *.db-*
+*.dump
 *.log
+*.trace
 *.har
 *.pcap*
-*.bundle
-*.zip
-*.pdf
 outputs/
 work/
-Private-Academic/
 tmp/
 .cache/
 .pytest_cache/
 
-# Archived private academic files
-/deliverables/
-/Arabic-Study-Guide.md
-/Portfolio.md
-/EXECUTION-STATE.md
-/SUBMISSION-CHECKLIST.md
-/RELEASE-NOTES.md
-/REQUIREMENTS-TRACEABILITY.md
-/reports/INSTRUCTOR-SCOPE-REQUEST.md
-/reports/FINAL-REVIEW.md
-/scripts/make_report.py
-
-# Local captures and unreviewed distributions
+# Archives, local captures and unreviewed distributions
+*.bundle
+*.zip
+*.pdf
 *.7z
 *.tar
 *.tar.gz
 *.tgz
 *.rar
-*.p12
-*.kdbx
-*.dump
-*.trace
-*.pcapng
 *.gif
 *.jpg
 *.jpeg
@@ -67,13 +53,10 @@ tmp/
 !docs/media/*.png
 !docs/media/screens/
 !docs/media/screens/*.png
-!static/*.png
+!sentinel/static/*.png
 screenshots/
 captures/
 backups/
-public-sanitize/
-.envrc
-*.crt.key
 
 # Tool output
 node_modules/

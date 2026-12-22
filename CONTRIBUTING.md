@@ -8,7 +8,7 @@ These notes are the rules the project follows. It is small on purpose, so a few 
 2. Run the suite before opening a pull request: `PYTHONPATH=. python -m unittest discover -s tests -t tests`.
 3. Run the purple run when you touch a control, a detection or the range: `flask --app sentinel purple-run out/`. It must still report 10/10 exploited in the range, 10/10 blocked and detected in the hardened edition, and 3/3 defences held.
 4. Every weakened line in the range sits behind `weak("V-xx")`. Never add a weakness without a code in `config.WEAKNESSES`, an attack in `purple.ATTACKS`, an expected rule in `purple.EXPECTED` and a test.
-5. A new detection needs its rule in `detection.RULES`, a Sigma file, a Wazuh rule and a row in `docs/DETECTIONS.md`. `tests/test_ledger.py` checks they agree.
+5. A new detection needs its rule in `detection.RULES` and a row in `docs/DETECTIONS.md`. Then run `flask --app sentinel export-detections` to regenerate the Sigma files, the Wazuh rules and the ATT&CK Navigator layer; never edit them by hand. `tests/test_ledger.py` fails if they differ from the catalogue.
 6. Keep templates free of inline `style` and `script` so the Content Security Policy stays strict.
 7. To change dependencies, edit `requirements.in` and regenerate the lock with `uv pip compile requirements.in --universal --generate-hashes -o requirements.lock`.
 8. Use synthetic data only, in code, tests, screenshots and evidence.

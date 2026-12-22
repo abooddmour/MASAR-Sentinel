@@ -2,7 +2,7 @@
 
 ## Supported version
 
-Only the latest release of the **hardened edition** is supported. The training range is vulnerable on purpose; its ten weaknesses are documented in the [penetration test report](reports/PENTEST-REPORT.md) and are not bugs.
+Only the latest release of the **hardened edition** is supported, currently 2.1.0. The training range is vulnerable on purpose; its ten weaknesses are documented in the [penetration test report](reports/PENTEST-REPORT.md) and are not bugs.
 
 ## Reporting a problem
 
