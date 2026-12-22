@@ -5,6 +5,11 @@ name: Refresh screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      app_ref:
+        description: Capture the console code from this commit or branch instead (tools stay as they are)
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -24,6 +29,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
+      - name: Use the console code from another commit
+        if: ${{ inputs.app_ref != '' }}
+        env:
+          APP_REF: ${{ inputs.app_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$APP_REF"
+          git checkout FETCH_HEAD -- sentinel
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -34,12 +46,17 @@ jobs:
       - name: Capture both editions
         run: python tools/capture_console.py console-capture --axe node_modules/axe-core/axe.min.js
       - name: Build the walkthrough
+        if: ${{ inputs.app_ref == '' }}
         run: python tools/make_walkthrough.py console-capture docs/media/walkthrough.gif
-      - name: Copy the README screenshots
+      - name: Copy the screenshots
+        env:
+          APP_REF: ${{ inputs.app_ref }}
         run: |
-          mkdir -p docs/media/screens
-          cp console-capture/*.png docs/media/screens/
-          cp console-capture/accessibility.json docs/media/screens/accessibility.json
+          target=docs/media/screens
+          if [ -n "$APP_REF" ]; then target=docs/media/before; git checkout HEAD -- sentinel; fi
+          mkdir -p "$target"
+          cp console-capture/*.png "$target/"
+          cp console-capture/accessibility.json "$target/accessibility.json"
       - name: Commit under the owner's name
         env:
           GIT_AUTHOR_NAME: Abood Dmour
