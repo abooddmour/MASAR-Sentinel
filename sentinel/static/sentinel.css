@@ -88,12 +88,14 @@ h3 { font-size: var(--t-base); }
 .edition.range .ico { stroke-width: 2; }
 
 /* ---------- shell: sidebar and stage ---------- */
-.shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: calc(100vh - 2.2rem); }
+.shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: calc(100vh - 2.2rem);
+  background: linear-gradient(90deg, var(--basalt-side) calc(var(--side-w) - 1px), var(--line-soft) calc(var(--side-w) - 1px) var(--side-w), transparent var(--side-w)); }
+.shell:has(> .stage:first-child) { background: none; }
 .shell > .stage:first-child { grid-column: 1 / -1; }
 .stage { display: flex; flex-direction: column; min-width: 0; }
 
-.side { position: sticky; top: 0; align-self: start; height: calc(100vh - 2.2rem); display: flex; flex-direction: column; gap: 1.5rem;
-  padding: 1.25rem 1rem 1rem; background: var(--basalt-side); border-right: 1px solid var(--line-soft); overflow-y: auto; }
+.side { position: sticky; top: 0; align-self: start; max-height: 100vh; display: flex; flex-direction: column; gap: 1.1rem;
+  padding: 1.25rem 1rem 1rem; overflow-y: auto; }
 .side-head { display: grid; gap: .9rem; padding: 0 .4rem; }
 .brand { display: flex; align-items: center; gap: .65rem; color: var(--bone); text-decoration: none; }
 .brand:hover { color: var(--bone); }
@@ -105,10 +107,10 @@ h3 { font-size: var(--t-base); }
 .edition-chip.hardened { color: var(--juniper); border-color: var(--juniper-deep); background: var(--juniper-wash); }
 .edition-chip.range { color: var(--rose); border-color: var(--rose-deep); background: var(--rose-wash); }
 
-.nav { display: grid; gap: 1.1rem; }
+.nav { display: grid; gap: .85rem; }
 .nav section { display: grid; gap: .1rem; }
 .nav h2 { font-size: var(--t-xs); font-weight: 700; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 .3rem .65rem; }
-.nav a { display: flex; align-items: center; gap: .7rem; min-height: 2.4rem; padding: .4rem .65rem; border-radius: var(--radius-sm);
+.nav a { display: flex; align-items: center; gap: .7rem; min-height: 2.25rem; padding: .35rem .65rem; border-radius: var(--radius-sm);
   color: var(--dust); text-decoration: none; font-size: var(--t-md); transition: background-color .15s var(--ease), color .15s var(--ease); }
 .nav a .ico { width: 1.2rem; height: 1.2rem; }
 .nav a:hover { color: var(--bone); background: var(--basalt-raised); }
@@ -116,7 +118,7 @@ h3 { font-size: var(--t-base); }
 .nav a[aria-current="page"] .ico { color: var(--sandstone); }
 
 /* the ledger head as strata: newest layer on top, each one sealed onto the one below */
-.strata { margin-top: auto; padding: .9rem .75rem .75rem; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--basalt-deep); }
+.strata { margin-top: .4rem; padding: .9rem .75rem .75rem; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--basalt-deep); }
 .strata h2 { font-size: var(--t-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .6rem; }
 .strata h2 a { color: var(--faint); text-decoration: none; }
 .strata h2 a:hover { color: var(--bone); }
@@ -140,6 +142,7 @@ h3 { font-size: var(--t-base); }
 
 /* ---------- page ---------- */
 main { flex: 1; width: 100%; max-width: 1480px; padding: 2.25rem var(--gutter) 4rem; }
+main:has(> .signin) { max-width: none; padding: 0; }
 .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line-soft); }
 .page-head p { margin: .5rem 0 0; color: var(--dust); }
 .page-head > a:not(.button) { font-size: var(--t-sm); }
@@ -275,15 +278,15 @@ td button { min-height: 2.25rem; padding: .3rem .8rem; font-size: var(--t-sm); }
 
 /* ---------- sign-in: the contour map and the ledger strata ---------- */
 .signin { min-height: calc(100vh - 2.2rem); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 31rem); }
-.signin .map { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+.signin .map { position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto auto; row-gap: 1rem;
   padding: 2rem clamp(1.5rem, 4vw, 3.5rem) 2.5rem; border-right: 1px solid var(--line);
   background: var(--basalt-deep) url("sentinel-contours.png") center / cover no-repeat; }
-.signin .map::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #121816cc 0%, #12181633 35%, #121816f2 85%); }
+.signin .map::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 56% 42%, #12181600 0, #12181666 45%, #121816e6 100%), linear-gradient(180deg, #12181600 55%, #121816f2 92%); }
 .signin .map > * { position: relative; z-index: 1; }
 .map-mark { display: flex; align-items: center; gap: .65rem; font-weight: 700; }
 .signin .map h1 { font-size: var(--t-display); font-weight: 300; letter-spacing: -.035em; line-height: 1.04; max-width: 12ch; }
 .signin .map p { color: var(--dust); max-width: 46ch; margin: 0; }
-.strata-art { width: min(100%, 30rem); height: auto; align-self: center; }
+.strata-art { width: min(100%, 30rem); height: auto; align-self: center; justify-self: center; margin: 1.5rem 0 2.5rem; filter: drop-shadow(0 18px 30px #000a); }
 .strata-art .layer rect { fill: #19211fe6; stroke: var(--line); stroke-width: 1.2; }
 .strata-art .layer.head rect { stroke: var(--sandstone); fill: #2a2618f0; }
 .strata-art text { font: 600 13px var(--mono); }
@@ -401,8 +404,8 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 }
 @media (max-width: 960px) {
   :root { --gutter: 1.25rem; }
-  .shell { grid-template-columns: 1fr; }
-  .side { position: static; height: auto; gap: .9rem; padding: 1rem var(--gutter); border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .shell { grid-template-columns: 1fr; background: none; }
+  .side { position: static; max-height: none; background: var(--basalt-side); gap: .9rem; padding: 1rem var(--gutter); border-right: 0; border-bottom: 1px solid var(--line-soft); }
   .side-head { grid-template-columns: 1fr auto; align-items: center; padding: 0; }
   .nav { display: flex; gap: .25rem; overflow-x: auto; padding-bottom: .25rem; }
   .nav section { display: flex; gap: .25rem; }
@@ -429,5 +432,9 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
   .links li { grid-template-columns: 3.5rem 1fr; }
   .links li .hash { grid-column: 1 / -1; }
   .twinband strong { font-size: var(--t-3xl); }
+  .table-wrap table { min-width: 38rem; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures li:nth-child(odd) { border-left: 0; }
+  .figures li:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
 }
 @media print { .side, .edition { display: none; } .shell { display: block; } body { color: #000; background: #fff; } }

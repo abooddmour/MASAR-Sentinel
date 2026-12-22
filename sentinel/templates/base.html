@@ -62,7 +62,7 @@
     <h2 id="strata-title"><a href="{{ url_for('soc.ledger') }}">Ledger head</a></h2>
     <ol>
       {% for link in rail|reverse %}
-      <li{% if loop.first %} class="head"{% endif %}><span class="seq">#{{ link.seq }}</span><span class="ev">{{ link.event }}</span><code>{{ link.hash[:10] }}</code></li>
+      <li{% if loop.first %} class="head"{% endif %}><span class="seq">#{{ link.seq }}</span><span class="ev">{{ link.event }}</span>{% if loop.first %}<code>{{ link.hash[:16] }}</code>{% endif %}</li>
       {% endfor %}
     </ol>
   </section>

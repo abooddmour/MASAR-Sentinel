@@ -115,7 +115,7 @@ def create_app(config=None, edition=None):
         user, session_row = g.get("user"), g.get("session_row")
         if not (user and session_row and session_row["stage"] == "active" and user["role"] == "administrator"):
             return {"rail": []}
-        rows = database.db().execute("SELECT seq, event, hash FROM audit ORDER BY seq DESC LIMIT 5").fetchall()
+        rows = database.db().execute("SELECT seq, event, hash FROM audit ORDER BY seq DESC LIMIT 4").fetchall()
         return {"rail": rows[::-1]}
 
     @app.errorhandler(HTTPException)
