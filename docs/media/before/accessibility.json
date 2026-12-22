@@ -1,0 +1,27 @@
+{
+  "hardened": {
+    "/login": [],
+    "/": [],
+    "/records": [],
+    "/records/new": [],
+    "/documents": [],
+    "/soc/incidents": [],
+    "/soc/activity": [],
+    "/soc/ledger": [],
+    "/soc/detections": [],
+    "/assurance": [],
+    "/account": [],
+    "/account/security": [],
+    "/admin/users": [],
+    "/no-such-page": []
+  },
+  "range": {
+    "/login": [],
+    "/": [],
+    "/records": [],
+    "/range/": [],
+    "/soc/incidents": [],
+    "/soc/ledger": [],
+    "/assurance": []
+  }
+}
