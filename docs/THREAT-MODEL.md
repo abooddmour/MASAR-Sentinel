@@ -64,7 +64,7 @@ flowchart LR
 | T-15 | Elevation of privilege | An analyst opening administrator pages | Role check on every operations route | Platform tests |
 | T-16 | Elevation of privilege | Reaching the range from the hardened build | Range blueprint not registered, `weak()` always false | Edition tests |
 | T-17 | Spoofing | A remote host reaching the server | Bound to 127.0.0.1, remote address and Host header both checked | Platform tests |
-| T-17b | Elevation of privilege | Running code through the interactive Werkzeug debugger, which sits outside every request guard | `create_app` refuses debug mode and refuses `flask run`; `flask serve` starts without the debugger or the reloader, on 127.0.0.1 only | `test_debug_mode_and_flask_run_are_refused` |
+| T-17b | Elevation of privilege | Running code through the interactive Werkzeug debugger, which sits outside every request guard | `create_app` refuses debug mode; `flask serve` starts without the debugger or the reloader, on 127.0.0.1 only, and any other listener still answers non-loopback clients with 403 | `test_debug_mode_is_refused` |
 | T-18 | Tampering | A forged evidence bundle shown as genuine | Digest check of every file and schema validation | Evidence tests |
 
 ## Residual risks

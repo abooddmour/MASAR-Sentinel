@@ -51,17 +51,15 @@ def create_app(config=None, edition=None):
     edition = edition or (config or {}).get("EDITION") or os.environ.get("MASAR_EDITION", HARDENED)
     if edition not in EDITIONS:
         raise RuntimeError(f"Unknown edition {edition!r}. Choose one of: {', '.join(EDITIONS)}")
-    if os.environ.get("FLASK_RUN_FROM_CLI") == "true":
-        # `flask run` can listen on any interface and load the interactive debugger, which sits
-        # outside every request guard. Sentinel serves through `flask serve`, on loopback only.
-        raise RuntimeError("Start Sentinel with `flask --app sentinel serve`. `flask run` is disabled.")
     app = Flask(__name__)
     app.config.from_mapping(defaults(edition))
     if config:
         app.config.update(config)
     app.config["EDITION"] = edition
     if app.debug:
-        raise RuntimeError("Debug mode is refused: the Werkzeug debugger would run outside the loopback guard.")
+        # The interactive debugger wraps the application from outside, beyond the loopback and
+        # Host guards, so `flask run --debug` or FLASK_DEBUG=1 would expose it. Refuse to start.
+        raise RuntimeError("Debug mode is refused. Start Sentinel with `flask --app sentinel serve`.")
     data = Path(app.config["DATA_DIR"])
     data.mkdir(exist_ok=True, parents=True)
     _secret(app)

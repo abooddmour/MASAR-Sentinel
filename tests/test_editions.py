@@ -181,11 +181,13 @@ class PlatformTests(LabCase):
         analyst, _ = self.lab.sign_in("demo-analyst", "layer")
         self.assertEqual(analyst.get("/soc/detections/navigator.json").status_code, 403)
 
-    def test_debug_mode_and_flask_run_are_refused(self):
+    def test_debug_mode_is_refused(self):
         from unittest import mock
-        for env in ({"FLASK_DEBUG": "1"}, {"FLASK_RUN_FROM_CLI": "true"}):
-            with self.subTest(env=env), mock.patch.dict("os.environ", env), self.assertRaises(RuntimeError):
-                create_app({"DATA_DIR": self.root / "dbg", "SECRET_KEY": "k" * 40})
+        with mock.patch.dict("os.environ", {"FLASK_DEBUG": "1"}), self.assertRaises(RuntimeError):
+            create_app({"DATA_DIR": self.root / "dbg", "SECRET_KEY": "k" * 40})
+        # The command line itself still loads the application normally.
+        with mock.patch.dict("os.environ", {"FLASK_RUN_FROM_CLI": "true", "FLASK_DEBUG": "0"}):
+            create_app({"DATA_DIR": self.root / "cli", "SECRET_KEY": "k" * 40})
 
     def test_privilege_tamper_is_recorded_even_when_the_form_is_invalid(self):
         client, _ = self.lab.sign_in("demo-analyst", "tamper")

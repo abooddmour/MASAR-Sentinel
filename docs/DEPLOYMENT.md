@@ -46,7 +46,7 @@ flask --app sentinel add-user yourname --role administrator
 
 Administrators enrol a second factor at their first sign-in.
 
-`flask --app sentinel serve` is the only way to serve either edition. It always binds 127.0.0.1, without the reloader or the interactive debugger. `create_app` refuses to start under `flask run` (it checks `FLASK_RUN_FROM_CLI`) and refuses debug mode (`FLASK_DEBUG=1`), because `flask run` can listen on any interface and the Werkzeug debugger would run outside the loopback guard.
+Serve either edition with `flask --app sentinel serve`. It always binds 127.0.0.1, without the reloader or the interactive debugger. `create_app` refuses to start in debug mode (`flask run --debug` or `FLASK_DEBUG=1`), because the Werkzeug debugger wraps the application from outside and would run beyond the loopback guard. Any other listener, such as `flask run --host`, still answers every non-loopback client with 403 and every untrusted Host header with 400.
 
 ## Start the training range
 
