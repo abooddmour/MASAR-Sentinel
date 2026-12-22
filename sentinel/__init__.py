@@ -7,6 +7,7 @@ range, which switches selected controls off so they can be attacked on this mach
 
 import os
 import secrets
+import time
 import uuid
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from .audit import utc
 from .config import EDITIONS, HARDENED, RANGE, WEAKNESSES, defaults
 from .evidence import load_evidence
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 __all__ = ["create_app", "create_range_app", "load_evidence", "utc", "__version__"]
 
 
@@ -35,18 +36,32 @@ def _secret(app):
     else:
         with os.fdopen(fd, "w", encoding="ascii") as stream:
             stream.write(secrets.token_hex(32))
-    app.config["SECRET_KEY"] = key.read_text(encoding="ascii").strip()
+    for _attempt in range(50):
+        # Another process may have created the file a moment ago and still be writing it.
+        value = key.read_text(encoding="ascii").strip()
+        if value:
+            break
+        time.sleep(0.02)
+    else:
+        raise RuntimeError(f"{key} is empty. Delete it and start again to create a new session key.")
+    app.config["SECRET_KEY"] = value
 
 
 def create_app(config=None, edition=None):
     edition = edition or (config or {}).get("EDITION") or os.environ.get("MASAR_EDITION", HARDENED)
     if edition not in EDITIONS:
         raise RuntimeError(f"Unknown edition {edition!r}. Choose one of: {', '.join(EDITIONS)}")
+    if os.environ.get("FLASK_RUN_FROM_CLI") == "true":
+        # `flask run` can listen on any interface and load the interactive debugger, which sits
+        # outside every request guard. Sentinel serves through `flask serve`, on loopback only.
+        raise RuntimeError("Start Sentinel with `flask --app sentinel serve`. `flask run` is disabled.")
     app = Flask(__name__)
     app.config.from_mapping(defaults(edition))
     if config:
         app.config.update(config)
     app.config["EDITION"] = edition
+    if app.debug:
+        raise RuntimeError("Debug mode is refused: the Werkzeug debugger would run outside the loopback guard.")
     data = Path(app.config["DATA_DIR"])
     data.mkdir(exist_ok=True, parents=True)
     _secret(app)

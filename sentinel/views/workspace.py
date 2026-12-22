@@ -128,7 +128,7 @@ def record(record_id=None):
             # Training range: a script-readable cookie that stored XSS can steal.
             beacon = _flag("V-03")
             if beacon:
-                response.set_cookie("range_beacon", beacon, httponly=False, samesite="Lax")
+                response.set_cookie("range_beacon", beacon, httponly=False, samesite="Lax", path="/records")
             if SCRIPT.search(item["summary"]):
                 with connection:
                     objective("V-03", record=record_id)
@@ -167,6 +167,10 @@ def account():
     reserved = sorted(set(fields) - {"display_name"})
     display = fields.get("display_name", "").strip()
     if not 1 <= len(display) <= 60:
+        if reserved and not weak("V-09"):
+            # The attempt is evidence even when the rest of the form is invalid.
+            with connection:
+                audit.record("privilege.tamper", "denied", "account", {"fields": reserved[:6]})
         return render_template("account.html", error="Use a display name of 1 to 60 characters."), 400
     with connection:
         if weak("V-04") and not csrf_valid():

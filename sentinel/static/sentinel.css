@@ -146,6 +146,9 @@ input, select, textarea { font: inherit; color: var(--bone); background: var(--b
 input:focus, select:focus, textarea:focus { border-color: var(--sandstone); outline: none; box-shadow: 0 0 0 2px #d4a24c55; }
 textarea { min-height: 8rem; resize: vertical; }
 .form { display: grid; gap: 1rem; max-width: 34rem; }
+.form.columns { max-width: none; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.form.columns button { grid-column: 1 / -1; }
+@media (max-width: 760px) { .form.columns { grid-template-columns: 1fr; } }
 .inline-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
 .inline-form label { min-width: 12rem; flex: 1; }
 button, .button { display: inline-flex; align-items: center; gap: .5rem; width: max-content; font: 600 var(--step-0) var(--sans);

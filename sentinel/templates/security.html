@@ -24,10 +24,11 @@
           <dt>Link</dt><dd class="hash">{{ uri }}</dd></dl>
       </div>
     </section>
-    <section class="panel span-5"><header><h2>Confirm a code</h2></header>
+    <section class="panel span-5"><header><h2>Confirm it is you</h2><p>Your password, then a code from the app.</p></header>
       <div class="body">
         <form class="form" method="post" action="{{ url_for('auth.enroll') }}">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label>Current password<input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
           <label>Six-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="10"></label>
           <button type="submit">Turn on two-factor sign-in</button>
         </form>

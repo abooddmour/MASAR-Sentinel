@@ -16,6 +16,7 @@ RECORD_STATES = ("Open", "In review", "Resolved")
 INCIDENT_STATES = ("New", "Investigating", "Resolved")
 SEVERITIES = ("Low", "Medium", "High", "Critical")
 SESSION_SECONDS = 1800
+IDLE_SECONDS = 900          # a session unused for fifteen minutes ends (ASVS 5.0 V7.3)
 MFA_PENDING_SECONDS = 300
 
 
@@ -49,7 +50,7 @@ WEAKNESSES = (
              "Per-session token with constant-time comparison", "DET-02",
              "/account", "Change a profile without the anti-forgery token"),
     Weakness("V-05", "Unlimited password guessing", "WSTG-ATHN-03", "CWE-307", "A07:2025",
-             "Per-account and per-client sign-in budget", "DET-03 / DET-04",
+             "Per-account and per-client sign-in budget", "DET-03",
              "/login", "Guess the intern's password from the range wordlist"),
     Weakness("V-06", "Username enumeration", "WSTG-IDNT-04", "CWE-204", "A07:2025",
              "Uniform failure response and dummy hash", "DET-04",

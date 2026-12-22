@@ -10,14 +10,15 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .. import audit, totp
 from ..db import db
-from ..security import (objective, open_session, promote_session, require, revoke_current, safe_next,
-                        weak)
+from ..security import (digest, objective, open_session, password_problem, promote_session, require,
+                        revoke_current, revoke_others, safe_next, weak)
 
 bp = Blueprint("auth", __name__)
 _DUMMY = generate_password_hash(secrets.token_hex(32))
 MFA_ATTEMPTS = 5          # wrong codes before one pending session is revoked
 MFA_ACCOUNT_BUDGET = 10   # wrong codes per account across all sessions in the window
 MFA_WINDOW = 900
+REAUTH_BUDGET = 5         # wrong current passwords before the session that sent them is ended
 
 
 def _failures(connection, column_sql, value, cutoff):
@@ -137,6 +138,44 @@ def second_factor():
     return redirect(safe_next(next_value), code=303)
 
 
+def _reauthenticate(connection, resource):
+    """Confirm the current password before a credential change (ASVS 5.0 V6.4 and V7.5).
+
+    Returns None when the password matches. Otherwise records the failure and returns the
+    response to send: a stolen session cannot guess its way into changing the credentials.
+    """
+    password = request.form.get("current_password", "")
+    user = connection.execute("SELECT password_hash FROM users WHERE id = ?", (g.user["id"],)).fetchone()
+    if len(password) <= 128 and check_password_hash(user["password_hash"], password):
+        return None
+    with connection:
+        audit.record("auth.reauth_failed", "denied", resource)
+        recent = connection.execute(
+            "SELECT COUNT(*) FROM audit WHERE event = 'auth.reauth_failed' AND actor = ? AND occurred >= ?",
+            (g.user["id"], audit.utc(-MFA_WINDOW)),
+        ).fetchone()[0]
+        if recent >= REAUTH_BUDGET:
+            revoke_current(connection)
+            audit.record("session.revoked", "denied", resource, {"reason": "re-authentication attempts"})
+    if recent >= REAUTH_BUDGET:
+        flash("Too many wrong passwords. Sign in again.")
+        return redirect(url_for("auth.login"), code=303)
+    return "wrong"
+
+
+def _pending_secret(connection):
+    """The setup key waits on the server-side session row, never in the browser's cookie."""
+    row = connection.execute("SELECT pending_mfa FROM sessions WHERE digest = ?",
+                             (digest(session.get("sid", "")),)).fetchone()
+    if row and row["pending_mfa"]:
+        return row["pending_mfa"]
+    secret = totp.new_secret()
+    with connection:
+        connection.execute("UPDATE sessions SET pending_mfa = ? WHERE digest = ?",
+                           (secret, digest(session.get("sid", ""))))
+    return secret
+
+
 @bp.route("/account/security", methods=["GET", "POST"])
 @require()
 def enroll():
@@ -146,11 +185,16 @@ def enroll():
             "SELECT COUNT(*) FROM recovery_codes WHERE user_id = ? AND used_at IS NULL", (g.user["id"],)
         ).fetchone()[0]
         return render_template("security.html", enrolled=True, remaining=remaining)
-    secret = session.setdefault("pending_mfa", totp.new_secret())
+    secret = _pending_secret(connection)
     context = {"secret": totp.grouped(secret), "uri": totp.provisioning_uri(secret, g.user["username"]),
                "required": g.user["role"] == "administrator"}
     if request.method == "GET":
         return render_template("security.html", **context)
+    refused = _reauthenticate(connection, "account/security")
+    if refused == "wrong":
+        return render_template("security.html", error="Your current password did not match.", **context), 401
+    if refused is not None:
+        return refused
     step = totp.verify(secret, request.form.get("code", ""), 0)
     if step is None:
         return render_template("security.html", error="That code did not match. Check the clock on your device.",
@@ -162,9 +206,40 @@ def enroll():
         connection.execute("DELETE FROM recovery_codes WHERE user_id = ?", (g.user["id"],))
         connection.executemany("INSERT INTO recovery_codes (user_id, digest) VALUES (?, ?)",
                                [(g.user["id"], totp.code_digest(code)) for code in codes])
-        audit.record("mfa.enrolled", "allowed", "account/security")
-    session.pop("pending_mfa", None)
+        connection.execute("UPDATE sessions SET pending_mfa = NULL WHERE user_id = ?", (g.user["id"],))
+        ended = revoke_others(connection, g.user["id"])
+        audit.record("mfa.enrolled", "allowed", "account/security", {"other_sessions_ended": ended})
     return render_template("security.html", enrolled=True, fresh_codes=codes, remaining=len(codes))
+
+
+@bp.post("/account/password")
+@require()
+def change_password():
+    """Change the passphrase: current password first, then the policy, then every other session ends."""
+    connection = db()
+    refused = _reauthenticate(connection, "account/password")
+    if refused == "wrong":
+        flash("Your current password did not match. The passphrase was not changed.", "danger")
+        return redirect(url_for("workspace.account"), code=303)
+    if refused is not None:
+        return refused
+    new = request.form.get("new_password", "")
+    if new != request.form.get("new_password_confirm", ""):
+        problem = "The two new passphrases differ."
+    else:
+        problem = password_problem(new, g.user["username"])
+    if problem:
+        flash(problem + " The passphrase was not changed.", "danger")
+        return redirect(url_for("workspace.account"), code=303)
+    with connection:
+        connection.execute("UPDATE users SET password_hash = ? WHERE id = ?",
+                           (generate_password_hash(new), g.user["id"]))
+        ended = revoke_others(connection, g.user["id"])
+        audit.record("auth.password_changed", "allowed", "account/password", {"other_sessions_ended": ended})
+        # A fresh token for this browser too, so a copy of the old cookie is worthless.
+        promote_session(connection)
+    flash("Passphrase changed. Every other session was signed out.")
+    return redirect(url_for("workspace.account"), code=303)
 
 
 @bp.post("/logout")

@@ -17,5 +17,15 @@
     <p class="muted">{{ "Your account asks for a one-time code after the password." if g.user.mfa else "Add a one-time code from an authenticator app to protect this account." }}</p>
     <a class="button quiet" href="{{ url_for('auth.enroll') }}">{{ "Review two-factor sign-in" if g.user.mfa else "Turn on two-factor sign-in" }}</a>
   </div></section>
+  <section class="panel span-12"><header><h2>Passphrase</h2><p>Changing it signs out every other browser that uses this account.</p></header><div class="body">
+    <form class="form columns" method="post" action="{{ url_for('auth.change_password') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Current password<input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
+      <label>New passphrase<input type="password" name="new_password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+      <label>Repeat new passphrase<input type="password" name="new_password_confirm" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+      <button type="submit">Change passphrase</button>
+    </form>
+    <p class="muted">Twelve to 128 characters. Common passwords and ones that contain your username are refused.</p>
+  </div></section>
 </div>
 {% endblock %}

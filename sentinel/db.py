@@ -5,7 +5,7 @@ import sqlite3
 
 from flask import current_app, g
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
@@ -30,7 +30,9 @@ CREATE TABLE IF NOT EXISTS sessions (
     created INTEGER NOT NULL,
     expires INTEGER NOT NULL,
     stage TEXT NOT NULL DEFAULT 'active' CHECK(stage IN ('active','mfa','revoked')),
-    mfa_failures INTEGER NOT NULL DEFAULT 0
+    mfa_failures INTEGER NOT NULL DEFAULT 0,
+    last_seen INTEGER NOT NULL DEFAULT 0,
+    pending_mfa TEXT
 );
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS records (
@@ -107,6 +109,7 @@ def initialise(path, edition=None):
                         "This data directory was created by Sentinel 1.x. Choose a new MASAR_DATA_DIR for 2.x."
                     )
             connection.executescript(SCHEMA)
+            _upgrade(connection)
             connection.execute(
                 "INSERT OR IGNORE INTO meta VALUES ('schema_version', ?)", (str(SCHEMA_VERSION),)
             )
@@ -121,6 +124,16 @@ def initialise(path, edition=None):
                     )
     finally:
         connection.close()
+
+
+def _upgrade(connection):
+    """Add the columns that schema 3 introduced to a data directory created by 2.0."""
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(sessions)")}
+    if "last_seen" not in columns:
+        connection.execute("ALTER TABLE sessions ADD COLUMN last_seen INTEGER NOT NULL DEFAULT 0")
+    if "pending_mfa" not in columns:
+        connection.execute("ALTER TABLE sessions ADD COLUMN pending_mfa TEXT")
+    connection.execute("UPDATE meta SET value = ? WHERE key = 'schema_version'", (str(SCHEMA_VERSION),))
 
 
 def close(_error=None):

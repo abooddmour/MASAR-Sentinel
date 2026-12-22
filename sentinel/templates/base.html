@@ -69,7 +69,7 @@
 {% endif %}
 {% endblock %}
 <main id="main" tabindex="-1">
-  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% for category, message in get_flashed_messages(with_categories=true) %}<p class="notice{{ ' danger' if category == 'danger' }}" role="{{ 'alert' if category == 'danger' else 'status' }}">{{ message }}</p>{% endfor %}
   {% block content %}{% endblock %}
 </main>
 {% block footer %}

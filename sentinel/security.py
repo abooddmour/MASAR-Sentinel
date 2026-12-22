@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from flask import abort, current_app, g, redirect, request, session, url_for
 
 from . import audit
-from .config import (MFA_PENDING_SECONDS, RANGE, SESSION_SECONDS, WEAKNESS_CODES)
+from .config import (IDLE_SECONDS, MFA_PENDING_SECONDS, RANGE, SESSION_SECONDS, WEAKNESS_CODES)
 from .db import db
 
 LOOPBACK = {"127.0.0.1", "::1"}
@@ -83,8 +83,8 @@ def open_session(connection, user_id, stage="active"):
     lifetime = MFA_PENDING_SECONDS if stage == "mfa" else SESSION_SECONDS
     connection.execute("DELETE FROM sessions WHERE expires <= ?", (now() - 86_400,))
     connection.execute(
-        "INSERT INTO sessions (digest, user_id, created, expires, stage) VALUES (?, ?, ?, ?, ?)",
-        (digest(token), user_id, now(), now() + lifetime, stage),
+        "INSERT INTO sessions (digest, user_id, created, expires, stage, last_seen) VALUES (?, ?, ?, ?, ?, ?)",
+        (digest(token), user_id, now(), now() + lifetime, stage, now()),
     )
     session.clear()
     session["sid"] = token
@@ -98,6 +98,16 @@ def promote_session(connection):
     user_id = g.session_row["user_id"]
     connection.execute("UPDATE sessions SET stage = 'revoked' WHERE digest = ?", (digest(old),))
     return open_session(connection, user_id, "active")
+
+
+def revoke_others(connection, user_id):
+    """End every other session of this account, for example after a credential change."""
+    keep = digest(session.get("sid", ""))
+    ended = connection.execute(
+        "UPDATE sessions SET stage = 'revoked' WHERE user_id = ? AND digest != ? AND stage != 'revoked' AND expires > ?",
+        (user_id, keep, now()),
+    )
+    return ended.rowcount
 
 
 def revoke_current(connection):
@@ -129,6 +139,20 @@ def load_session():
             audit.record("session.replayed", "denied", request.path, {"session": digest(token)[:12]})
         g.actor_override = None
         return
+    if row["stage"] == "active" and row["last_seen"] and now() - row["last_seen"] > IDLE_SECONDS:
+        # Idle timeout: the session ends quietly and the browser signs in again.
+        g.actor_override = row["user_id"]
+        with db():
+            db().execute("UPDATE sessions SET expires = ? WHERE digest = ?", (now(), row["digest"]))
+            audit.record("session.idle_expired", "observed", request.path,
+                         {"idle_seconds": now() - row["last_seen"]})
+        g.actor_override = None
+        session.clear()
+        return
+    if now() - (row["last_seen"] or 0) >= 60:
+        # Touch at most once a minute so that reading pages does not turn into constant writes.
+        with db():
+            db().execute("UPDATE sessions SET last_seen = ? WHERE digest = ?", (now(), row["digest"]))
     g.session_row = row
     if row["stage"] == "active":
         g.user = {"id": row["user_id"], "username": row["username"], "role": row["role"],

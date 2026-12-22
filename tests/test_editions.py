@@ -87,8 +87,14 @@ class PlatformTests(LabCase):
         page = client.get("/account/security")
         secret = re.search(r"<code>([A-Z2-7 ]+)</code>", page.text).group(1).replace(" ", "")
         token = re.search(r'name="_csrf" value="([0-9a-f]{64})"', page.text).group(1)
-        enrolled = client.post("/account/security", data={"_csrf": token,
-                                                          "code": totp.code_at(secret, totp.current_step())})
+        self.assertNotIn(secret, str(client.get_cookie("masar_hardened").value))
+        code = totp.code_at(secret, totp.current_step())
+        wrong = client.post("/account/security", data={"_csrf": token, "code": code,
+                                                       "current_password": "not-the-password"})
+        self.assertEqual(wrong.status_code, 401)
+        self.assertEqual(len(self.events("auth.reauth_failed")), 1)
+        enrolled = client.post("/account/security", data={"_csrf": token, "code": code,
+                                                          "current_password": self.lab.passwords["demo-admin"]})
         self.assertEqual(enrolled.status_code, 200)
         self.assertEqual(len(re.findall(r"[0-9a-f]{6}-[0-9a-f]{6}", enrolled.text)), 8)
         self.assertEqual(client.get("/soc/incidents").status_code, 200)
@@ -165,6 +171,78 @@ class PlatformTests(LabCase):
     def test_unknown_edition_is_refused(self):
         with self.assertRaises(RuntimeError):
             create_app({"DATA_DIR": self.root / "x", "SECRET_KEY": "k" * 40}, edition="staging")
+
+    def test_debug_mode_and_flask_run_are_refused(self):
+        from unittest import mock
+        for env in ({"FLASK_DEBUG": "1"}, {"FLASK_RUN_FROM_CLI": "true"}):
+            with self.subTest(env=env), mock.patch.dict("os.environ", env), self.assertRaises(RuntimeError):
+                create_app({"DATA_DIR": self.root / "dbg", "SECRET_KEY": "k" * 40})
+
+    def test_privilege_tamper_is_recorded_even_when_the_form_is_invalid(self):
+        client, _ = self.lab.sign_in("demo-analyst", "tamper")
+        token = self.lab.token(client, "/account")
+        response = client.post("/account", data={"_csrf": token, "display_name": "", "role": "administrator"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(self.events("privilege.tamper")), 1)
+        self.assertTrue(self.incidents("DET-08"))
+        role = self.lab.query("SELECT role FROM users WHERE username = 'demo-analyst'")[0]["role"]
+        self.assertEqual(role, "analyst")
+
+    def test_password_change_needs_the_current_password_and_ends_other_sessions(self):
+        other, _ = self.lab.sign_in("demo-analyst", "laptop")
+        client, _ = self.lab.sign_in("demo-analyst", "desktop")
+        token = self.lab.token(client, "/account")
+        new = "juniper basalt sandstone 2026"
+        wrong = client.post("/account/password", data={"_csrf": token, "current_password": "guess",
+                                                       "new_password": new, "new_password_confirm": new})
+        self.assertEqual(wrong.status_code, 303)
+        self.assertEqual(len(self.events("auth.reauth_failed")), 1)
+        self.assertEqual(len(self.events("auth.password_changed")), 0)
+        weak_try = client.post("/account/password", data={
+            "_csrf": token, "current_password": self.lab.passwords["demo-analyst"],
+            "new_password": "password123", "new_password_confirm": "password123"})
+        self.assertEqual(weak_try.status_code, 303)
+        self.assertEqual(len(self.events("auth.password_changed")), 0)
+        changed = client.post("/account/password", data={
+            "_csrf": token, "current_password": self.lab.passwords["demo-analyst"],
+            "new_password": new, "new_password_confirm": new})
+        self.assertEqual(changed.status_code, 303)
+        event = self.events("auth.password_changed")
+        self.assertEqual(len(event), 1)
+        self.assertIn('"other_sessions_ended": 1', event[0]["detail"].replace('":1', '": 1'))
+        self.assertEqual(client.get("/account").status_code, 200)
+        # The other browser was signed out, and replaying its token is now evidence (DET-09).
+        self.assertEqual(other.get("/account").status_code, 302)
+        self.assertTrue(self.events("session.replayed"))
+
+    def test_repeated_wrong_current_passwords_end_the_session(self):
+        client, _ = self.lab.sign_in("demo-analyst", "stolen")
+        token = self.lab.token(client, "/account")
+        for _ in range(5):
+            client.post("/account/password", data={"_csrf": token, "current_password": "guess",
+                                                   "new_password": "x" * 12, "new_password_confirm": "x" * 12})
+        self.assertEqual(client.get("/account").status_code, 302)
+        self.assertTrue(self.events("session.revoked"))
+
+    def test_idle_session_ends(self):
+        client, _ = self.lab.sign_in("demo-analyst", "idle")
+        self.assertEqual(client.get("/account").status_code, 200)
+        with self.lab.connection() as connection:
+            connection.execute("UPDATE sessions SET last_seen = last_seen - 3600 WHERE stage = 'active'")
+        self.assertEqual(client.get("/account").status_code, 302)
+        self.assertEqual(len(self.events("session.idle_expired")), 1)
+        self.assertFalse(self.events("session.replayed"))
+
+    def test_data_directory_from_2_0_is_upgraded(self):
+        import sqlite3
+        from sentinel import db as database
+        path = self.root / "old.sqlite3"
+        with sqlite3.connect(path) as old:
+            old.executescript(database.SCHEMA.replace(",\n    last_seen INTEGER NOT NULL DEFAULT 0,\n    pending_mfa TEXT", ""))
+        database.initialise(path)
+        with sqlite3.connect(path) as upgraded:
+            columns = {row[1] for row in upgraded.execute("PRAGMA table_info(sessions)")}
+        self.assertTrue({"last_seen", "pending_mfa"} <= columns)
 
 
 if __name__ == "__main__":
