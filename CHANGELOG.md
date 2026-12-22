@@ -30,6 +30,8 @@ Fixes for the differential security review of 2.1.0 (findings F-01 to F-12), a t
 - OpenSSF Scorecard workflow.
 - Release workflow: source archive, CycloneDX SBOM, `SHA256SUMS` and a build provenance attestation attached to each published release.
 - Requirement-level ASVS 5.0 table for authentication and session management, and accepted limitations in the threat model and the security policy.
+- A Refresh screenshots workflow that captures both editions and builds the README walkthrough GIF from real screenshots (`tools/make_walkthrough.py`).
+- Incident pages show the rule's likely benign causes and blind spot, link the ATT&CK technique and mark the triggering event.
 
 ### Changed
 
@@ -37,6 +39,8 @@ Fixes for the differential security review of 2.1.0 (findings F-01 to F-12), a t
 - DET-05 maps to the Initial Access tactic.
 - Every GitHub Action is pinned to a commit SHA.
 - The documentation and the penetration test report (section 9) follow the code.
+- Console: the edition is named in text beside the brand and in every page title; the twin comparison shows each edition's totals and an icon with every verdict; empty states say what to do next; rose text and control borders now meet WCAG 2.2 AA contrast; notices use a full border.
+- The evidence bundle, HTTP walkthrough, sqlmap logs and Bandit triage were recorded again against 2.2.0.
 
 ## 2.1.0, 22/12/2026
 

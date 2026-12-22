@@ -1,7 +1,8 @@
 <p align="center"><img src="docs/media/twin-range.svg" alt="MASAR Sentinel: a training range exploited 10 of 10 times and a hardened edition that blocked and detected all 10" width="100%"></p>
 
 [![CI](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml)
-[![Release 2.1.0](https://img.shields.io/badge/release-2.1.0-d4a24c)](CHANGELOG.md)
+[![Release 2.2.0](https://img.shields.io/badge/release-2.2.0-d4a24c)](CHANGELOG.md)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abooddmour/MASAR-Sentinel/badge)](https://scorecard.dev/viewer/?uri=github.com/abooddmour/MASAR-Sentinel)
 ![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-24445B)
 ![Flask 3.1](https://img.shields.io/badge/Flask-3.1-24445B)
 [![All rights reserved](https://img.shields.io/badge/licence-all%20rights%20reserved-24445B)](LICENSE)
@@ -11,11 +12,22 @@ MASAR Sentinel is a small records and incident console that I built as my final 
 To answer it, the same Flask application is built as two editions from one codebase:
 
 - **The training range** switches ten controls off on purpose, one per OWASP weakness, and only listens on loopback. It is the target for practice and for the penetration test report.
-- **The hardened edition** keeps every control on. Each refused request is written to a hash-chained audit ledger, eleven detection rules mapped to MITRE ATT&CK read that ledger, and an incident opens for an administrator to work.
+- **The hardened edition** keeps every control on. Each refused request is written to a hash-chained audit ledger, twelve detection rules mapped to MITRE ATT&CK read that ledger, and an incident opens for an administrator to work.
 
-An automated **purple run** fires the same ten attacks at both editions, probes three controls that are never weakened, and seals the result in a SHA-256 manifest that the console verifies before it shows anything.
+An automated **purple run** fires the same ten attacks at both editions, probes four controls that are never weakened, and seals the result in a SHA-256 manifest that the console verifies before it shows anything.
 
-[Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Threat model](docs/THREAT-MODEL.md) &nbsp;|&nbsp; [Detections](docs/DETECTIONS.md) &nbsp;|&nbsp; [Penetration test report](reports/PENTEST-REPORT.md) &nbsp;|&nbsp; [Methodology](docs/METHODOLOGY.md) &nbsp;|&nbsp; [ASVS 5.0 coverage](docs/ASVS-COVERAGE.md) &nbsp;|&nbsp; [Deployment](docs/DEPLOYMENT.md) &nbsp;|&nbsp; [الدليل بالعربي](docs/ar/README.md)
+<p align="center"><img src="docs/media/walkthrough.gif" alt="Walkthrough in five real screenshots: the range objectives reached, the same attacks blocked in the hardened edition, the hash-chained ledger, the incident queue and one incident with its benign causes and blind spot" width="100%"></p>
+
+[Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Threat model](docs/THREAT-MODEL.md) &nbsp;|&nbsp; [Detections](docs/DETECTIONS.md) &nbsp;|&nbsp; [Runbook](docs/RUNBOOK.md) &nbsp;|&nbsp; [Penetration test report](reports/PENTEST-REPORT.md) &nbsp;|&nbsp; [Methodology](docs/METHODOLOGY.md) &nbsp;|&nbsp; [ASVS 5.0 coverage](docs/ASVS-COVERAGE.md) &nbsp;|&nbsp; [Deployment](docs/DEPLOYMENT.md) &nbsp;|&nbsp; [الدليل بالعربي](docs/ar/README.md)
+
+## Where to look first
+
+| If you are | Start here | What it proves |
+|---|---|---|
+| Hiring for security | [The latest purple run](#latest-purple-run) and the [walkthrough](docs/media/walkthrough.gif) | The same attacks succeed on one twin and are refused and detected on the other |
+| A penetration tester | [Penetration test report](reports/PENTEST-REPORT.md) and [`evidence/http-walkthrough`](evidence/http-walkthrough) | Ten findings with root cause, raw HTTP proof and a retest, plus the 2.2.0 review |
+| A SOC or detection engineer | [`detections/README.md`](detections/README.md), [Runbook](docs/RUNBOOK.md) and the [fixtures](tests/fixtures/detections.json) | Twelve rules as Sigma and Wazuh, each with benign look-alikes, false positives and a stated blind spot |
+| A developer or reviewer | [Threat model](docs/THREAT-MODEL.md), [ASVS 5.0 coverage](docs/ASVS-COVERAGE.md) and [`tests/`](tests) | Every control is a `weak("V-xx")` gate you can read line for line, and a test covers it |
 
 ## Why two editions
 
@@ -25,7 +37,7 @@ Most practice targets stop at the attack, and most detection labs watch an appli
 |---|---|---|---|
 | The weakness can be exploited | Yes | Sometimes | Yes, ten of them, in the range |
 | The fix is in the same code, line for line | Some show a secure level | No | Yes, behind `weak("V-xx")` gates |
-| The blocked attempt becomes an incident | No | Yes | Yes, eleven rules mapped to ATT&CK |
+| The blocked attempt becomes an incident | No | Yes | Yes, twelve rules mapped to ATT&CK |
 | The detection content ships as Sigma and Wazuh | No | Sometimes | Yes, generated from the engine and tested byte for byte |
 | The result is sealed and re-checked on every push | No | No | Yes, SHA-256 manifest verified in CI |
 
@@ -38,7 +50,7 @@ The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `pu
 | Training range exploited | **10 / 10** |
 | Hardened edition blocked | **10 / 10** |
 | Hardened edition detected | **10 / 10** |
-| Controls never weakened that held | **3 / 3** |
+| Controls never weakened that held | **4 / 4** |
 
 | Code | Weakness in the range | OWASP 2025 | Control in the hardened edition | Detection |
 |---|---|---|---|---|
@@ -58,6 +70,7 @@ The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `pu
 | D-01 | Guessing the second factor revokes the pending sign-in | DET-07 |
 | D-02 | A signed-out session token is refused when replayed | DET-09 |
 | D-03 | Editing a stored audit event breaks the hash chain | DET-10 |
+| D-04 | A stolen session cannot guess the password to change it | DET-12 |
 
 ## The console
 
@@ -75,18 +88,18 @@ The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `pu
 <td><img src="docs/media/screens/hardened-assurance.png" alt="Purple run evidence page comparing both editions attack by attack"></td>
 </tr>
 <tr>
-<td><b>Incident.</b> What happened, the ATT&amp;CK technique, triage state and the events around it.</td>
+<td><b>Incident.</b> What happened, the ATT&amp;CK technique, the likely benign causes and the rule's blind spot, triage state and the events around it.</td>
 <td><b>Assurance.</b> The sealed purple run, attack by attack, checked against its SHA-256 manifest before it is shown.</td>
 </tr>
 </table>
 
-Real screenshots from headless Chromium, captured by `tools/capture_console.py`; CI captures every page of both editions on each push.
+Real screenshots from headless Chromium, captured by `tools/capture_console.py`. CI captures every page of both editions on each push and fails on any critical axe accessibility finding; the [Refresh screenshots](.github/workflows/screenshots.yml) workflow updates these images and the walkthrough from a fresh run.
 
 ## Testing evidence
 
 | Evidence | What it shows |
 |---|---|
-| [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and three defence probes against both editions |
+| [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and four defence probes against both editions, recorded against 2.2.0 |
 | [`evidence/http-walkthrough`](evidence/http-walkthrough) | Every finding sent over real HTTP to both editions, with the raw requests and responses |
 | [`evidence/tool-runs`](evidence/tool-runs) | sqlmap confirming V-01 in the range and finding nothing in the hardened edition (reproduce with `tools/sqlmap_evidence.py`); Bandit static analysis with a full triage |
 
@@ -100,7 +113,7 @@ flowchart LR
     end
     app -->|MASAR_EDITION=range| R["Training range<br/>127.0.0.1:8788<br/>10 controls switched off"]
     app -->|default| H["Hardened edition<br/>127.0.0.1:8787<br/>every control on"]
-    P["Purple run<br/>same 10 attacks + 3 defence probes"] --> R
+    P["Purple run<br/>same 10 attacks + 4 defence probes"] --> R
     P --> H
     R --> RE["range.objective events<br/>flags captured"]
     H --> HE["denied events<br/>DET rules open incidents"]
@@ -131,10 +144,10 @@ sequenceDiagram
 ## What is inside
 
 - **Hash-chained audit ledger.** Each event stores the previous hash and a SHA-256 over its canonical fields. `verify-ledger` recomputes the chain and raises DET-10 on the first edited or removed event. Exports follow the Elastic Common Schema.
-- **Detection engine.** Eleven rules of three kinds (single event, threshold, distinct values) run inside the same transaction as the event. Each rule carries its ATT&CK technique.
-- **Detection as code.** `export-detections` renders the catalogue as [Sigma](detections/sigma) rules with correlations, [Wazuh](detections/wazuh) rules and an [ATT&CK Navigator layer](detections/attack-navigator-layer.json); a test fails if a shipped file differs from what the engine generates.
+- **Detection engine.** Twelve rules of three kinds (single event, threshold, distinct values) run inside the same transaction as the event. Each rule carries its ATT&CK technique, its known false positives and what it cannot see, and 40 replayed fixtures (attacks, benign look-alikes and incomplete patterns) check every rule fires only when it should.
+- **Detection as code.** `export-detections` renders the catalogue as [Sigma](detections/sigma) rules with correlations, [Wazuh](detections/wazuh) rules and an [ATT&CK Navigator layer](detections/attack-navigator-layer.json) that marks validated techniques and known gaps, with a [reference page](detections/README.md); a test fails if a shipped file differs from what the engine generates.
 - **Second factor.** RFC 6238 one-time passwords written with the standard library, a replay guard, one-time recovery codes, and forced enrolment for administrators.
-- **Sessions and requests.** scrypt password hashes, server-side revocable sessions with a 15-minute idle timeout, re-authentication before any credential change, per-session CSRF tokens, a strict Content Security Policy with no inline script or style, and request size limits.
+- **Sessions and requests.** scrypt password hashes, server-side revocable sessions with a 15-minute idle timeout, re-authentication with a per-session guessing budget before any credential change, per-session CSRF tokens, a strict Content Security Policy with no inline script or style, and request size limits.
 - **Incident console.** Severity bars, an ATT&CK tile matrix, incident states (New, Investigating, Resolved) with notes, the activity feed, the ledger with its live head, and an assurance page that shows the sealed evidence next to its verdict.
 - **Evidence bundle.** The purple run writes a JSON and Markdown report, both ledgers in ECS, the hardened incidents and a manifest of SHA-256 digests. A bundle with one changed byte is withdrawn from the console.
 
@@ -175,7 +188,7 @@ On Windows PowerShell, set the edition with `$env:MASAR_EDITION = "range"` first
 PYTHONPATH=. python -m unittest discover -s tests -t tests -v
 ```
 
-The suite covers the RFC 6238 test vectors, the ledger chain and its limits, every weakness in the range, every block and detection in the hardened edition, the platform guards, the purple run end to end and tampering with the evidence bundle. The [CI workflow](.github/workflows/ci.yml) runs it on Ubuntu and Windows with Python 3.12 and 3.13, runs the purple run, audits the locked dependencies, and captures screenshots of both editions with an axe accessibility scan as downloadable artifacts.
+The 53 tests cover the RFC 6238 test vectors, the ledger chain and its limits, every weakness in the range, every block and detection in the hardened edition, the platform guards, the purple run end to end and tampering with the evidence bundle. The [CI workflow](.github/workflows/ci.yml) runs it on Ubuntu and Windows with Python 3.12 and 3.13, runs the purple run, audits the locked dependencies, and captures screenshots of both editions with an axe accessibility scan. Every action is pinned to a commit SHA. Further jobs scan the whole history for secrets with gitleaks, run an OWASP ZAP baseline scan against a seeded hardened edition, and score the repository with OpenSSF Scorecard. Publishing a release attaches the source archive, a CycloneDX SBOM and SHA-256 sums, with signed build provenance.
 
 ## Repository map
 
@@ -186,10 +199,14 @@ sentinel/            the application package (views, ledger, detection, TOTP, pu
 detections/          Sigma, Wazuh and ATT&CK Navigator content generated from the engine's catalogue
 evidence/purple-run/ the latest sealed purple-run bundle
 reports/             penetration test report
-docs/                architecture, threat model, detections, deployment, Arabic guide
-tests/               unittest suite
-tools/               console capture, the live HTTP walkthrough and the sqlmap evidence run
+docs/                architecture, threat model, detections, analyst runbook, deployment, Arabic guide
+tests/               unittest suite and the replayed detection fixtures
+tools/               console capture, the walkthrough GIF, the live HTTP walkthrough, sqlmap and ZAP helpers
 ```
+
+## Known limitations
+
+Sentinel is a single-node teaching system, and it says so. It listens on loopback only and has no TLS. Its ledger lives in one SQLite file, so anyone who can write that file can still change data: the chain proves an edit happened but cannot prevent it, and cutting the newest events leaves a valid shorter chain. The evidence seal is a SHA-256 digest, not a signature. The [threat model](docs/THREAT-MODEL.md#residual-risks) lists each residual risk with what would close it, and every rule names its blind spot in [`detections/README.md`](detections/README.md).
 
 ## Scope and safety
 
