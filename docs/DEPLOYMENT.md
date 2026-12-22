@@ -46,7 +46,7 @@ flask --app sentinel add-user yourname --role administrator
 
 Administrators enrol a second factor at their first sign-in.
 
-Serve either edition with `flask --app sentinel serve`. It always binds 127.0.0.1, without the reloader or the interactive debugger. `create_app` refuses to start in debug mode (`flask run --debug` or `FLASK_DEBUG=1`), because the Werkzeug debugger wraps the application from outside and would run beyond the loopback guard. Any other listener, such as `flask run --host`, still answers every non-loopback client with 403 and every untrusted Host header with 400.
+Serve either edition with `flask --app sentinel serve`. It always binds 127.0.0.1, without the reloader or the interactive debugger, and it is the only supported way to serve. `create_app` refuses to start in debug mode (`FLASK_DEBUG=1`) and refuses to load under Flask's built-in `run` command at all, because `flask run` can bind any interface and can load the Werkzeug debugger with `--debugger` even when debug mode is off. The debugger wraps the application from outside and would run beyond the loopback guard. If the application is ever loaded by another server anyway, every request from a non-loopback client still gets 403 and every untrusted Host header 400.
 
 ## Start the training range
 
@@ -86,11 +86,27 @@ flask --app sentinel verify-ledger              # recompute the audit hash chain
 flask --app sentinel export-audit --ecs > a.jsonl
 flask --app sentinel purple-run out/            # attack both editions in throwaway sandboxes
 flask --app sentinel verify-evidence out/       # check a sealed bundle
-flask --app sentinel export-detections          # rewrite Sigma, Wazuh and the ATT&CK Navigator layer in detections/
+flask --app sentinel export-detections          # rewrite Sigma, Wazuh, the ATT&CK Navigator layer and the rule reference in detections/
 PYTHONPATH=. python -m unittest discover -s tests -t tests
 ```
 
 The purple run never touches your own data directories; it builds two temporary laboratories and deletes them afterwards.
+
+## Sessions and credential changes
+
+- A session ends after 15 minutes without use and after 30 minutes at most. A form submitted after the idle timeout sends you to sign in again; nothing in it is saved.
+- To turn on two-factor sign-in, open **Account**, confirm your current password, then add the key that is shown once and confirm a six-digit code. Reloading the page does not show the key again; confirm your password again for a new one.
+- Changing the passphrase or enrolling a second factor signs out every other session of the account.
+- Five wrong current passwords for one account within 15 minutes end the session that sent them. Until that window passes, any further attempt on that account, from any session, ends that session too; signing in again still works.
+
+## Verifying a release
+
+Each published release carries the source archive, a CycloneDX SBOM of the locked dependencies, `SHA256SUMS` and a build provenance attestation. With the GitHub CLI:
+
+```bash
+sha256sum -c SHA256SUMS
+gh attestation verify masar-sentinel-<tag>.tar.gz --repo abooddmour/MASAR-Sentinel
+```
 
 ## Reset
 

@@ -2,6 +2,42 @@
 
 Dates are day/month/year.
 
+## 2.2.0, 22/12/2026
+
+Fixes for the differential security review of 2.1.0 (findings F-01 to F-12), a twelfth detection rule and a fourth defence probe, detection fixtures, and supply-chain checks in CI.
+
+### Security
+
+- Re-authentication failures are counted, checked and recorded under one write lock, and the budget is checked before the password, so parallel requests from a stolen cookie cannot get more than five guesses (F-01).
+- Two-step second-factor enrolment: the setup key is created and shown once, only after the current password is confirmed, and this browser gets a fresh session token after enrolment, so a copied cookie stops working (F-02).
+- New detection rule DET-12 Re-authentication guessing: three wrong current passwords for one account within 15 minutes (T1110, Credential Access, High) (F-03).
+- `new_password` and `new_password_confirm` are no longer inspected for payloads, so a passphrase's shape never reaches the ledger (F-04).
+- Flask's built-in `flask run` command is refused, as well as debug mode; `flask --app sentinel serve` is the only way to serve (F-05).
+- A form posted after the idle timeout sends the user to sign in again instead of recording a forged request (F-06).
+- Parallel enrolment requests and the schema 3 upgrade run under a write lock; the stored schema version is only ever raised (F-07, F-09).
+- Reserved field names in `privilege.tamper` are cut to 40 characters (F-10).
+- The sqlmap evidence run tests only the search parameter (`-p q`) (F-12).
+- The re-authentication budget belongs to the session that sends the guesses (F-08), so a thief who spends it cannot sign the real owner out. F-11 (the scope of the idle timeout) is accepted and documented as a known limitation.
+
+### Added
+
+- Defence probe D-04, re-authentication guessing with a stolen session. The purple run now reports four defences.
+- Known false positives and a blind spot for every rule, carried into the Sigma files and the Navigator layer.
+- `detections/README.md`, a rule reference generated from the catalogue and guarded by a test.
+- 40 detection fixtures (`tests/fixtures/detections.json`): for every rule a match, a benign lookalike and an incomplete event, plus a spread case for each counted rule.
+- SOC triage runbook (`docs/RUNBOOK.md`), one section per rule.
+- Secret scan of the whole history with gitleaks, and a passive ZAP baseline scan of the hardened edition on loopback, in CI. The training range is never scanned.
+- OpenSSF Scorecard workflow.
+- Release workflow: source archive, CycloneDX SBOM, `SHA256SUMS` and a build provenance attestation attached to each published release.
+- Requirement-level ASVS 5.0 table for authentication and session management, and accepted limitations in the threat model and the security policy.
+
+### Changed
+
+- The ATT&CK Navigator layer has two states, validated in the lab and known gap (T1078, T1539, T1595.002), and is not a coverage figure.
+- DET-05 maps to the Initial Access tactic.
+- Every GitHub Action is pinned to a commit SHA.
+- The documentation and the penetration test report (section 9) follow the code.
+
 ## 2.1.0, 22/12/2026
 
 A second security review of the hardened edition, detection content generated from the engine, and fresh evidence.

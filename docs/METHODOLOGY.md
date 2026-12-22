@@ -21,7 +21,8 @@ This document explains how MASAR Sentinel was tested: the standards, the order o
 4. **Exploitation to proof.** A weakness was only reported as a finding once it reached its objective: a planted flag read, or a `range.objective` event written by the application itself. A suspicious response on its own was never enough.
 5. **Detection check.** Every attack was replayed unchanged against the hardened edition to confirm two separate things: the control refused it, and the expected detection rule opened an incident.
 6. **Tool-assisted confirmation.** Manual results were cross-checked with established tools (below), and the source of the hardened edition was scanned statically.
-7. **Reporting and retest.** Findings were written up with root cause, expected and observed behaviour, proof level and remediation. After the security review fixes, the whole set was run again, and CI now repeats it on every push. The fixes from the 2.1.0 review are retested by the edition tests listed in section 8 of the report.
+7. **Reporting and retest.** Findings were written up with root cause, expected and observed behaviour, proof level and remediation. After the security review fixes, the whole set was run again, and CI now repeats it on every push. The fixes from the 2.1.0 review are retested by the edition tests listed in section 8 of the report, and the fixes from the differential security review of 2.1.0 (findings F-01 to F-12) by the tests listed in section 9.
+8. **Differential review.** Before 2.2.0, the changes that made up 2.1.0 were reviewed as a diff against five attacker models: a stolen session, a stolen half session (password passed, code not yet given), a second device of the same account, an operator starting the server the wrong way, and many requests at once. Each claim was confirmed by reading the code and, where possible, by a throwaway probe against a disposable laboratory. Every fix then got a test that exercises the attack.
 
 ## Tools
 
@@ -32,7 +33,11 @@ This document explains how MASAR Sentinel was tested: the standards, the order o
 | Bandit | 1.9.4 | Static analysis of the `sentinel` package, every result triaged | [`evidence/tool-runs/BANDIT-TRIAGE.md`](../evidence/tool-runs/BANDIT-TRIAGE.md) |
 | pip-audit | 2.10.1 | Known vulnerabilities in the locked dependencies | CI job `supply-chain` |
 | Headless Chromium with axe-core (`tools/capture_console.py`) | Chromium bundled with Playwright 1.66.0, axe-core 4.14.1 | Console screenshots and an accessibility scan of every page | CI job `console`, [`docs/media/screens`](media/screens) |
-| Purple run (`flask --app sentinel purple-run`) | in repository | The ten attacks and three defence probes against both editions, sealed with SHA-256 | [`evidence/purple-run`](../evidence/purple-run) |
+| Purple run (`flask --app sentinel purple-run`) | in repository | The ten attacks and four defence probes (D-01 to D-04) against both editions, sealed with SHA-256 | [`evidence/purple-run`](../evidence/purple-run) |
+| Detection fixtures (`tests/test_detection_fixtures.py`) | in repository | 40 cases replayed into an empty ledger: for every rule a match, a benign lookalike and an incomplete event, plus a spread case for each counted rule | Test output in CI |
+| gitleaks | 8.30.1 | Secret scan of every commit in the history | CI job `secrets` |
+| OWASP ZAP baseline | 2.17.1 | Passive scan of a seeded hardened edition on loopback; the training range is never scanned | CI job `zap-baseline`, alert table in the job summary |
+| OpenSSF Scorecard | scorecard-action 2.6.0 | Repository and supply-chain practices, weekly | Workflow `scorecard.yml` |
 
 ## Evidence standard
 
@@ -51,4 +56,4 @@ CVSS v3.1 base scores were calculated for the training range as deployed: loopba
 
 - One tester, one machine. No social engineering, no denial of service beyond the sign-in budget, no testing of the operating system, Python runtime or third-party packages beyond the dependency audit.
 - The detection content was checked against the engine and statically; it has not yet been run inside a live Wazuh manager or SIEM.
-- Automated scanners were used to confirm, not to discover. Their absence of findings is not treated as proof of absence.
+- Automated scanners were used to confirm, not to discover. Their absence of findings is not treated as proof of absence. The ZAP baseline in CI is passive: it reads responses and does not attack.

@@ -141,30 +141,34 @@ def second_factor():
 def _reauthenticate(connection, resource):
     """Confirm the current password before a credential change (ASVS 5.0 V6.4 and V7.5).
 
-    Returns None when the password matches, "wrong" when it does not, or a redirect when the
-    account's budget is spent and the session that sent the guesses has been ended. The count,
-    the check and the record happen under one write lock, so parallel requests from a stolen
-    cookie cannot buy more guesses than the budget allows.
+    Returns None when the password matches, "wrong" when it does not, or a redirect when this
+    session's budget is spent and the session has been ended. The budget belongs to the session
+    that sends the guesses: a stolen cookie cannot buy more than five, even with parallel
+    requests, because counting, checking and recording happen under one write lock. The real
+    owner, signed in elsewhere, keeps a budget of their own. DET-12 still counts failures per
+    account, so guessing spread over several stolen sessions is raised as one incident.
     """
     password = request.form.get("current_password", "")
+    marker = digest(session.get("sid", ""))[:16]
     with connection:
         connection.execute("BEGIN IMMEDIATE")
         recent = connection.execute(
-            "SELECT COUNT(*) FROM audit WHERE event = 'auth.reauth_failed' AND actor = ? AND occurred >= ?",
-            (g.user["id"], audit.utc(-MFA_WINDOW)),
+            """SELECT COUNT(*) FROM audit WHERE event = 'auth.reauth_failed' AND actor = ? AND occurred >= ?
+               AND json_extract(detail, '$.session') = ?""",
+            (g.user["id"], audit.utc(-MFA_WINDOW), marker),
         ).fetchone()[0]
         exhausted = recent >= REAUTH_BUDGET
         if not exhausted:
             user = connection.execute("SELECT password_hash FROM users WHERE id = ?", (g.user["id"],)).fetchone()
             if len(password) <= 128 and check_password_hash(user["password_hash"], password):
                 return None
-            audit.record("auth.reauth_failed", "denied", resource, {"attempt": recent + 1})
+            audit.record("auth.reauth_failed", "denied", resource, {"attempt": recent + 1, "session": marker})
             exhausted = recent + 1 >= REAUTH_BUDGET
         if exhausted:
             revoke_current(connection)
             audit.record("session.revoked", "denied", resource, {"reason": "re-authentication attempts"})
     if exhausted:
-        flash("Too many wrong passwords for this account. Sign in again.")
+        flash("Too many wrong passwords in this session. Sign in again.")
         return redirect(url_for("auth.login"), code=303)
     return "wrong"
 

@@ -131,6 +131,9 @@ def load_session():
         (digest(token),),
     ).fetchone()
     if row is None or row["expires"] <= now() or not row["active"]:
+        # A session that simply ran out is not an attack: remember it, so an open form posted
+        # now leads back to sign-in instead of being recorded as a forged request.
+        g.session_expired = row is not None and row["stage"] == "active" and row["expires"] <= now()
         session.clear()
         return
     if row["stage"] == "revoked":

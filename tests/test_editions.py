@@ -270,6 +270,47 @@ class PlatformTests(LabCase):
         self.assertLessEqual(len(self.events("auth.reauth_failed")), 5)
         self.assertFalse(self.events("auth.password_changed"))
 
+    def test_a_thief_spending_the_budget_does_not_sign_the_owner_out(self):
+        thief, _ = self.lab.sign_in("demo-analyst", "thief")
+        token = self.lab.token(thief, "/account")
+        for _ in range(5):
+            thief.post("/account/password", data={"_csrf": token, "current_password": "guess",
+                                                  "new_password": "x" * 12, "new_password_confirm": "x" * 12})
+        self.assertEqual(thief.get("/account").status_code, 302)
+        self.assertTrue(self.incidents("DET-12"))
+        owner, _ = self.lab.sign_in("demo-analyst", "owner")
+        token = self.lab.token(owner, "/account")
+        new = "owner chosen passphrase 2026"
+        changed = owner.post("/account/password", data={"_csrf": token, "current_password": self.lab.passwords["demo-analyst"],
+                                                         "new_password": new, "new_password_confirm": new})
+        self.assertEqual(changed.status_code, 303)
+        self.assertEqual(len(self.events("auth.password_changed")), 1)
+
+    def test_a_second_enrolment_post_keeps_the_first_recovery_codes(self):
+        with self.lab.connection() as connection:
+            connection.execute("UPDATE users SET mfa_secret = NULL WHERE username = 'demo-admin'")
+        client, _ = self.lab.sign_in("demo-admin", "race")
+        token = self.lab.token(client, "/account/security")
+        shown = client.post("/account/security", data={"_csrf": token, "step": "password",
+                                                       "current_password": self.lab.passwords["demo-admin"]})
+        secret = re.search(r"<code>([A-Z2-7 ]+)</code>", shown.text).group(1).replace(" ", "")
+        code = totp.code_at(secret, totp.current_step())
+        first = client.post("/account/security", data={"_csrf": token, "step": "code", "code": code})
+        second = client.post("/account/security", data={"_csrf": token, "step": "code", "code": code})
+        codes = re.findall(r"[0-9a-f]{6}-[0-9a-f]{6}", first.text)
+        self.assertEqual(len(codes), 8)
+        self.assertNotIn(second.status_code, (500,))
+        self.assertEqual(self.lab.query("SELECT COUNT(*) AS n FROM recovery_codes r JOIN users u ON u.id = r.user_id "
+                                        "WHERE u.username = 'demo-admin'")[0]["n"], 8)
+
+    def test_reserved_field_names_are_truncated_in_the_ledger(self):
+        client, _ = self.lab.sign_in("demo-analyst", "long-field")
+        token = self.lab.token(client, "/account")
+        client.post("/account", data={"_csrf": token, "display_name": "Omar", "r" * 300: "administrator"})
+        detail = self.events("privilege.tamper")[0]["detail"]
+        self.assertIn("r" * 40, detail)
+        self.assertNotIn("r" * 41, detail)
+
     def test_new_passphrases_are_not_inspected_for_payloads(self):
         client, _ = self.lab.sign_in("demo-analyst", "payload")
         token = self.lab.token(client, "/account")
