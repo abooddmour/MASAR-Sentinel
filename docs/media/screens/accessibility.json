@@ -3,6 +3,8 @@
     "/login": [],
     "/": [],
     "/records": [],
+    "/records/new": [],
+    "/documents": [],
     "/soc/incidents": [],
     "/soc/activity": [],
     "/soc/ledger": [],
@@ -10,7 +12,8 @@
     "/assurance": [],
     "/account": [],
     "/account/security": [],
-    "/admin/users": []
+    "/admin/users": [],
+    "/no-such-page": []
   },
   "range": {
     "/login": [],
@@ -18,6 +21,7 @@
     "/records": [],
     "/range/": [],
     "/soc/incidents": [],
-    "/soc/ledger": []
+    "/soc/ledger": [],
+    "/assurance": []
   }
 }
