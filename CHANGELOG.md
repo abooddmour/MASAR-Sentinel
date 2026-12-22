@@ -88,7 +88,7 @@ A rebuild around one question: does each defence stop the attack, and does someo
 
 ### Removed
 
-- The v1 replay and capture scripts, the historical evidence graph and the old screenshots. The v1 assessment is kept in `docs/history/v1-assessment.md` and the v1 code stays available at the `v1.0.0` tag.
+- The v1 replay and capture scripts, the historical evidence graph and the old screenshots. The v1 assessment is kept in `docs/history/v1-assessment.md` and the v1 code stays available at commit `15ff919`.
 
 ## 1.0.1, 16/12/2026
 

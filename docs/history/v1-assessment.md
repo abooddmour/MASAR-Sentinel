@@ -1,6 +1,6 @@
 # Defensive web application assessment
 
-This page records the assessment of version 1; its screenshots are kept at the [`v1.0.0` tag](https://github.com/abooddmour/MASAR-Sentinel/tree/v1.0.0/docs/media) and linked below.
+This page records the assessment of version 1; its screenshots are kept at the [last version 1 commit, `15ff919`](https://github.com/abooddmour/MASAR-Sentinel/tree/15ff919c59a9a1b6dde0b583c86c66d207632dbb/docs/media) and linked below.
 
 ## Authorization and method
 
@@ -41,10 +41,10 @@ Two signed-in Chrome contexts opened synthetic record 2. The analyst received HT
 
 | Analyst denial | Administrator access |
 |---|---|
-| [Analyst response, HTTP 403 Forbidden](https://github.com/abooddmour/MASAR-Sentinel/blob/v1.0.0/docs/media/deny.png) | [Administrator record form with the seeded title](https://github.com/abooddmour/MASAR-Sentinel/blob/v1.0.0/docs/media/allow.png) |
+| [Analyst response, HTTP 403 Forbidden](https://github.com/abooddmour/MASAR-Sentinel/blob/15ff919c59a9a1b6dde0b583c86c66d207632dbb/docs/media/deny.png) | [Administrator record form with the seeded title](https://github.com/abooddmour/MASAR-Sentinel/blob/15ff919c59a9a1b6dde0b583c86c66d207632dbb/docs/media/allow.png) |
 
-[Analyst identity detail from the original denial screenshot](https://github.com/abooddmour/MASAR-Sentinel/blob/v1.0.0/docs/media/identity.png)
+[Analyst identity detail from the original denial screenshot](https://github.com/abooddmour/MASAR-Sentinel/blob/15ff919c59a9a1b6dde0b583c86c66d207632dbb/docs/media/identity.png)
 
 The historical retest correlated two DET-01 incidents, one DET-02 incident and one DET-03 incident in its own database. Counts and incident numbers apply only to the fixture that produced them.
 
-[Rule-to-test and incident counts in the historical replay](https://github.com/abooddmour/MASAR-Sentinel/blob/v1.0.0/docs/media/coverage.png)
+[Rule-to-test and incident counts in the historical replay](https://github.com/abooddmour/MASAR-Sentinel/blob/15ff919c59a9a1b6dde0b583c86c66d207632dbb/docs/media/coverage.png)
