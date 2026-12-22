@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-03 - Sign-in throttle activated
-id: ae3f7d0e-e89c-578c-86e0-affb7208cef9
+id: 10eab4af-5f0d-50da-8635-cfc95451db02
 status: test
 description: An account or client exhausted its failed sign-in budget.
 references:

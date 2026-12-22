@@ -86,6 +86,28 @@ class CatalogueTests(unittest.TestCase):
                     self.assertIn(f'frequency="{rule.threshold}" timeframe="{rule.window}"', wazuh)
                 self.assertIn(f"{rule.id} {rule.title}", wazuh)
 
+    def test_detection_content_is_exactly_what_the_engine_generates(self):
+        from sentinel import rulegen
+        root = Path(__file__).resolve().parent.parent / "detections"
+        generated = rulegen.render()
+        shipped = sorted(str(path.relative_to(root)).replace("\\", "/")
+                         for path in root.rglob("*") if path.is_file())
+        self.assertEqual(shipped, sorted(generated))
+        for relative, text in generated.items():
+            with self.subTest(file=relative):
+                self.assertEqual((root / relative).read_text(encoding="utf-8"), text,
+                                 "Run: flask --app sentinel export-detections")
+
+    def test_navigator_layer_covers_every_rule(self):
+        import json
+        from sentinel import rulegen
+        layer = json.loads(rulegen.navigator_layer())
+        self.assertEqual(layer["domain"], "enterprise-attack")
+        self.assertEqual(sum(item["score"] for item in layer["techniques"]), len(RULES))
+        covered = {(item["techniqueID"], item["tactic"]) for item in layer["techniques"]}
+        for rule in RULES:
+            self.assertIn((rule.technique, rulegen.slug(rule.tactic)), covered)
+
 
 if __name__ == "__main__":
     unittest.main()

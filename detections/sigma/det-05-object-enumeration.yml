@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-05 base event - access.denied
-id: 240ea3ea-039b-5f45-b871-dc180924619d
+id: c776a16b-3b62-5fb2-85a8-8dc0534f9023
 name: masar_det_05_base
 status: test
 description: One account hit three access denials within two minutes, which suggests ID probing.
@@ -24,7 +24,7 @@ falsepositives:
 level: high
 ---
 title: MASAR Sentinel DET-05 - Object enumeration burst
-id: ac50e9aa-2a31-54ec-89e5-09e2f989a869
+id: f12b8e43-25fb-50df-a102-93fc21f63979
 status: test
 description: One account hit three access denials within two minutes, which suggests ID probing.
 author: Abdel Rahman Wasfi Fawwaz Aldhmour

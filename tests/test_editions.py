@@ -172,6 +172,15 @@ class PlatformTests(LabCase):
         with self.assertRaises(RuntimeError):
             create_app({"DATA_DIR": self.root / "x", "SECRET_KEY": "k" * 40}, edition="staging")
 
+    def test_navigator_layer_download_is_for_administrators(self):
+        import json
+        admin, _ = self.lab.sign_in("demo-admin", "layer")
+        response = admin.get("/soc/detections/navigator.json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(json.loads(response.text)["domain"], "enterprise-attack")
+        analyst, _ = self.lab.sign_in("demo-analyst", "layer")
+        self.assertEqual(analyst.get("/soc/detections/navigator.json").status_code, 403)
+
     def test_debug_mode_and_flask_run_are_refused(self):
         from unittest import mock
         for env in ({"FLASK_DEBUG": "1"}, {"FLASK_RUN_FROM_CLI": "true"}):

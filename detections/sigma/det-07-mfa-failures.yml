@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-07 base event - mfa.failed
-id: 851134ac-5080-5f20-8e22-4f8b8dccfa54
+id: 33a17bb4-0eb9-584b-bcf1-ffb91593cd88
 name: masar_det_07_base
 status: test
 description: Three wrong one-time codes for the same account within five minutes.
@@ -24,7 +24,7 @@ falsepositives:
 level: high
 ---
 title: MASAR Sentinel DET-07 - Second factor failures
-id: e66f331a-2462-5e45-b10d-e915ba4ae588
+id: 38eb7024-1b6f-5531-9e24-dbf3132805ab
 status: test
 description: Three wrong one-time codes for the same account within five minutes.
 author: Abdel Rahman Wasfi Fawwaz Aldhmour

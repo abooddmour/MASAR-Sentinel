@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-09 - Revoked session replayed
-id: ff6c008c-155e-5c7a-87d5-3f5d8a9bf2d2
+id: ea830097-c515-50eb-af3c-74aeb0d29f0a
 status: test
 description: A browser presented a session token that was already signed out or revoked.
 references:

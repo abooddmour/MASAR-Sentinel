@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-11 - Off-site redirect blocked
-id: 4888f173-a44f-5bc8-ad57-f9c84777a4c0
+id: ef26ca01-da80-5923-83de-824d95734ee6
 status: test
 description: A sign-in link tried to send the browser to another origin after authentication.
 references:

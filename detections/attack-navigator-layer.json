@@ -1,0 +1,184 @@
+{
+  "name": "MASAR Sentinel detection coverage",
+  "versions": {
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "11 detection rules from the MASAR Sentinel engine, mapped to MITRE ATT&CK. Score is the number of rules that cover the technique.",
+  "sorting": 3,
+  "layout": {
+    "layout": "side",
+    "showName": true,
+    "showID": true
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1070",
+      "tactic": "defense-evasion",
+      "score": 1,
+      "color": "",
+      "comment": "DET-10 Audit ledger integrity failure (Critical)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-10",
+          "value": "Recomputing the hash chain found an edited or removed event."
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "privilege-escalation",
+      "score": 1,
+      "color": "",
+      "comment": "DET-08 Privilege tampering attempt (Critical)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-08",
+          "value": "A profile request tried to set a field reserved for administrators."
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110",
+      "tactic": "credential-access",
+      "score": 1,
+      "color": "",
+      "comment": "DET-07 Second factor failures (High)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-07",
+          "value": "Three wrong one-time codes for the same account within five minutes."
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "score": 1,
+      "color": "",
+      "comment": "DET-03 Sign-in throttle activated (Medium)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-03",
+          "value": "An account or client exhausted its failed sign-in budget."
+        }
+      ],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.003",
+      "tactic": "credential-access",
+      "score": 1,
+      "color": "",
+      "comment": "DET-04 Password spraying pattern (High)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-04",
+          "value": "One client failed sign-in against four or more different usernames within five minutes."
+        }
+      ],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1190",
+      "tactic": "discovery",
+      "score": 1,
+      "color": "",
+      "comment": "DET-05 Object enumeration burst (High)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-05",
+          "value": "One account hit three access denials within two minutes, which suggests ID probing."
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1190",
+      "tactic": "initial-access",
+      "score": 3,
+      "color": "",
+      "comment": "DET-01 Access boundary enforced (Medium); DET-02 Request integrity enforced (Medium); DET-06 Injection payload observed (High)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-01",
+          "value": "A signed-in user requested an object or page outside their role or ownership."
+        },
+        {
+          "name": "DET-02",
+          "value": "A state-changing request arrived without the session's anti-forgery token."
+        },
+        {
+          "name": "DET-06",
+          "value": "Request input matched an SQL injection, script, traversal or template signature."
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1550.004",
+      "tactic": "defense-evasion",
+      "score": 1,
+      "color": "",
+      "comment": "DET-09 Revoked session replayed (High)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-09",
+          "value": "A browser presented a session token that was already signed out or revoked."
+        }
+      ],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1566.002",
+      "tactic": "initial-access",
+      "score": 1,
+      "color": "",
+      "comment": "DET-11 Off-site redirect blocked (Low)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "DET-11",
+          "value": "A sign-in link tried to send the browser to another origin after authentication."
+        }
+      ],
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#2c3835",
+      "#d4a24c"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  },
+  "legendItems": [
+    {
+      "label": "Covered by a MASAR Sentinel rule",
+      "color": "#d4a24c"
+    }
+  ],
+  "metadata": [
+    {
+      "name": "source",
+      "value": "https://github.com/abooddmour/MASAR-Sentinel/blob/main/docs/DETECTIONS.md"
+    }
+  ],
+  "showTacticRowBackground": true,
+  "tacticRowBackground": "#1b2422",
+  "selectTechniquesAcrossTactics": false,
+  "selectSubtechniquesWithParent": false
+}

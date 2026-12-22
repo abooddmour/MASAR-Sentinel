@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-08 - Privilege tampering attempt
-id: a791742f-71da-5e59-a54d-698864a81b79
+id: b6a93f62-2c81-5333-b3ea-3e2df2b33ada
 status: test
 description: A profile request tried to set a field reserved for administrators.
 references:

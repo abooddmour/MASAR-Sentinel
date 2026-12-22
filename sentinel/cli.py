@@ -85,6 +85,14 @@ def register(app):
             raise click.ClickException(f"Ledger broken at event {broken} after checking {checked} events.")
         click.echo(f"Ledger intact: {checked} events, head {seq} {head}")
 
+    @app.cli.command("export-detections")
+    @click.argument("directory", type=click.Path(file_okay=False, path_type=Path), default="detections")
+    def export_detections(directory):
+        """Write the rule catalogue as Sigma, Wazuh and an ATT&CK Navigator layer."""
+        from .rulegen import write
+        for relative in write(directory):
+            click.echo(f"  {directory / relative}")
+
     @app.cli.command("purple-run")
     @click.argument("output", type=click.Path(file_okay=False, path_type=Path))
     def purple_run(output):

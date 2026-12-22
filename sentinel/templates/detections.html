@@ -3,7 +3,8 @@
 {% from "_macros.html" import tactic_matrix %}
 {% block title %}Detections{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Detection rules</h1><p>{{ rules|length }} rules run inside the same transaction that writes each event. The same logic ships as Sigma and Wazuh rules in the repository.</p></div></div>
+<div class="page-head"><div><h1>Detection rules</h1><p>{{ rules|length }} rules run inside the same transaction that writes each event. The same catalogue generates the Sigma and Wazuh rules in the repository.</p></div>
+  <a class="button quiet" href="{{ url_for('soc.navigator_layer') }}" download>Download ATT&amp;CK Navigator layer</a></div>
 <section class="panel"><header><h2>Coverage by tactic</h2><p>Counts are incidents opened per rule</p></header><div class="body">{{ tactic_matrix(rules, counts) }}</div></section>
 <div class="table-wrap spaced"><table><thead><tr><th>Rule</th><th>Watches</th><th>Logic</th><th>ATT&amp;CK</th><th>Severity</th><th class="num">Incidents</th></tr></thead><tbody>
   {% for rule in rules %}<tr>

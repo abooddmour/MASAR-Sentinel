@@ -137,6 +137,16 @@ def detections():
     return render_template("detections.html", rules=RULES, counts=counts, tactics=tactics)
 
 
+@bp.get("/soc/detections/navigator.json")
+@require("administrator")
+def navigator_layer():
+    """The coverage as an ATT&CK Navigator layer, ready to open at the MITRE Navigator."""
+    from ..rulegen import navigator_layer as layer
+    response = Response(layer(), mimetype="application/json")
+    response.headers["Content-Disposition"] = 'attachment; filename="masar-sentinel-attack-layer.json"'
+    return response
+
+
 @bp.get("/assurance")
 @require()
 def assurance():

@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-06 - Injection payload observed
-id: 87849949-620d-5620-8579-2073fb0ded3b
+id: ab2a7da2-29ef-5a81-8225-11b59b3769f8
 status: test
 description: Request input matched an SQL injection, script, traversal or template signature.
 references:

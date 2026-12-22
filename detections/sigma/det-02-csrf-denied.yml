@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-02 - Request integrity enforced
-id: b7e646ec-2fcf-5713-b6e1-d52ac6da777d
+id: b8fbcbf9-710c-50e7-963b-8311d37f8778
 status: test
 description: A state-changing request arrived without the session's anti-forgery token.
 references:

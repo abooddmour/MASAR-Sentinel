@@ -1,5 +1,5 @@
 title: MASAR Sentinel DET-01 - Access boundary enforced
-id: 38f8bb53-1f0a-5fcf-b648-105cdd7727e4
+id: bda1c31b-e358-55f7-a3b4-4699bbfc8df7
 status: test
 description: A signed-in user requested an object or page outside their role or ownership.
 references:
