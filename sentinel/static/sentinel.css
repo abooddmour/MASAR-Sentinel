@@ -88,7 +88,7 @@ p { margin: 0 0 1rem; max-width: 72ch; }
 .nav a[aria-current="page"] { color: var(--bone); border-bottom-color: var(--sandstone); }
 
 /* ---------- page ---------- */
-main { padding: 2rem var(--gutter) 4rem; max-width: 1280px; }
+main { padding: 2rem var(--gutter) 4rem; max-width: 1560px; }
 .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2rem; }
 h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.15; }
 h1 { font-size: var(--step-3); letter-spacing: -.02em; }
@@ -111,6 +111,12 @@ h3 { font-size: var(--step-0); }
 .panel.flat { background: transparent; }
 
 /* figures: plain numbers set large, each with what it counts */
+.assure { list-style: none; margin: 1.5rem 0 0; padding: 1.1rem 0 0; border-top: 1px dashed var(--line); display: grid; gap: .9rem; }
+.assure li { display: grid; grid-template-columns: .65rem 1fr; column-gap: .75rem; font-size: var(--step--1); }
+.assure li::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; margin-top: .3rem; grid-row: span 2; background: var(--juniper); }
+.assure li.broken::before { background: var(--rose); }
+.assure b { color: var(--bone); font-weight: 600; font-size: var(--step-0); }
+.assure span { color: var(--dust); }
 .figures { display: flex; flex-wrap: wrap; gap: 2.5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
 .figures li { display: grid; }
 .figures strong { font-size: var(--step-3); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }

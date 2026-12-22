@@ -24,22 +24,28 @@ sys.path.insert(0, str(ROOT))
 
 from sentinel import totp  # noqa: E402
 from sentinel.config import HARDENED, RANGE  # noqa: E402
-from sentinel.purple import ATTACKS, Lab  # noqa: E402
+from sentinel.purple import ATTACKS, Lab, d_mfa, d_replay  # noqa: E402
 
 PAGES = {
     HARDENED: ["/", "/records", "/soc/incidents", "/soc/activity", "/soc/ledger",
-               "/soc/detections", "/assurance", "/account/security", "/admin/users"],
+               "/soc/detections", "/assurance", "/account", "/account/security", "/admin/users"],
     RANGE: ["/", "/records", "/range/", "/soc/incidents", "/soc/ledger"],
 }
 PORTS = {HARDENED: 8797, RANGE: 8798}
 
 
 def prepare(edition, root):
-    """Seed the laboratory and replay every attack except the self-promotion one."""
+    """Seed the laboratory and replay every attack, so the console shows real incidents and objectives.
+
+    The hardened edition also receives the second-factor and session-replay probes. The ledger
+    tampering probe is left out on purpose: it would show a broken chain on every page.
+    """
     lab = Lab(edition, root)
-    for code, attack in ATTACKS.items():
-        if code != "V-09":
-            attack(lab)
+    for attack in ATTACKS.values():
+        attack(lab)
+    if edition == HARDENED:
+        d_mfa(lab)
+        d_replay(lab)
     return lab
 
 

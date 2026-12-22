@@ -58,6 +58,8 @@ def dashboard():
             "SELECT * FROM incidents WHERE state != 'Resolved' ORDER BY id DESC LIMIT 5").fetchall()
         context["rules"] = RULES
         context["events"] = connection.execute("SELECT COUNT(*) FROM audit").fetchone()[0]
+        intact, checked, _broken = audit.verify_chain(connection)
+        context["ledger"] = {"intact": intact, "checked": checked, "head": audit.head(connection)}
     return render_template("dashboard.html", **context)
 
 

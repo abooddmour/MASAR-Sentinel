@@ -20,7 +20,15 @@
 {% if g.user.role == "administrator" %}
 <div class="grid">
   <section class="panel span-5"><header><h2>Open incidents by severity</h2><a href="{{ url_for('soc.incidents') }}">Queue</a></header>
-    <div class="body">{{ severity_bars(severity) }}</div></section>
+    <div class="body">{{ severity_bars(severity) }}
+      <ul class="assure">
+        <li class="{{ 'held' if ledger.intact else 'broken' }}"><b>{{ "Ledger intact" if ledger.intact else "Ledger broken" }}</b>
+          <span>{{ ledger.checked }} events recomputed, head <a class="hash" href="{{ url_for('soc.ledger') }}">{{ ledger.head[1][:12] }}</a></span></li>
+        {% set summary = evidence.report.summary if evidence.available else None %}
+        <li class="{{ 'held' if summary and summary.passed else 'broken' }}"><b>{{ "Purple run sealed" if summary else "No verified purple run" }}</b>
+          <span>{% if summary %}{{ summary.hardened_blocked }}/{{ summary.total }} blocked, {{ summary.hardened_detected }}/{{ summary.total }} detected, seal <a class="hash" href="{{ url_for('soc.assurance') }}">{{ evidence.seal[:12] }}</a>{% else %}<a href="{{ url_for('soc.assurance') }}">See why</a>{% endif %}</span></li>
+      </ul>
+    </div></section>
   <section class="panel span-7"><header><h2>Waiting for triage</h2><p>Newest first</p></header>
     <div class="body table-wrap">
       {% if queue %}
