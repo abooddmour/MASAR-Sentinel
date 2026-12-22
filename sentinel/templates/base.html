@@ -9,73 +9,85 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-next.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='sentinel.css') }}">
 </head>
-<body>
+<body class="{{ 'is-range' if is_range else 'is-hardened' }}">
+{% include "_icons.html" %}
 <a class="skip" href="#main">Skip to content</a>
 {% if is_range %}
-<aside class="edition range" aria-label="Edition"><span class="mark" aria-hidden="true"></span>
-  Training range: intentionally vulnerable, synthetic data, reachable from this computer only.</aside>
+<aside class="edition range" aria-label="Edition"><svg class="ico" aria-hidden="true"><use href="#i-incidents"/></svg>
+  <span><b>Training range:</b> intentionally vulnerable, synthetic data, reachable from this computer only.</span></aside>
 {% else %}
-<aside class="edition hardened" aria-label="Edition"><span class="mark" aria-hidden="true"></span>
-  Hardened edition {{ version }}: every control on, every event sealed into the ledger.</aside>
+<aside class="edition hardened" aria-label="Edition"><svg class="ico" aria-hidden="true"><use href="#i-twin"/></svg>
+  <span><b>Hardened edition {{ version }}.</b> Every control on, every event sealed into the ledger.</span></aside>
 {% endif %}
-{% block chrome %}
 {% set here = request.endpoint or "" %}
-<header class="masthead">
-  <a class="brand" href="{{ url_for('workspace.dashboard') }}">
-    {% include "_mark.html" %}
-    <span><b>MASAR Sentinel</b><span>Security operations console</span></span>
-  </a>
-  {% if is_range %}<span class="edition-chip range"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 11 10.5H1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Training range, vulnerable</span>
-  {% else %}<span class="edition-chip hardened"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 10.5 2.8v3.1c0 2.6-1.9 4.4-4.5 5.1C3.4 10.3 1.5 8.5 1.5 5.9V2.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Hardened {{ version }}</span>{% endif %}
-  <div class="chain" aria-label="Latest ledger events">
-    {% if rail %}
+{% macro navlink(endpoint, label, icon, also=()) -%}
+<a href="{{ url_for(endpoint) }}"{% if here == endpoint or here in also %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</a>
+{%- endmacro %}
+<div class="shell">
+{% block chrome %}
+<aside class="side" aria-label="Console">
+  <div class="side-head">
+    <a class="brand" href="{{ url_for('workspace.dashboard') }}">
+      {% include "_mark.html" %}
+      <span><b>MASAR Sentinel</b><span>Security operations console</span></span>
+    </a>
+    {% if is_range %}<span class="edition-chip range"><svg class="ico" aria-hidden="true"><use href="#i-incidents"/></svg>Training range, vulnerable</span>
+    {% else %}<span class="edition-chip hardened"><svg class="ico" aria-hidden="true"><use href="#i-twin"/></svg>Hardened {{ version }}</span>{% endif %}
+  </div>
+  {% if g.user and g.session_row and g.session_row.stage == "active" %}
+  <nav class="nav" aria-label="Main">
+    <section aria-labelledby="nav-work"><h2 id="nav-work">Workspace</h2>
+      {{ navlink('workspace.dashboard', 'Overview', 'overview') }}
+      {{ navlink('workspace.records', 'Records', 'records', ('workspace.record',)) }}
+      {{ navlink('workspace.documents', 'Documents', 'documents', ('workspace.open_document',)) }}
+      {{ navlink('workspace.account', 'Account', 'account', ('auth.enroll',)) }}
+    </section>
+    {% if g.user.role == "administrator" %}
+    <section aria-labelledby="nav-ops"><h2 id="nav-ops">Operations</h2>
+      {{ navlink('soc.incidents', 'Incidents', 'incidents', ('soc.incident',)) }}
+      {{ navlink('soc.activity', 'Activity', 'activity') }}
+      {{ navlink('soc.ledger', 'Ledger', 'ledger') }}
+      {{ navlink('soc.detections', 'Detections', 'detections') }}
+      {{ navlink('admin.users', 'People', 'people') }}
+    </section>
+    {% endif %}
+    <section aria-labelledby="nav-proof"><h2 id="nav-proof">Assurance</h2>
+      {{ navlink('soc.assurance', 'Purple run', 'twin') }}
+      {% if is_range %}{{ navlink('range.briefing', 'Range briefing', 'range') }}{% endif %}
+    </section>
+  </nav>
+  {% endif %}
+  {% if rail %}
+  <section class="strata" aria-labelledby="strata-title">
+    <h2 id="strata-title"><a href="{{ url_for('soc.ledger') }}">Ledger head</a></h2>
     <ol>
-      {% for link in rail %}
-      <li><a href="{{ url_for('soc.ledger') }}" title="Event {{ link.seq }} · {{ link.event }}"><small>{{ link.event }}</small><code>{{ link.hash[:8] }}</code></a></li>
+      {% for link in rail|reverse %}
+      <li{% if loop.first %} class="head"{% endif %}><span class="seq">#{{ link.seq }}</span><span class="ev">{{ link.event }}</span><code>{{ link.hash[:10] }}</code></li>
       {% endfor %}
     </ol>
-    {% endif %}
-  </div>
+  </section>
+  {% endif %}
   {% if g.user %}
   <div class="who">
-    <span><strong>{{ g.user.display_name }}</strong>{{ g.user.role }}{% if g.user.mfa %}, two-factor on{% endif %}</span>
+    <span class="avatar" aria-hidden="true">{{ g.user.display_name[:1] }}</span>
+    <span class="id"><strong>{{ g.user.display_name }}</strong>{{ g.user.role }}{% if g.user.mfa %}, two-factor on{% endif %}</span>
     <form method="post" action="{{ url_for('auth.logout') }}">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-      <button class="quiet" type="submit">Sign out</button>
+      <button class="icon-button" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-signout"/></svg><span class="visually-hidden">Sign out</span></button>
     </form>
   </div>
   {% endif %}
-</header>
-{% if g.user and g.session_row and g.session_row.stage == "active" %}
-<nav class="nav" aria-label="Main">
-  <section aria-labelledby="nav-work"><h2 id="nav-work">Workspace</h2>
-    <a href="{{ url_for('workspace.dashboard') }}" {% if here == 'workspace.dashboard' %}aria-current="page"{% endif %}>Overview</a>
-    <a href="{{ url_for('workspace.records') }}" {% if here in ('workspace.records', 'workspace.record') %}aria-current="page"{% endif %}>Records</a>
-    <a href="{{ url_for('workspace.documents') }}" {% if here in ('workspace.documents', 'workspace.open_document') %}aria-current="page"{% endif %}>Documents</a>
-    <a href="{{ url_for('workspace.account') }}" {% if here in ('workspace.account', 'auth.enroll') %}aria-current="page"{% endif %}>Account</a>
-  </section>
-  {% if g.user.role == "administrator" %}
-  <section aria-labelledby="nav-ops"><h2 id="nav-ops">Operations</h2>
-    <a href="{{ url_for('soc.incidents') }}" {% if here in ('soc.incidents', 'soc.incident') %}aria-current="page"{% endif %}>Incidents</a>
-    <a href="{{ url_for('soc.activity') }}" {% if here == 'soc.activity' %}aria-current="page"{% endif %}>Activity</a>
-    <a href="{{ url_for('soc.ledger') }}" {% if here == 'soc.ledger' %}aria-current="page"{% endif %}>Ledger</a>
-    <a href="{{ url_for('soc.detections') }}" {% if here == 'soc.detections' %}aria-current="page"{% endif %}>Detections</a>
-    <a href="{{ url_for('admin.users') }}" {% if here == 'admin.users' %}aria-current="page"{% endif %}>People</a>
-  </section>
-  {% endif %}
-  <section aria-labelledby="nav-proof"><h2 id="nav-proof">Assurance</h2>
-    <a href="{{ url_for('soc.assurance') }}" {% if here == 'soc.assurance' %}aria-current="page"{% endif %}>Purple run</a>
-    {% if is_range %}<a href="{{ url_for('range.briefing') }}" {% if here == 'range.briefing' %}aria-current="page"{% endif %}>Range briefing</a>{% endif %}
-  </section>
-</nav>
-{% endif %}
+</aside>
 {% endblock %}
+<div class="stage">
 <main id="main" tabindex="-1">
   {% for category, message in get_flashed_messages(with_categories=true) %}<p class="notice{{ ' danger' if category == 'danger' }}" role="{{ 'alert' if category == 'danger' else 'status' }}">{{ message }}</p>{% endfor %}
   {% block content %}{% endblock %}
 </main>
 {% block footer %}
-<footer class="site">MASAR Sentinel {{ version }} · {{ "Training range" if is_range else "Hardened edition" }} · © 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved.</footer>
+<footer class="site"><span>MASAR Sentinel {{ version }} · {{ "Training range" if is_range else "Hardened edition" }}</span><span>© 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved.</span></footer>
 {% endblock %}
+</div>
+</div>
 </body>
 </html>

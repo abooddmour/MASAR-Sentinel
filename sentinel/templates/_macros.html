@@ -42,4 +42,32 @@
 {%- else %}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>{% endif %}
 {%- endmacro %}
 
+{% macro ratio(value, total, kind) -%}
+<svg class="ratio {{ kind }}" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="6" rx="3"/>{% if value %}<rect class="fill" width="{{ (value / ([total, 1]|max) * 100)|round(1) }}" height="6" rx="3"/>{% endif %}</svg>
+{%- endmacro %}
+
+{% macro twin_band(evidence, version) -%}
+{% set s = evidence.report.summary %}
+<section class="twinband" aria-labelledby="twinband-title">
+  <h2 id="twinband-title" class="visually-hidden">Latest purple run, both editions</h2>
+  <div class="half rng">
+    <span class="who-ed"><svg class="ico" aria-hidden="true"><use href="#i-incidents"/></svg>Training range</span>
+    <strong>{{ s.range_exploited }}<small>/{{ s.total }}</small></strong>
+    <span class="what">attacks reached their objective</span>
+    {{ ratio(s.range_exploited, s.total, "rose") }}
+  </div>
+  <div class="joint">
+    <span class="same">Same {{ s.total }} attacks</span>
+    <svg class="ico" aria-hidden="true"><use href="#i-seal"/></svg>
+    <a class="hash" href="{{ url_for('soc.assurance') }}">seal {{ evidence.seal[:10] }}</a>
+  </div>
+  <div class="half hrd">
+    <span class="who-ed"><svg class="ico" aria-hidden="true"><use href="#i-twin"/></svg>Hardened {{ evidence.report.sentinel or version }}</span>
+    <strong>{{ s.hardened_blocked }}<small>/{{ s.total }}</small></strong>
+    <span class="what">blocked, {{ s.hardened_detected }}/{{ s.total }} turned into incidents, {{ s.defences_held }}/{{ s.defences_total }} defences held</span>
+    {{ ratio(s.hardened_blocked, s.total, "juniper") }}
+  </div>
+</section>
+{%- endmacro %}
+
 {% macro csrf() -%}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{%- endmacro %}

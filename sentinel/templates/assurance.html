@@ -1,6 +1,6 @@
 {# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE. #}
 {% extends "base.html" %}
-{% from "_macros.html" import verdict %}
+{% from "_macros.html" import verdict, twin_band %}
 {% block title %}Purple run{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Purple run evidence</h1>
@@ -9,11 +9,11 @@
 <div class="empty" role="status"><h2>No verified evidence yet</h2><p>No verified evidence bundle. Generate one with <code>flask --app sentinel purple-run evidence/purple-run</code>. A file whose digest does not match its manifest is never shown.</p></div>
 {% else %}
 {% set s = report.summary %}
+{{ twin_band(evidence, version) }}
 <ul class="figures">
-  <li><strong>{{ s.range_exploited }}/{{ s.total }}</strong><span>exploited on the range</span></li>
-  <li><strong>{{ s.hardened_blocked }}/{{ s.total }}</strong><span>blocked when hardened</span></li>
   <li><strong>{{ s.hardened_detected }}/{{ s.total }}</strong><span>turned into incidents</span></li>
-  <li><strong>{{ s.defences_held }}/{{ s.defences_total }}</strong><span>extra defences held</span></li>
+  <li><strong>{{ s.defences_held }}/{{ s.defences_total }}</strong><span>controls never weakened, held</span></li>
+  <li><strong>{{ evidence.files|selectattr("valid")|list|length }}/{{ evidence.files|length }}</strong><span>sealed files match the manifest</span></li>
   <li><strong class="{{ 'ok' if s.passed else 'bad' }}">{{ "Pass" if s.passed else "Fail" }}</strong><span>overall verdict</span></li>
 </ul>
 <section class="panel"><header><h2>Twin comparison</h2><p>Run {{ report.finished[:16]|replace("T", " ") }} UTC, commit {{ report.commit[:12] }}</p></header>

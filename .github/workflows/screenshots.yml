@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
 # Refresh the README screenshots and the walkthrough GIF from a real run of both editions.
-# Started by hand. It commits only files under docs/media, under the owner's name.
+# Started by hand on a branch. It commits only files under docs/media, to that same branch, under the owner's name.
 name: Refresh screenshots
 
 on:
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -53,4 +53,4 @@ jobs:
           git add docs/media
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Refresh console screenshots and the walkthrough"
-          git push origin HEAD:main
+          git push origin "HEAD:${GITHUB_REF_NAME}"

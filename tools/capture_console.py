@@ -27,9 +27,9 @@ from sentinel.config import HARDENED, RANGE  # noqa: E402
 from sentinel.purple import ATTACKS, Lab, d_mfa, d_replay  # noqa: E402
 
 PAGES = {
-    HARDENED: ["/", "/records", "/soc/incidents", "/soc/activity", "/soc/ledger",
-               "/soc/detections", "/assurance", "/account", "/account/security", "/admin/users"],
-    RANGE: ["/", "/records", "/range/", "/soc/incidents", "/soc/ledger"],
+    HARDENED: ["/", "/records", "/records/new", "/documents", "/soc/incidents", "/soc/activity", "/soc/ledger",
+               "/soc/detections", "/assurance", "/account", "/account/security", "/admin/users", "/no-such-page"],
+    RANGE: ["/", "/records", "/range/", "/soc/incidents", "/soc/ledger", "/assurance"],
 }
 PORTS = {HARDENED: 8797, RANGE: 8798}
 
@@ -105,6 +105,7 @@ def capture(edition, root, output, axe_source, playwright):
         page.fill("input[name=password]", lab.passwords["demo-admin"])
         page.click("button[type=submit]")
         if page.url.endswith("/login/verify"):
+            page.screenshot(path=output / f"{edition}-login-verify.png", full_page=True)
             page.fill("input[name=code]", fresh_code(lab))
             page.click("button[type=submit]")
         for path in PAGES[edition]:
