@@ -54,6 +54,8 @@ tmp/
 !docs/media/*.png
 !docs/media/screens/
 !docs/media/screens/*.png
+!docs/media/before/
+!docs/media/before/*.png
 !sentinel/static/*.png
 screenshots/
 captures/
