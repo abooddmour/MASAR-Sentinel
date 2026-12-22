@@ -5,11 +5,11 @@ Bandit 1.9.4 was run over the `sentinel` package (`bandit -r sentinel`) on 19/12
 | # | Rule | Location | Classification | Reason |
 |---|---|---|---|---|
 | 1 | B608 SQL built from strings | `sentinel/detection.py:114` | False positive | Only `?` placeholders and a column name chosen in code from two fixed values (`client` or `actor`) are formatted in; every value is bound |
-| 2 | B608 | `sentinel/views/auth.py:25` | False positive | The formatted fragment is one of two constants passed by the caller; the compared value is bound |
+| 2 | B608 | `sentinel/views/auth.py:26` | False positive | The formatted fragment is one of two constants passed by the caller; the compared value is bound |
 | 3 | B608 | `sentinel/views/soc.py:37` | False positive | The `WHERE` clause is assembled from fixed fragments after allow-listing state and severity; values are bound |
 | 4 | B608 | `sentinel/views/soc.py:90` | False positive | The only formatted fragment is the constant `WHERE a.event = ?`; the event name is bound |
-| 5 | B608 | `sentinel/views/workspace.py:72` | False positive | `ORDER BY` comes from the `SORTS` allow-list with a fixed default; the search text is bound and matched with `instr` |
-| 6 | B608 | `sentinel/views/workspace.py:86` | Intended weakness | `_range_search` is the training range's search. It runs only when `weak("V-01")` or `weak("V-10")` is true, which never happens in the hardened edition. This is findings V-01 and V-10 |
+| 5 | B608 | `sentinel/views/workspace.py:74` | False positive | `ORDER BY` comes from the `SORTS` allow-list with a fixed default; the search text is bound and matched with `instr` |
+| 6 | B608 | `sentinel/views/workspace.py:88` | Intended weakness | `_range_search` is the training range's search. It runs only when `weak("V-01")` or `weak("V-10")` is true, which never happens in the hardened edition. This is findings V-01 and V-10 |
 | 7 | B404 subprocess import | `sentinel/purple.py:18` | Accepted | Used only to read the current commit with `git rev-parse` for the evidence report |
 | 8 | B603 subprocess without shell | `sentinel/purple.py:275` | Accepted | Fixed argument list, no user input, `shell=False`, five-second timeout |
 | 9 | B607 partial executable path | `sentinel/purple.py:275` | Accepted | `git` is resolved from `PATH` on the tester's machine; the call is informational and its failure is handled |

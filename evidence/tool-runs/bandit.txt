@@ -3,7 +3,7 @@
 [main]	INFO	cli include tests: None
 [main]	INFO	cli exclude tests: None
 [main]	INFO	running on Python 3.13.18
-Run started:2026-12-19 00:44:04.914724+00:00
+Run started:2026-12-22 03:53:36.371274+00:00
 
 Test results:
 >> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
@@ -64,10 +64,10 @@ Test results:
    Severity: Medium   Confidence: Medium
    CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
-   Location: sentinel/views/auth.py:25:10
-24	    return connection.execute(
-25	        f"SELECT COUNT(*) FROM audit WHERE event = 'auth.failed' AND occurred >= ? AND {column_sql} = ?",
-26	        (cutoff, value),
+   Location: sentinel/views/auth.py:26:10
+25	    return connection.execute(
+26	        f"SELECT COUNT(*) FROM audit WHERE event = 'auth.failed' AND occurred >= ? AND {column_sql} = ?",
+27	        (cutoff, value),
 
 --------------------------------------------------
 >> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
@@ -97,29 +97,29 @@ Test results:
    Severity: Medium   Confidence: Medium
    CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
-   Location: sentinel/views/workspace.py:72:12
-71	    return db().execute(
-72	        f"""SELECT r.*, u.username FROM records r JOIN users u ON u.id = r.owner
-73	            WHERE (r.owner = ? OR ? = 'administrator')
-74	              AND (? = '' OR instr(lower(r.title), lower(?)) > 0 OR instr(lower(r.summary), lower(?)) > 0)
-75	            ORDER BY {SORTS.get(sort, SORTS['updated'])} LIMIT 100""",
-76	        (g.user["id"], g.user["role"], query, query, query),
+   Location: sentinel/views/workspace.py:74:12
+73	    return db().execute(
+74	        f"""SELECT r.*, u.username FROM records r JOIN users u ON u.id = r.owner
+75	            WHERE (r.owner = ? OR ? = 'administrator')
+76	              AND (? = '' OR instr(lower(r.title), lower(?)) > 0 OR instr(lower(r.summary), lower(?)) > 0)
+77	            ORDER BY {SORTS.get(sort, SORTS['updated'])} LIMIT 100""",
+78	        (g.user["id"], g.user["role"], query, query, query),
 
 --------------------------------------------------
 >> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
    Severity: Medium   Confidence: Low
    CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
-   Location: sentinel/views/workspace.py:86:11
-85	    parameters = [g.user["id"], g.user["role"]] + ([] if weak("V-01") else [query, query])
-86	    sql = ("SELECT r.*, u.username FROM records r JOIN users u ON u.id = r.owner "
-87	           f"WHERE (r.owner = ? OR ? = 'administrator') AND {where} ORDER BY {order} LIMIT 100")
-88	    rows = db().execute(sql, parameters).fetchall()
+   Location: sentinel/views/workspace.py:88:11
+87	    parameters = [g.user["id"], g.user["role"]] + ([] if weak("V-01") else [query, query])
+88	    sql = ("SELECT r.*, u.username FROM records r JOIN users u ON u.id = r.owner "
+89	           f"WHERE (r.owner = ? OR ? = 'administrator') AND {where} ORDER BY {order} LIMIT 100")
+90	    rows = db().execute(sql, parameters).fetchall()
 
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 1937
+	Total lines of code: 2255
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 

@@ -30,4 +30,8 @@ The hardened ledger in the bundle is broken on purpose: scenario D-03 rewrites t
 | Folder | Content | How to recreate |
 |---|---|---|
 | `http-walkthrough/` | Every finding sent over real HTTP to both editions served with `flask serve`: raw requests and responses (session tokens shortened), the incidents the hardened edition opened, and `summary.json` | `python tools/http_walkthrough.py evidence/http-walkthrough` |
-| `tool-runs/` | sqlmap 1.10.12 against `GET /records?q=` in both editions, Bandit 1.9.4 over the `sentinel` package, and the triage of every Bandit result | See the commands at the top of each log and in `BANDIT-TRIAGE.md` |
+| `tool-runs/` | sqlmap 1.10.12 against `GET /records?q=` in both editions, Bandit 1.9.4 over the `sentinel` package, and the triage of every Bandit result | `python tools/sqlmap_evidence.py evidence/tool-runs` (each log starts with the exact sqlmap command); `bandit -r sentinel > evidence/tool-runs/bandit.txt`; triage in `BANDIT-TRIAGE.md` |
+
+sqlmap confirms the injection point and the database engine. Reading another account's records is proven by the purple run and the HTTP walkthrough (the flag is read), because the search box keeps only 100 characters, which is shorter than sqlmap's blind extraction payloads.
+
+All evidence in this folder was recorded on 22/12/2026 against Sentinel 2.1.0.
