@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/media/twin-range.svg" alt="MASAR Sentinel: a training range exploited 10 of 10 times and a hardened edition that blocked and detected all 10" width="100%"></p>
 
 [![CI](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml)
+[![Release 2.1.0](https://img.shields.io/badge/release-2.1.0-d4a24c)](CHANGELOG.md)
 ![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-24445B)
 ![Flask 3.1](https://img.shields.io/badge/Flask-3.1-24445B)
 [![All rights reserved](https://img.shields.io/badge/licence-all%20rights%20reserved-24445B)](LICENSE)
@@ -15,6 +16,18 @@ To answer it, the same Flask application is built as two editions from one codeb
 An automated **purple run** fires the same ten attacks at both editions, probes three controls that are never weakened, and seals the result in a SHA-256 manifest that the console verifies before it shows anything.
 
 [Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Threat model](docs/THREAT-MODEL.md) &nbsp;|&nbsp; [Detections](docs/DETECTIONS.md) &nbsp;|&nbsp; [Penetration test report](reports/PENTEST-REPORT.md) &nbsp;|&nbsp; [Methodology](docs/METHODOLOGY.md) &nbsp;|&nbsp; [ASVS 5.0 coverage](docs/ASVS-COVERAGE.md) &nbsp;|&nbsp; [Deployment](docs/DEPLOYMENT.md) &nbsp;|&nbsp; [الدليل بالعربي](docs/ar/README.md)
+
+## Why two editions
+
+Most practice targets stop at the attack, and most detection labs watch an application someone else wrote. Sentinel closes the loop on one codebase, so every claim below is checked by a test or by the sealed evidence rather than by a screenshot.
+
+| | Vulnerable practice apps | Detection labs | MASAR Sentinel |
+|---|---|---|---|
+| The weakness can be exploited | Yes | Sometimes | Yes, ten of them, in the range |
+| The fix is in the same code, line for line | Some show a secure level | No | Yes, behind `weak("V-xx")` gates |
+| The blocked attempt becomes an incident | No | Yes | Yes, eleven rules mapped to ATT&CK |
+| The detection content ships as Sigma and Wazuh | No | Sometimes | Yes, generated from the engine and tested byte for byte |
+| The result is sealed and re-checked on every push | No | No | Yes, SHA-256 manifest verified in CI |
 
 ## Latest purple run
 
@@ -75,7 +88,7 @@ Real screenshots from headless Chromium, captured by `tools/capture_console.py`;
 |---|---|
 | [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and three defence probes against both editions |
 | [`evidence/http-walkthrough`](evidence/http-walkthrough) | Every finding sent over real HTTP to both editions, with the raw requests and responses |
-| [`evidence/tool-runs`](evidence/tool-runs) | sqlmap confirming V-01 in the range and finding nothing in the hardened edition; Bandit static analysis with a full triage |
+| [`evidence/tool-runs`](evidence/tool-runs) | sqlmap confirming V-01 in the range and finding nothing in the hardened edition (reproduce with `tools/sqlmap_evidence.py`); Bandit static analysis with a full triage |
 
 ## How it fits together
 
@@ -118,9 +131,10 @@ sequenceDiagram
 ## What is inside
 
 - **Hash-chained audit ledger.** Each event stores the previous hash and a SHA-256 over its canonical fields. `verify-ledger` recomputes the chain and raises DET-10 on the first edited or removed event. Exports follow the Elastic Common Schema.
-- **Detection engine.** Eleven rules of three kinds (single event, threshold, distinct values) run inside the same transaction as the event. Each rule carries its ATT&CK technique and ships as [Sigma](detections/sigma) and [Wazuh](detections/wazuh) content that the tests keep in step with the engine.
+- **Detection engine.** Eleven rules of three kinds (single event, threshold, distinct values) run inside the same transaction as the event. Each rule carries its ATT&CK technique.
+- **Detection as code.** `export-detections` renders the catalogue as [Sigma](detections/sigma) rules with correlations, [Wazuh](detections/wazuh) rules and an [ATT&CK Navigator layer](detections/attack-navigator-layer.json); a test fails if a shipped file differs from what the engine generates.
 - **Second factor.** RFC 6238 one-time passwords written with the standard library, a replay guard, one-time recovery codes, and forced enrolment for administrators.
-- **Sessions and requests.** scrypt password hashes, server-side revocable sessions, per-session CSRF tokens, a strict Content Security Policy with no inline script or style, and request size limits.
+- **Sessions and requests.** scrypt password hashes, server-side revocable sessions with a 15-minute idle timeout, re-authentication before any credential change, per-session CSRF tokens, a strict Content Security Policy with no inline script or style, and request size limits.
 - **Incident console.** Severity bars, an ATT&CK tile matrix, incident states (New, Investigating, Resolved) with notes, the activity feed, the ledger with its live head, and an assurance page that shows the sealed evidence next to its verdict.
 - **Evidence bundle.** The purple run writes a JSON and Markdown report, both ledgers in ECS, the hardened incidents and a manifest of SHA-256 digests. A bundle with one changed byte is withdrawn from the console.
 
@@ -152,6 +166,7 @@ On Windows PowerShell, set the edition with `$env:MASAR_EDITION = "range"` first
 | `flask --app sentinel verify-evidence DIR` | Checks every sealed file against its digest |
 | `flask --app sentinel verify-ledger` | Recomputes the audit hash chain |
 | `flask --app sentinel export-audit --ecs` | Writes the ledger as ECS JSON Lines |
+| `flask --app sentinel export-detections` | Regenerates the Sigma, Wazuh and ATT&CK Navigator files in `detections/` |
 | `flask --app sentinel add-user NAME` | Creates an account, asking for the passphrase without echo |
 
 ## Tests and CI
@@ -168,12 +183,12 @@ The suite covers the RFC 6238 test vectors, the ledger chain and its limits, eve
 sentinel/            the application package (views, ledger, detection, TOTP, purple run)
   templates/         console pages
   static/            stylesheet, Atkinson Hyperlegible fonts (OFL)
-detections/          Sigma and Wazuh rules generated from the engine's catalogue
+detections/          Sigma, Wazuh and ATT&CK Navigator content generated from the engine's catalogue
 evidence/purple-run/ the latest sealed purple-run bundle
 reports/             penetration test report
 docs/                architecture, threat model, detections, deployment, Arabic guide
 tests/               unittest suite
-tools/               console capture and the live HTTP walkthrough
+tools/               console capture, the live HTTP walkthrough and the sqlmap evidence run
 ```
 
 ## Scope and safety

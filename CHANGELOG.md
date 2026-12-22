@@ -2,9 +2,43 @@
 
 Dates are day/month/year.
 
-## Unreleased, 19/12/2026
+## 2.1.0, 22/12/2026
+
+A second security review of the hardened edition, detection content generated from the engine, and fresh evidence.
+
+### Security
+
+- The setup key of a new second factor waits on the server-side session row instead of the signed session cookie, which anyone holding the browser could read.
+- Turning on two-factor sign-in now asks for the current password. A stolen session can no longer bind its own authenticator to an account that has none.
+- New passphrase change (`POST /account/password`): current password first, the same passphrase policy as account creation, a fresh session token for this browser, and every other session of the account ended.
+- Five wrong current passwords within 15 minutes end the session that sent them.
+- Sessions end after 15 minutes without use, on top of the 30-minute lifetime (`session.idle_expired`).
+- `privilege.tamper` is written, and DET-08 opens, even when the rest of the profile form is invalid. Before, an empty display name hid the attempt.
+- Debug mode is refused at start-up, so the Werkzeug debugger can never run outside the loopback guard.
+- The range's beacon cookie is limited to `/records`.
 
 ### Added
+
+- Detection as code: `sentinel/rulegen.py` renders the Sigma rules, the Wazuh rules and a new MITRE ATT&CK Navigator layer from the engine's catalogue, `flask --app sentinel export-detections` writes them, and a test fails when the shipped files differ by a single byte. Sigma IDs are derived from the rule IDs.
+- The Detections page offers the Navigator layer as a download.
+- The overview shows whether the audit chain recomputes and whether the sealed purple run verifies.
+- `tools/sqlmap_evidence.py` reproduces the sqlmap evidence, and every log starts with the exact command.
+- Dependabot for GitHub Actions and the Python lock.
+
+### Changed
+
+- Schema 3 adds `last_seen` and `pending_mfa` to sessions and upgrades a 2.0 data directory in place.
+- The console uses the full width of large screens.
+- The screenshot tool replays all ten attacks and the second-factor and replay probes, so the range briefing reaches 10 of 10 and the hardened console shows every incident type.
+- Purple run, HTTP walkthrough, sqlmap and Bandit evidence recorded again against 2.1.0.
+- ASVS V6 and V7 re-evaluated, with the remaining gaps listed; the threat model, deployment guide, methodology and penetration test report follow the code.
+- CI runs on pushes to `main` and on pull requests, with `upload-artifact` v7.
+- V-05 maps to DET-03 everywhere.
+- `.gitignore` no longer names private files.
+
+### Earlier changes after 2.0.0, 19/12/2026
+
+#### Added
 
 - Assessment methodology (`docs/METHODOLOGY.md`) with standards, phases, tools and the evidence standard that separates proven from inferred results.
 - OWASP ASVS 5.0 coverage table for the hardened edition, chapter by chapter, with the remaining gaps.
@@ -13,12 +47,11 @@ Dates are day/month/year.
 - Full rules of engagement in the penetration test report, and for every finding its root cause, expected and observed behaviour, and proof level.
 - Console screenshots in the README.
 
-### Changed
+#### Changed
 
 - The High severity colour is slightly lighter so that it keeps a 4.5:1 contrast on highlighted table rows, as flagged by the axe scan.
 - The accessibility report written by `tools/capture_console.py` now lists the failing elements.
 - The owner's full legal name, Abdel Rahman Wasfi Fawwaz Aldhmour, is used in every copyright line and document.
-
 - Licence: the project is now proprietary, all rights reserved by Abdel Rahman Wasfi Fawwaz Aldhmour. LICENSE replaces the earlier MIT licence, a NOTICE file records authorship and the third-party fonts, and every source file carries a copyright line.
 
 ## 2.0.0, 18/12/2026
