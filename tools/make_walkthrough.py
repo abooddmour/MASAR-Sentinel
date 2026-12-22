@@ -25,7 +25,7 @@ FRAMES = [
 ]
 WIDTH, HEIGHT, BAR = 1440, 900, 84
 SCALE = 960 / WIDTH
-BASALT, BONE, SAND = (21, 28, 26), (236, 231, 220), (212, 162, 76)
+BASALT, BONE, SAND = (16, 16, 18), (242, 242, 244), (167, 148, 255)
 
 
 def load_font(size):
