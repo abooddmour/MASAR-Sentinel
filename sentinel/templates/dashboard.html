@@ -37,7 +37,7 @@
           <td>{{ item.rule }}</td><td><span class="tag sev-{{ item.severity }}">{{ item.severity }}</span></td>
           <td><span class="tag state-{{ item.state }}">{{ item.state }}</span></td></tr>{% endfor %}
       </tbody></table>
-      {% else %}<p class="muted">Nothing is waiting. New incidents appear here the moment a rule fires.</p>{% endif %}
+      {% else %}<div class="empty"><h3>Nothing is waiting</h3><p>New incidents appear here the moment a rule fires.</p></div>{% endif %}
     </div></section>
   <section class="panel span-12"><header><h2>ATT&amp;CK coverage</h2><p>Each tile is one detection rule. Highlighted tiles have fired.</p></header>
     <div class="body">{{ tactic_matrix(rules, tactics) }}</div></section>

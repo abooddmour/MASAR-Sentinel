@@ -25,6 +25,8 @@
     <td><span class="tag state-{{ row.state }}">{{ row.state }}</span></td>
     <td>{{ row.opened[:16]|replace("T", " ") }}</td></tr>{% endfor %}
 </tbody></table>
-{% else %}<p class="muted">No incidents match this filter. Run <code>flask --app sentinel purple-run</code> to generate realistic traffic.</p>{% endif %}
+{% else %}<div class="empty" role="status"><h2>{{ "The queue is clear" if state == "open" and not severity else "No incidents match this filter" }}</h2>
+  <p>Incidents open the moment a detection rule fires. To see realistic ones, run <code>flask --app sentinel purple-run</code> against a lab.</p>
+  {% if state != "all" or severity %}<a class="button quiet" href="{{ url_for('soc.incidents', state='all') }}">Show every incident</a>{% endif %}</div>{% endif %}
 </div>
 {% endblock %}

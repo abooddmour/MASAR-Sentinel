@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>{% block title %}{% endblock %} · MASAR Sentinel</title>
+  <title>{% block title %}{% endblock %} · MASAR Sentinel{{ ' training range' if is_range }}</title>
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-next.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='sentinel.css') }}">
 </head>
@@ -25,6 +25,8 @@
     {% include "_mark.html" %}
     <span><b>MASAR Sentinel</b><span>Security operations console</span></span>
   </a>
+  {% if is_range %}<span class="edition-chip range"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 11 10.5H1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Training range, vulnerable</span>
+  {% else %}<span class="edition-chip hardened"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 10.5 2.8v3.1c0 2.6-1.9 4.4-4.5 5.1C3.4 10.3 1.5 8.5 1.5 5.9V2.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Hardened {{ version }}</span>{% endif %}
   <div class="chain" aria-label="Latest ledger events">
     {% if rail %}
     <ol>

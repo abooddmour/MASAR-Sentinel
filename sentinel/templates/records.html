@@ -21,6 +21,8 @@
       {% if g.user.role == "administrator" or is_range %}<td>{{ row.username }}</td>{% endif %}
       <td>{{ row.updated_at[:16]|replace("T", " ") }}</td></tr>{% endfor %}
   </tbody></table>
-  {% else %}<p class="muted">No records match{% if query %} “{{ query }}”{% endif %}. <a href="{{ url_for('workspace.record') }}">Create one</a>.</p>{% endif %}
+  {% else %}<div class="empty" role="status"><h2>{% if query %}No records match “{{ query }}”{% else %}No records yet{% endif %}</h2>
+    <p>{{ "Try fewer words, or search the summary text." if query else "Records hold the cases you work on. Each change is sealed into the ledger." }}</p>
+    <a class="button" href="{{ url_for('workspace.record') }}">New record</a></div>{% endif %}
 </div>
 {% endblock %}

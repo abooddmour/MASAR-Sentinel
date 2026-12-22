@@ -253,14 +253,14 @@ class PlatformTests(LabCase):
         token = self.lab.token(client, "/account")
         cookie = client.get_cookie("masar_hardened").value
         password = self.lab.passwords["demo-analyst"]
-        guesses = [f"guess-{n}" for n in range(24)] + [password]
+        guesses = [f"guess-{n}" for n in range(24)]
 
         def attempt(guess):
             thief = self.lab.client("parallel")
             thief.set_cookie("masar_hardened", cookie)
-            thief.post("/account/password", data={"_csrf": token, "current_password": guess,
-                                                  "new_password": "attacker passphrase 2026",
-                                                  "new_password_confirm": "attacker passphrase 2026"})
+            return thief.post("/account/password", data={"_csrf": token, "current_password": guess,
+                                                         "new_password": "attacker passphrase 2026",
+                                                         "new_password_confirm": "attacker passphrase 2026"})
 
         threads = [threading.Thread(target=attempt, args=(guess,)) for guess in guesses]
         for thread in threads:
@@ -268,6 +268,8 @@ class PlatformTests(LabCase):
         for thread in threads:
             thread.join()
         self.assertLessEqual(len(self.events("auth.reauth_failed")), 5)
+        # The budget is spent, so even the right password no longer works with this session.
+        attempt(password)
         self.assertFalse(self.events("auth.password_changed"))
 
     def test_a_thief_spending_the_budget_does_not_sign_the_owner_out(self):

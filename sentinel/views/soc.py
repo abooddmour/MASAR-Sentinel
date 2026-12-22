@@ -74,9 +74,9 @@ def incident(incident_id):
            ORDER BY a.seq LIMIT 60""",
         (item["client"], item["actor"], (opened - window).isoformat(timespec="milliseconds"),
          (opened + window).isoformat(timespec="milliseconds"))).fetchall()
-    history = connection.execute(
+    history = [dict(row, change=json.loads(row["detail"] or "{}")) for row in connection.execute(
         "SELECT * FROM audit WHERE event = 'incident.transitioned' AND resource = ? ORDER BY seq",
-        (f"incident:{incident_id}",)).fetchall()
+        (f"incident:{incident_id}",))]
     return render_template("incident.html", item=item, rule=rule, related=related, history=history,
                            detail=json.loads(item["detail"] or "{}"), next_states=TRANSITIONS[item["state"]])
 

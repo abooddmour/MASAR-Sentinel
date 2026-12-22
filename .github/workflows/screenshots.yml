@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE.
+# Refresh the README screenshots and the walkthrough GIF from a real run of both editions.
+# Started by hand. It commits only files under docs/media, under the owner's name.
+name: Refresh screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    name: Capture both editions and build the walkthrough
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.lock'
+      - run: python -m pip install playwright==1.66.0 pillow==13.0.0 fonttools==4.69.1 brotli==1.2.1
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --no-save --ignore-scripts axe-core@4.14.1
+      - name: Capture both editions
+        run: python tools/capture_console.py console-capture --axe node_modules/axe-core/axe.min.js
+      - name: Build the walkthrough
+        run: python tools/make_walkthrough.py console-capture docs/media/walkthrough.gif
+      - name: Copy the README screenshots
+        run: |
+          mkdir -p docs/media/screens
+          for name in hardened-login hardened-dashboard hardened-soc-incidents hardened-incident hardened-soc-detections \
+                      hardened-soc-ledger hardened-assurance hardened-account hardened-mobile range-range range-records range-mobile; do
+            cp "console-capture/$name.png" "docs/media/screens/$name.png"
+          done
+          cp console-capture/accessibility.json docs/media/screens/accessibility.json
+      - name: Commit under the owner's name
+        env:
+          GIT_AUTHOR_NAME: Abood Dmour
+          GIT_AUTHOR_EMAIL: abooddmour@users.noreply.github.com
+          GIT_COMMITTER_NAME: Abood Dmour
+          GIT_COMMITTER_EMAIL: abooddmour@users.noreply.github.com
+        run: |
+          git add docs/media
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Refresh console screenshots and the walkthrough"
+          git push origin HEAD:main

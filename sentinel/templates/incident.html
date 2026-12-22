@@ -9,7 +9,7 @@
   <section class="panel span-7"><header><h2>What happened</h2><span class="tag sev-{{ item.severity }}">{{ item.severity }}</span></header><div class="body">
     {% if rule %}<p>{{ rule.rationale }}</p>{% endif %}
     <dl class="facts">
-      <dt>ATT&amp;CK</dt><dd>{{ item.technique }}{% if rule %}, {{ rule.tactic }}{% endif %}</dd>
+      <dt>ATT&amp;CK</dt><dd><a href="https://attack.mitre.org/techniques/{{ item.technique|replace('.', '/') }}/" rel="noopener noreferrer">{{ item.technique }}</a>{% if rule %}, {{ rule.tactic }}{% endif %}</dd>
       <dt>Resource</dt><dd>{{ item.resource }}</dd>
       <dt>Client</dt><dd class="hash">{{ item.client }}</dd>
       <dt>Request</dt><dd class="hash">{{ item.request_id }}</dd>
@@ -19,18 +19,26 @@
       {% if item.note %}<dt>Note</dt><dd>{{ item.note }}</dd>{% endif %}
     </dl></div></section>
   <section class="panel span-5"><header><h2>Triage</h2><span class="tag state-{{ item.state }}">{{ item.state }}</span></header><div class="body">
-    <form class="form" method="post" action="{{ url_for('soc.incident', incident_id=item.id) }}">
+    <form class="form" method="post" action="{{ url_for('soc.incident', incident_id=item.id) }}" aria-describedby="triage-help">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
       <label>Move to<select name="state">{% for state in next_states %}<option>{{ state }}</option>{% endfor %}</select></label>
-      <label>Note<textarea name="note" maxlength="500" placeholder="Required when resolving: what you found and what you did."></textarea></label>
+      <label>Note<textarea name="note" maxlength="500"></textarea></label>
+      <p class="muted" id="triage-help">A note is required when resolving: what you found and what you did. Every change is sealed into the ledger.</p>
       <button type="submit">Update incident</button>
     </form>
     {% if history %}<h3 class="spaced">History</h3>
-    <ul class="links">{% for row in history %}<li><span>#{{ row.seq }}</span><span>{{ row.occurred[:16]|replace("T", " ") }}</span><span>{{ row.detail }}</span></li>{% endfor %}</ul>{% endif %}
+    <ul class="links">{% for row in history %}<li><span>#{{ row.seq }}</span><span>{{ row.occurred[:16]|replace("T", " ") }}</span><span>{{ row.change.get("from", "?") }} to {{ row.change.get("to", "?") }}</span></li>{% endfor %}</ul>{% endif %}
   </div></section>
+  {% if rule %}
+  <section class="panel span-12"><header><h2>Before you escalate</h2><p>From the rule catalogue, the same text as the Sigma and Wazuh rules</p></header><div class="body grid">
+    <div class="span-7"><h3>It may be benign when</h3>
+      <ul class="checklist spaced">{% for line in rule.false_positives %}<li>{{ line }}</li>{% endfor %}</ul></div>
+    {% if rule.blind_spot %}<div class="span-5 blind"><b>What this rule cannot see</b>{{ rule.blind_spot }}</div>{% endif %}
+  </div></section>
+  {% endif %}
   <section class="panel span-12"><header><h2>Events around it</h2><p>Same client or account, inside the rule window</p></header>
     <div class="body table-wrap"><table><thead><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th>Actor</th><th>Resource</th><th>Outcome</th></tr></thead><tbody>
-      {% for row in related %}<tr {% if row.seq == item.seq %}class="focus-row"{% endif %}><td>{{ row.seq }}</td><td>{{ row.occurred[11:19] }}</td><td><code>{{ row.event }}</code></td>
+      {% for row in related %}<tr {% if row.seq == item.seq %}class="focus-row"{% endif %}><td>{{ row.seq }}{% if row.seq == item.seq %} <span class="tag sev-{{ item.severity }}">this incident</span>{% endif %}</td><td>{{ row.occurred[11:19] }}</td><td><code>{{ row.event }}</code></td>
         <td>{{ row.username or "anonymous" }}</td><td>{{ row.resource }}</td><td class="out-{{ row.outcome }}">{{ row.outcome }}</td></tr>{% endfor %}
     </tbody></table></div></section>
 </div>

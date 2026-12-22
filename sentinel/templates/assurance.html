@@ -1,11 +1,12 @@
 {# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE. #}
 {% extends "base.html" %}
+{% from "_macros.html" import verdict %}
 {% block title %}Purple run{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Purple run evidence</h1>
   <p>The same ten attacks, run against the training range and the hardened edition. Every file below is checked against its SHA-256 before anything is shown.</p></div></div>
 {% if not evidence.available %}
-<p class="notice danger" role="status">No verified evidence bundle. Generate one with <code>flask --app sentinel purple-run evidence/purple-run</code>. A file whose digest does not match its manifest is never shown.</p>
+<div class="empty" role="status"><h2>No verified evidence yet</h2><p>No verified evidence bundle. Generate one with <code>flask --app sentinel purple-run evidence/purple-run</code>. A file whose digest does not match its manifest is never shown.</p></div>
 {% else %}
 {% set s = report.summary %}
 <ul class="figures">
@@ -18,17 +19,22 @@
 <section class="panel"><header><h2>Twin comparison</h2><p>Run {{ report.finished[:16]|replace("T", " ") }} UTC, commit {{ report.commit[:12] }}</p></header>
   <div class="twin" role="table" aria-label="Attack results per edition">
     <div class="row" role="row"><div class="head" role="columnheader">Code</div><div class="head" role="columnheader">Attack and control</div>
-    <div class="head rng" role="columnheader">Training range</div><div class="head hrd" role="columnheader">Hardened</div></div>
+    <div class="head rng" role="columnheader"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 11 10.5H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Training range<small>{{ s.range_exploited }} of {{ s.total }} exploited</small></div>
+    <div class="head hrd" role="columnheader"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 10.5 2.8v3.1c0 2.6-1.9 4.4-4.5 5.1C3.4 10.3 1.5 8.5 1.5 5.9V2.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Hardened {{ report.sentinel or version }}<small>{{ s.hardened_blocked }} of {{ s.total }} blocked, {{ s.hardened_detected }} detected</small></div></div>
     {% for row in report.scenarios %}
     <div class="row" role="row"><div class="code" role="cell">{{ row.code }}</div>
     <div role="cell">{{ row.title }}<small>{{ row.wstg }}, {{ row.cwe }}. Control: {{ row.control }}</small></div>
-    <div class="rng" role="cell"><span class="{{ 'bad' if row.range.exploited else 'muted' }}">{{ "Exploited" if row.range.exploited else "Not exploited" }}</span><small>{{ "No incident raised" if not row.range.incidents else row.range.incidents|map(attribute="rule")|join(", ") }}</small></div>
-    <div class="hrd" role="cell"><span class="{{ 'bad' if row.hardened.exploited else 'ok' }}">{{ "Exploited" if row.hardened.exploited else "Blocked" }}</span><small>{{ row.detected_rules|join(", ") or "No incident" }}{% if row.verdict != "pass" %}, check failed{% endif %}</small></div></div>
+    <div class="rng" role="cell"><span class="cell-label" aria-hidden="true">Training range</span>
+      <span class="verdict {{ 'bad' if row.range.exploited else 'muted' }}">{{ verdict("broken" if row.range.exploited else "none") }}{{ "Exploited" if row.range.exploited else "Not exploited" }}</span>
+      <small>{{ "No incident raised" if not row.range.incidents else row.range.incidents|map(attribute="rule")|join(", ") }}</small></div>
+    <div class="hrd" role="cell"><span class="cell-label" aria-hidden="true">Hardened</span>
+      <span class="verdict {{ 'bad' if row.hardened.exploited else 'ok' }}">{{ verdict("broken" if row.hardened.exploited else "held") }}{{ "Exploited" if row.hardened.exploited else "Blocked" }}</span>
+      <small>{{ ("Incident " ~ row.detected_rules|join(", ")) if row.detected_rules else "No incident" }}{% if row.verdict != "pass" %}, check failed{% endif %}</small></div></div>
     {% endfor %}
   </div></section>
 <div class="grid spaced">
-  <section class="panel span-6"><header><h2>Controls never weakened</h2></header><div class="body table-wrap"><table><tbody>
-    {% for row in report.defences %}<tr><td><code>{{ row.code }}</code></td><td>{{ row.title }}</td><td>{{ row.expected_rules|join(", ") }}</td><td class="{{ 'ok' if row.verdict == 'pass' else 'bad' }}">{{ "Held" if row.verdict == "pass" else "Failed" }}</td></tr>{% endfor %}
+  <section class="panel span-6"><header><h2>Controls never weakened</h2><p>Same in both editions</p></header><div class="body table-wrap"><table><thead><tr><th>Code</th><th>Defence</th><th>Rules</th><th>Result</th></tr></thead><tbody>
+    {% for row in report.defences %}<tr><td><code>{{ row.code }}</code></td><td>{{ row.title }}</td><td>{{ row.expected_rules|join(", ") }}</td><td><span class="verdict {{ 'ok' if row.verdict == 'pass' else 'bad' }}">{{ verdict("held" if row.verdict == "pass" else "broken") }}{{ "Held" if row.verdict == "pass" else "Failed" }}</span></td></tr>{% endfor %}
   </tbody></table></div></section>
   <section class="panel span-6"><header><h2>Ledger heads</h2></header><div class="body"><dl class="facts">
     {% for name, ledger in report.ledgers.items() %}<dt>{{ name }}</dt><dd>{{ ledger.events }} events, {{ "intact" if ledger.intact else "broken at event " ~ ledger.first_broken_seq }}<br><span class="hash">{{ ledger.head_hash }}</span></dd>{% endfor %}
