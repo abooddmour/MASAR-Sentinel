@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/media/twin-range.svg" alt="MASAR Sentinel: a training range exploited 10 of 10 times and a hardened edition that blocked and detected all 10" width="100%"></p>
 
 [![CI](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml)
-[![Release 2.2.0](https://img.shields.io/badge/release-2.2.0-d4a24c)](CHANGELOG.md)
+[![Release 2.3.0](https://img.shields.io/badge/release-2.3.0-d4a24c)](CHANGELOG.md)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abooddmour/MASAR-Sentinel/badge)](https://scorecard.dev/viewer/?uri=github.com/abooddmour/MASAR-Sentinel)
 ![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-24445B)
 ![Flask 3.1](https://img.shields.io/badge/Flask-3.1-24445B)
