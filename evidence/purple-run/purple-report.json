@@ -1,10 +1,10 @@
 {
   "version": 2,
   "tool": "MASAR Sentinel purple run",
-  "sentinel": "2.3.0",
-  "commit": "7b7c3248c655d69e64782ab2253a425703b5e043",
-  "started": "2026-12-25T06:11:24+00:00",
-  "finished": "2026-12-25T06:11:29+00:00",
+  "sentinel": "2.3.1",
+  "commit": "f6623ec34f7613874f111515e93a8e260f8e7730",
+  "started": "2026-12-25T06:39:12+00:00",
+  "finished": "2026-12-25T06:39:16+00:00",
   "method": "OWASP WSTG 4.2 test cases, executed in-process against disposable SQLite laboratories",
   "summary": {
     "total": 10,
@@ -201,12 +201,12 @@
       "owasp": "A07:2025",
       "control": "Per-account and per-client sign-in budget",
       "range": {
-        "request": "POST /login x14 from the range wordlist",
+        "request": "POST /login x15 from the range wordlist",
         "http_counts": {
           "303": 1,
-          "401": 13
+          "401": 14
         },
-        "correct_guess_position": 14,
+        "correct_guess_position": 15,
         "signed_in_and_read_flag": true,
         "exploited": true,
         "incidents": [],
@@ -218,7 +218,7 @@
           "401": 5,
           "429": 25
         },
-        "correct_guess_position": 16,
+        "correct_guess_position": 19,
         "signed_in_and_read_flag": false,
         "exploited": false,
         "incidents": [
@@ -560,18 +560,18 @@
   ],
   "ledgers": {
     "range": {
-      "events": 56,
+      "events": 58,
       "intact": true,
       "first_broken_seq": null,
-      "head_seq": 56,
-      "head_hash": "e302ad5b5e8a1ca2a111fa5f71b0c05f620e5205e29caca464fc404fe448e95d"
+      "head_seq": 58,
+      "head_hash": "621d8991c357a8da955328e30b889f879bdcf054d8c0b57c428449b52a9c301d"
     },
     "hardened": {
       "events": 75,
       "intact": false,
       "first_broken_seq": 53,
       "head_seq": 75,
-      "head_hash": "d01b4739185d3b76edddb8e9065208e6571287f1a6390003a4289b64a0ca4e6d"
+      "head_hash": "bcd8d3ddb9cba748645dc1c5854092eadee5969dbadf638c26f25af8bf0b42ea"
     }
   },
   "rules": {
