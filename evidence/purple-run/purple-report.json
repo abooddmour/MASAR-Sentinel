@@ -1,10 +1,10 @@
 {
   "version": 2,
   "tool": "MASAR Sentinel purple run",
-  "sentinel": "2.2.0",
-  "commit": "56fc237b06b685a02d89e2c590afd99325056ca8",
-  "started": "2026-12-22T08:24:20+00:00",
-  "finished": "2026-12-22T08:24:29+00:00",
+  "sentinel": "2.3.0",
+  "commit": "7b7c3248c655d69e64782ab2253a425703b5e043",
+  "started": "2026-12-25T06:11:24+00:00",
+  "finished": "2026-12-25T06:11:29+00:00",
   "method": "OWASP WSTG 4.2 test cases, executed in-process against disposable SQLite laboratories",
   "summary": {
     "total": 10,
@@ -218,7 +218,7 @@
           "401": 5,
           "429": 25
         },
-        "correct_guess_position": 14,
+        "correct_guess_position": 16,
         "signed_in_and_read_flag": false,
         "exploited": false,
         "incidents": [
@@ -564,14 +564,14 @@
       "intact": true,
       "first_broken_seq": null,
       "head_seq": 56,
-      "head_hash": "a310274b2676b1a5d2046280b586afa65ba98f572ecc04c31bcbd66dda226881"
+      "head_hash": "e302ad5b5e8a1ca2a111fa5f71b0c05f620e5205e29caca464fc404fe448e95d"
     },
     "hardened": {
       "events": 75,
       "intact": false,
       "first_broken_seq": 53,
       "head_seq": 75,
-      "head_hash": "b2df2a76c8cd44b8feb857a98d5a0a403ded32ef141bbb23a1b651030af2eadd"
+      "head_hash": "d01b4739185d3b76edddb8e9065208e6571287f1a6390003a4289b64a0ca4e6d"
     }
   },
   "rules": {
