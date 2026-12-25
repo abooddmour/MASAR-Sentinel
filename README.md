@@ -99,7 +99,7 @@ Real screenshots from headless Chromium, captured by `tools/capture_console.py`.
 
 | Evidence | What it shows |
 |---|---|
-| [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and four defence probes against both editions, recorded against 2.2.0 |
+| [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and four defence probes against both editions, recorded against 2.3.0 |
 | [`evidence/http-walkthrough`](evidence/http-walkthrough) | Every finding sent over real HTTP to both editions, with the raw requests and responses |
 | [`evidence/tool-runs`](evidence/tool-runs) | sqlmap confirming V-01 in the range and finding nothing in the hardened edition (reproduce with `tools/sqlmap_evidence.py`); Bandit static analysis with a full triage |
 
