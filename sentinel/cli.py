@@ -98,7 +98,10 @@ def register(app):
     def purple_run(output):
         """Attack both editions in disposable sandboxes and seal the results."""
         from .purple import run
-        report = run(output)
+        try:
+            report = run(output)
+        except ValueError as error:
+            raise click.ClickException(str(error)) from None
         summary = report["summary"]
         click.echo(f"Range exploited {summary['range_exploited']}/{summary['total']}. "
                    f"Hardened blocked {summary['hardened_blocked']}/{summary['total']} and detected "

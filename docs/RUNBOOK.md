@@ -190,7 +190,7 @@ One short section per detection rule, for the administrator working the incident
 
 ## DET-12 Re-authentication guessing (High)
 
-**What it means.** Three wrong current passwords for one account within fifteen minutes, on the passphrase change or the first step of second-factor enrolment. This is the pattern of a stolen session trying to change the credentials. The fifth wrong password ends the session that sent it, and for the rest of the 15 minutes any further attempt on that account, even with the right password, ends the session that makes it (`session.revoked`, reason `re-authentication attempts`).
+**What it means.** Three wrong current passwords for one account within fifteen minutes, on the passphrase change or the first step of second-factor enrolment. This is the pattern of a stolen session trying to change the credentials. The fifth wrong password in one session ends that session (`session.revoked`, reason `re-authentication attempts`). The budget belongs to the session, so other sessions of the account are not affected.
 
 **First checks.**
 1. **Events around it**: the `auth.reauth_failed` events (`attempt` in the detail), their client addresses and the resource (`account/password` or `account/security`).

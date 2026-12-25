@@ -118,12 +118,12 @@ def record(record_id=None):
         if item is None:
             abort(404)
         if item["owner"] != g.user["id"] and not _is_admin():
-            if request.method == "GET" and weak("V-02"):
+            if request.method != "POST" and weak("V-02"):
                 with connection:
                     objective("V-02", record=record_id)
             else:
                 deny("access.denied", f"record:{record_id}")
-    if request.method == "GET":
+    if request.method != "POST":
         response = make_response(render_template("record.html", item=item, states=RECORD_STATES,
                                                  raw=weak("V-03")))
         if item is not None and weak("V-03"):
@@ -163,7 +163,7 @@ def record(record_id=None):
 @require()
 def account():
     connection = db()
-    if request.method == "GET":
+    if request.method != "POST":
         return render_template("account.html")
     fields = {key: value for key, value in request.form.items() if key != "_csrf"}
     reserved = sorted(set(fields) - {"display_name"})

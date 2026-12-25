@@ -2,9 +2,12 @@
 
 Dates are day/month/year.
 
-## Unreleased
+## 2.3.0, 25/12/2026
 
 - Console: new graphite and violet palette, including the sign-in contour background and the brand mark. No behaviour or layout change.
+- `purple-run` replaces only an empty directory or its own earlier bundle. Before, it deleted any existing output directory.
+- A `HEAD` request is handled as a read. Before, `HEAD /login` counted as a failed sign-in and could throttle the address.
+- Documents and the DET-12 blind spot now say the re-authentication budget is per session; corrected figures in the penetration test report.
 
 ## 2.2.0, 22/12/2026
 

@@ -57,7 +57,7 @@
         },
         {
           "name": "DET-12",
-          "value": "Three wrong current passwords for one account within fifteen minutes, the pattern of a stolen session trying to change the credentials. Blind spot: Guessing kept under three attempts every fifteen minutes stays quiet; the per-account budget of five still ends the session."
+          "value": "Three wrong current passwords for one account within fifteen minutes, the pattern of a stolen session trying to change the credentials. Blind spot: Guessing kept under three attempts every fifteen minutes stays quiet; the per-session budget of five still ends the session that guesses."
         }
       ],
       "showSubtechniques": false

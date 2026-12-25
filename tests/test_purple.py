@@ -25,6 +25,15 @@ class PurpleRunTests(unittest.TestCase):
         target.write_text(target.read_text(encoding="utf-8") + " ", encoding="utf-8")
         self.assertFalse(load_evidence(output)["available"])
 
+    def test_a_directory_with_other_files_is_never_deleted(self):
+        output = Path(self.enterContext(tempfile.TemporaryDirectory())) / "notes"
+        output.mkdir()
+        keep = output / "thesis.txt"
+        keep.write_text("keep me", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            run(output)
+        self.assertEqual(keep.read_text(encoding="utf-8"), "keep me")
+
 
 if __name__ == "__main__":
     unittest.main()

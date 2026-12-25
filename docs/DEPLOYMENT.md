@@ -97,7 +97,7 @@ The purple run never touches your own data directories; it builds two temporary 
 - A session ends after 15 minutes without use and after 30 minutes at most. A form submitted after the idle timeout sends you to sign in again; nothing in it is saved.
 - To turn on two-factor sign-in, open **Account**, confirm your current password, then add the key that is shown once and confirm a six-digit code. Reloading the page does not show the key again; confirm your password again for a new one.
 - Changing the passphrase or enrolling a second factor signs out every other session of the account.
-- Five wrong current passwords for one account within 15 minutes end the session that sent them. Until that window passes, any further attempt on that account, from any session, ends that session too; signing in again still works.
+- Five wrong current passwords in one session within 15 minutes end that session. The budget belongs to the session, so other sessions of the account keep their own, and signing in again still works.
 
 ## Verifying a release
 
