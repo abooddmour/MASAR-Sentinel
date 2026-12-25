@@ -33,7 +33,7 @@ def login():
     if g.user:
         return redirect(url_for("workspace.dashboard"))
     next_value = request.values.get("next", "")[:300]
-    if request.method == "GET":
+    if request.method != "POST":
         return render_template("login.html", next=next_value)
     username = request.form.get("username", "").strip().lower()[:64]
     password = request.form.get("password", "")
@@ -85,7 +85,7 @@ def second_factor():
     row = g.session_row
     if row is None or row["stage"] != "mfa":
         return redirect(url_for("auth.login"))
-    if request.method == "GET":
+    if request.method != "POST":
         return render_template("verify.html")
     code = request.form.get("code", "").strip().lower()[:32]
     connection = db()
@@ -204,7 +204,7 @@ def enroll():
     required = g.user["role"] == "administrator"
     pending = _pending_secret(connection)
     step = request.form.get("step", "")
-    if request.method == "GET" or step not in ("password", "code"):
+    if request.method != "POST" or step not in ("password", "code"):
         return render_template("security.html", stage="confirm", required=required, waiting=bool(pending))
     if step == "password":
         refused = _reauthenticate(connection, "account/security")

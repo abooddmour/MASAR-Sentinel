@@ -85,7 +85,7 @@ These ledger events are written for investigation and export but do not open an 
 
 | Event | Written by |
 |---|---|
-| `session.revoked` | The session that sends the account's fifth wrong current password within 15 minutes is ended (detail `reason: re-authentication attempts`), and so is any session of the account that tries to re-authenticate while that budget is spent; the same event, with `reason: second-factor attempts`, follows five wrong codes in one pending sign-in |
+| `session.revoked` | A session that sends its fifth wrong current password within 15 minutes is ended (detail `reason: re-authentication attempts`); the same event, with `reason: second-factor attempts`, follows five wrong codes in one pending sign-in |
 | `auth.password_changed` | A successful passphrase change, with `other_sessions_ended` in its detail |
 | `mfa.enrolled` | A successful second-factor enrolment, with `other_sessions_ended` in its detail |
 | `session.idle_expired` | `security.load_session()` when a session has been unused for more than 15 minutes |

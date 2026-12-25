@@ -28,6 +28,7 @@ from .detection import BY_ID
 from .seed import RANGE_WORDLIST, seed_lab
 
 TOKEN = re.compile(r'name="_csrf" value="([0-9a-f]{64})"')
+GENERATOR = "masar-sentinel purple-run"
 BY_CODE = {item.code: item for item in WEAKNESSES}
 
 
@@ -307,8 +308,29 @@ def _export(lab, path):
             "head_seq": last["seq"] if last else 0, "head_hash": last["hash"] if last else None}
 
 
+def _replaceable(output):
+    """True when ``output`` is absent, empty, or holds nothing but an earlier purple-run bundle."""
+    if not output.exists():
+        return True
+    if output.is_symlink() or not output.is_dir():
+        return False
+    entries = list(output.iterdir())
+    if not entries:
+        return True
+    try:
+        manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+        if manifest["generator"] != GENERATOR:
+            return False
+        sealed = {item["file"] for item in manifest["files"]} | {"manifest.json"}
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    return all(entry.is_file() and entry.name in sealed for entry in entries)
+
+
 def run(output):
     output = Path(output)
+    if not _replaceable(output):
+        raise ValueError(f"{output} holds files that are not a purple-run bundle; choose a new or empty directory.")
     started = datetime.now(timezone.utc)
     with tempfile.TemporaryDirectory(prefix="masar-purple-", ignore_cleanup_errors=True) as temporary:
         root = Path(temporary)
@@ -382,7 +404,7 @@ def _seal(directory):
     files = sorted(path for path in directory.iterdir() if path.name != "manifest.json")
     entries = [{"id": f"EV-{index:02d}", "file": path.name, "timestamp": stamp,
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for index, path in enumerate(files, 1)]
-    manifest = {"version": 2, "algorithm": "SHA-256", "generator": "masar-sentinel purple-run", "files": entries}
+    manifest = {"version": 2, "algorithm": "SHA-256", "generator": GENERATOR, "files": entries}
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
 

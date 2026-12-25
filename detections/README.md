@@ -138,7 +138,7 @@ Three wrong current passwords for one account within fifteen minutes, the patter
 - Watches: `auth.reauth_failed`
 - Logic: 3 per actor in 15 min
 - Known false positives: A user who mistypes the current password while changing it; Authorised testing with the purple run or a scoped penetration test
-- Blind spot: Guessing kept under three attempts every fifteen minutes stays quiet; the per-account budget of five still ends the session.
+- Blind spot: Guessing kept under three attempts every fifteen minutes stays quiet; the per-session budget of five still ends the session that guesses.
 - Content: [Sigma](sigma/det-12-reauth-guessing.yml), Wazuh rule 100761
 
 ## Known gaps

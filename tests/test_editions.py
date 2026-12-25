@@ -192,6 +192,13 @@ class PlatformTests(LabCase):
         analyst, _ = self.lab.sign_in("demo-analyst", "layer")
         self.assertEqual(analyst.get("/soc/detections/navigator.json").status_code, 403)
 
+    def test_head_is_a_read_and_never_a_sign_in_attempt(self):
+        client = self.lab.client("head")
+        for _ in range(8):
+            self.assertEqual(client.head("/login").status_code, 200)
+        self.assertFalse(self.events("auth.failed"))
+        self.assertFalse(self.events("auth.throttled"))
+
     def test_debug_mode_is_refused(self):
         from unittest import mock
         with mock.patch.dict("os.environ", {"FLASK_DEBUG": "1"}), self.assertRaises(RuntimeError):

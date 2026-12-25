@@ -2,6 +2,12 @@
 
 Dates are day/month/year.
 
+## Unreleased
+
+- `purple-run` replaces only an empty directory or its own earlier bundle. Before, it deleted any existing output directory.
+- A `HEAD` request is handled as a read. Before, `HEAD /login` counted as a failed sign-in and could throttle the address.
+- Documents and the DET-12 blind spot now say the re-authentication budget is per session; corrected figures in the penetration test report.
+
 ## 2.2.0, 22/12/2026
 
 Fixes for the differential security review of 2.1.0 (findings F-01 to F-12), a twelfth detection rule and a fourth defence probe, detection fixtures, and supply-chain checks in CI.

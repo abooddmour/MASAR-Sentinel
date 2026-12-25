@@ -100,7 +100,7 @@ RULES = (
                    "stolen session trying to change the credentials.",
          sigma="det-12-reauth-guessing.yml",
          false_positives=("A user who mistypes the current password while changing it",),
-         blind_spot="Guessing kept under three attempts every fifteen minutes stays quiet; the per-account budget of five still ends the session."),
+         blind_spot="Guessing kept under three attempts every fifteen minutes stays quiet; the per-session budget of five still ends the session that guesses."),
 )
 BY_ID = {rule.id: rule for rule in RULES}
 WATCHED = sorted({event for rule in RULES for event in rule.events})
