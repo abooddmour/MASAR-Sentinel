@@ -118,7 +118,7 @@ Recomputing the hash chain found an edited or removed event.
 - Watches: `audit.chain_broken`
 - Logic: every event
 - Known false positives: Restoring the database from a backup taken before later events; Authorised testing with the purple run or a scoped penetration test
-- Blind spot: The chain detects edits only when verify-ledger or the ledger page runs; an attacker who rewrites every hash and the stored head is not caught without an external checkpoint.
+- Blind spot: The chain detects edits only when verify-ledger or the ledger page's verify action runs; an attacker who rewrites every hash and the stored head is not caught without an external checkpoint.
 - Content: [Sigma](sigma/det-10-ledger-tamper.yml), Wazuh rule 100759
 
 ## DET-11 Off-site redirect blocked

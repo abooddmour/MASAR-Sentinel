@@ -34,4 +34,4 @@ The hardened ledger in the bundle is broken on purpose: scenario D-03 rewrites t
 
 sqlmap confirms the injection point and the database engine. Reading another account's records is proven by the purple run and the HTTP walkthrough (the flag is read), because the search box keeps only 100 characters, which is shorter than sqlmap's blind extraction payloads.
 
-All evidence in this folder was recorded on 22/12/2026 against Sentinel 2.2.0.
+The purple-run bundle was recorded on 25/12/2026 against Sentinel 2.3.1; the other evidence on 22/12/2026 against 2.2.0.

@@ -32,7 +32,7 @@ This document explains how MASAR Sentinel was tested: the standards, the order o
 | sqlmap | 1.10.12 | Independent confirmation of V-01, and of its absence in the hardened edition | [`evidence/tool-runs`](../evidence/tool-runs) |
 | Bandit | 1.9.4 | Static analysis of the `sentinel` package, every result triaged | [`evidence/tool-runs/BANDIT-TRIAGE.md`](../evidence/tool-runs/BANDIT-TRIAGE.md) |
 | pip-audit | 2.10.1 | Known vulnerabilities in the locked dependencies | CI job `supply-chain` |
-| Headless Chromium with axe-core (`tools/capture_console.py`) | Chromium bundled with Playwright 1.66.0, axe-core 4.14.1 | Console screenshots and an accessibility scan of every page | CI job `console`, [`docs/media/screens`](media/screens) |
+| Headless Chromium with axe-core (`tools/capture_console.py`) | Chromium bundled with Playwright 1.66.0, axe-core 4.14.1 | Console screenshots and an accessibility scan of the main console pages | CI job `console`, [`docs/media/screens`](media/screens) |
 | Purple run (`flask --app sentinel purple-run`) | in repository | The ten attacks and four defence probes (D-01 to D-04) against both editions, sealed with SHA-256 | [`evidence/purple-run`](../evidence/purple-run) |
 | Detection fixtures (`tests/test_detection_fixtures.py`) | in repository | 40 cases replayed into an empty ledger: for every rule a match, a benign lookalike and an incomplete event, plus a spread case for each counted rule | Test output in CI |
 | gitleaks | 8.30.1 | Secret scan of every commit in the history | CI job `secrets` |

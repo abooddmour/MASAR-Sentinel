@@ -20,7 +20,7 @@ from .audit import utc
 from .config import EDITIONS, HARDENED, RANGE, WEAKNESSES, defaults
 from .evidence import load_evidence
 
-__version__ = "2.3.0"
+__version__ = "2.3.1"
 __all__ = ["create_app", "create_range_app", "load_evidence", "utc", "__version__"]
 
 
@@ -76,7 +76,7 @@ def create_app(config=None, edition=None):
         # Host guards, so `flask run --debug` or FLASK_DEBUG=1 would expose it. Refuse to start.
         raise RuntimeError("Debug mode is refused. Start Sentinel with `flask --app sentinel serve`.")
     data = Path(app.config["DATA_DIR"])
-    data.mkdir(exist_ok=True, parents=True)
+    data.mkdir(mode=0o700, exist_ok=True, parents=True)
     _secret(app)
     if len(app.config["SECRET_KEY"]) < 32:
         raise RuntimeError("MASAR_SECRET must contain at least 32 characters")
@@ -94,6 +94,8 @@ def create_app(config=None, edition=None):
         g.user = None
         g.session_row = None
         security.loopback_only()
+        if isinstance(request.routing_exception, SecurityError):
+            raise request.routing_exception
         security.load_session()
         if g.get("session_expired") and request.method == "POST" and request.endpoint != "auth.login":
             # The session ended while a form was open: send the user to sign in again instead of

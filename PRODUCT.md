@@ -29,12 +29,12 @@ Runs on loopback only, from a terminal (`flask --app sentinel serve`). Read next
 - Server-rendered Flask and Jinja. No JavaScript at all, and a strict Content Security Policy: no inline style, no inline script, one stylesheet, self-hosted fonts.
 - Pages: sign-in and second factor, overview, records, documents, account and two-factor setup, incidents and incident detail, activity, ledger, detections, people, purple-run assurance, range briefing.
 - Every account and all data are synthetic.
-- Accessibility: WCAG 2.2 AA, checked by axe in CI on every page of both editions.
+- Accessibility: WCAG 2.2 AA, checked by axe in CI on the main console pages of both editions.
 
 ## Brand Commitments
 
 - Name: MASAR Sentinel. Author and owner: Abdel Rahman Wasfi Fawwaz Aldhmour, public name Abood Dmour. Every page carries the copyright line.
-- Identity rooted in the Jordanian landscape (inferred from the existing stylesheet and kept): basalt of the Harrat, sandstone of Wadi Rum, rose stone of Petra, juniper of Ajloun; a contour map on sign-in; Atkinson Hyperlegible fonts.
+- Identity: neutral graphite, one violet accent, red, green and orange state colours; a contour map on sign-in; Atkinson Hyperlegible fonts.
 - The training range must always look unmistakably different from the hardened edition, in words as well as colour.
 
 ## Evidence on Hand

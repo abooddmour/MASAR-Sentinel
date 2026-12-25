@@ -105,7 +105,7 @@ Session cookies carry a random token; only its SHA-256 digest is stored, so a co
 
 ## Credential changes
 
-Both credential changes go through `_reauthenticate` in `sentinel/views/auth.py`. It opens `BEGIN IMMEDIATE`, counts the account's `auth.reauth_failed` events of the last 15 minutes, refuses at once when five are already recorded, and only then checks the password and records a failure. Parallel requests from one stolen cookie therefore queue on the lock and cannot buy more than five guesses. The fifth failure, or any attempt while the budget is spent, ends the session that sent it. DET-12 opens at the third failure.
+Both credential changes go through `_reauthenticate` in `sentinel/views/auth.py`. It opens `BEGIN IMMEDIATE`, counts the session's `auth.reauth_failed` events of the last 15 minutes, refuses at once when five are already recorded, and only then checks the password and records a failure. Parallel requests from one stolen cookie therefore queue on the lock and cannot buy more than five guesses. The fifth failure, or any attempt while the budget is spent, ends the session that sent it. DET-12 opens at the third failure.
 
 ```mermaid
 sequenceDiagram

@@ -2,10 +2,18 @@
 
 Dates are day/month/year.
 
+## 2.3.1, 25/12/2026
+
+- A long crafted value in any query or form field could stall the server for minutes (regular expression backtracking in the input tripwire). Fixed.
+- A malformed `next` address on sign-in is blocked and recorded instead of returning a server error.
+- A request with a refused Host header no longer writes to the audit ledger.
+- A new data directory is readable by its owner only, and a binary value written into the ledger is reported as a broken chain.
+- Documentation and Arabic guide brought up to date.
+
 ## 2.3.0, 25/12/2026
 
 - Range briefing: the latest objectives read as text instead of a raw dictionary.
-- Console: new graphite and violet palette, including the sign-in contour background and the brand mark. No behaviour or layout change.
+- Console redesign: sidebar layout, a twin results band on the overview and assurance pages, a new graphite and violet palette, sign-in contour background and brand mark.
 - `purple-run` replaces only an empty directory or its own earlier bundle. Before, it deleted any existing output directory.
 - A `HEAD` request is handled as a read. Before, `HEAD /login` counted as a failed sign-in and could throttle the address.
 - Documents and the DET-12 blind spot now say the re-authentication budget is per session; corrected figures in the penetration test report.

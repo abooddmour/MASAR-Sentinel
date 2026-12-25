@@ -1,6 +1,6 @@
 # Bandit static analysis: triage
 
-Bandit 1.9.4 was run over the `sentinel` package (`bandit -r sentinel`) on 22/12/2026 against version 2.2.0. It reported 12 results: 6 Medium and 6 Low, no High. The raw output is in [bandit.txt](bandit.txt). Each result was read in context and classified below.
+Bandit 1.9.4 was run over the `sentinel` package (`bandit -r sentinel`) on 22/12/2026 against version 2.2.0. It reported 12 results: 6 Medium and 6 Low, no High. Line numbers are as of that version. The raw output is in [bandit.txt](bandit.txt). Each result was read in context and classified below.
 
 | # | Rule | Location | Classification | Reason |
 |---|---|---|---|---|

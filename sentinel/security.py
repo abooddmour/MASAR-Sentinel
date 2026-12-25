@@ -29,10 +29,10 @@ SKIP_INSPECTION = {"password", "password_confirm", "current_password", "new_pass
 # signatures exist so that the attempt itself becomes evidence.
 SIGNATURES = (
     ("sql-injection", re.compile(
-        r"('|\")\s*\)*\s*(or|and)\s+[\w'\"]+\s*(=|like)|\bunion\s+(all\s+)?select\b|"
-        r";\s*(drop|delete|update|insert|attach)\b|'\s*\)*\s*--|\bor\s+1\s*=\s*1\b|/\*.*\*/", re.I)),
+        r"('|\")\s*(?:\)+\s*)?(or|and)\s+[\w'\"]+\s*(=|like)|\bunion\s+(all\s+)?select\b|"
+        r";\s*(drop|delete|update|insert|attach)\b|'\s*(?:\)+\s*)?--|\bor\s+1\s*=\s*1\b|/\*.*\*/", re.I)),
     ("script-injection", re.compile(
-        r"<\s*/?\s*(script|iframe|object|embed|svg|img|body|style)\b|javascript\s*:|\bon[a-z]+\s*=", re.I)),
+        r"<\s*(?:/\s*)?(script|iframe|object|embed|svg|img|body|style)\b|javascript\s*:|\bon[a-z]+\s*=", re.I)),
     ("path-traversal", re.compile(r"\.\.[/\\]|[/\\]\.\.|%2e%2e|%252e|\x00", re.I)),
     ("template-injection", re.compile(r"\{\{.*\}\}|\{%.*%\}|\$\{.*\}", re.S)),
 )
@@ -214,7 +214,10 @@ def safe_next(value, fallback="workspace.dashboard"):
             with db():
                 objective("V-07", target=urlsplit(value).netloc[:80])
         return value
-    parts = urlsplit(value)
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        parts, value = urlsplit(""), "invalid"
     if (value.startswith("/") and not value.startswith("//") and "\\" not in value
             and not parts.scheme and not parts.netloc and not any(ord(c) < 32 for c in value)):
         return value

@@ -2,9 +2,10 @@
 """Each deliberate weakness works on the range and fails, with an incident, on the hardened edition."""
 
 import re
+import time
 import unittest
 
-from sentinel import create_app, totp
+from sentinel import create_app, security, totp
 from sentinel.config import WEAKNESS_CODES
 from sentinel.purple import ATTACKS, EXPECTED, d_ledger, d_mfa, d_reauth, d_replay
 
@@ -72,6 +73,23 @@ class PlatformTests(LabCase):
         client = self.lab.client("test")
         self.assertEqual(client.get("/login", headers={"Host": "evil.example"}).status_code, 400)
         self.assertEqual(client.get("/login", environ_base={"REMOTE_ADDR": "10.0.0.8"}).status_code, 403)
+
+    def test_hostile_input_cannot_stall_the_tripwire_signatures(self):
+        started = time.monotonic()
+        for payload in ("<" + " " * 60000, "<" + " " * 60000 + "x", "'" + " " * 60000 + "x"):
+            for _, pattern in security.SIGNATURES[:2]:
+                pattern.search(payload)
+        self.assertLess(time.monotonic() - started, 5)
+
+    def test_a_malformed_next_address_is_blocked_not_a_server_error(self):
+        _, response = self.lab.sign_in("demo-analyst", "test", "//[")
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(self.events("redirect.blocked"))
+
+    def test_a_refused_host_leaves_no_trace_in_the_ledger(self):
+        before = self.lab.query("SELECT COUNT(*) AS n FROM audit")[0]["n"]
+        self.lab.client("test").get("/login?x=<script>", headers={"Host": "evil.example"})
+        self.assertEqual(self.lab.query("SELECT COUNT(*) AS n FROM audit")[0]["n"], before)
 
     def test_post_without_token_is_denied_and_recorded(self):
         client, _ = self.lab.sign_in("demo-analyst", "test")

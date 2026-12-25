@@ -23,7 +23,7 @@
       "metadata": [
         {
           "name": "DET-10",
-          "value": "Recomputing the hash chain found an edited or removed event. Blind spot: The chain detects edits only when verify-ledger or the ledger page runs; an attacker who rewrites every hash and the stored head is not caught without an external checkpoint."
+          "value": "Recomputing the hash chain found an edited or removed event. Blind spot: The chain detects edits only when verify-ledger or the ledger page's verify action runs; an attacker who rewrites every hash and the stored head is not caught without an external checkpoint."
         }
       ],
       "showSubtechniques": false

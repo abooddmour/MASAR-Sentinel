@@ -87,7 +87,7 @@ RULES = (
          ("audit.chain_broken",), rationale="Recomputing the hash chain found an edited or removed event.",
          sigma="det-10-ledger-tamper.yml",
          false_positives=("Restoring the database from a backup taken before later events",),
-         blind_spot="The chain detects edits only when verify-ledger or the ledger page runs; an attacker who rewrites every hash and the stored head is not caught without an external checkpoint."),
+         blind_spot="The chain detects edits only when verify-ledger or the ledger page's verify action runs; an attacker who rewrites every hash and the stored head is not caught without an external checkpoint."),
     Rule("DET-11", "Off-site redirect blocked", "Low", "T1566.002", "Initial Access", ("redirect.blocked",),
          kind="threshold", threshold=1, window=300, group_by="client",
          rationale="A sign-in link tried to send the browser to another origin after authentication.",

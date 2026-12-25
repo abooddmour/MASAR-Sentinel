@@ -1,6 +1,6 @@
 # OWASP ASVS 5.0 coverage
 
-This table maps the **hardened edition** to the seventeen chapters of the OWASP Application Security Verification Standard 5.0. It states, for each chapter, what the application does, how that is verified, and how far the chapter is met. It reflects version 2.2.0 (22/12/2026). It is a self-assessment against the chapter intent, not a certification. For authentication and session management, a [requirement-level table](#authentication-and-session-requirements) below lists only the requirements that a named test exercises.
+This table maps the **hardened edition** to the seventeen chapters of the OWASP Application Security Verification Standard 5.0. It states, for each chapter, what the application does, how that is verified, and how far the chapter is met. It reflects version 2.3.1 (25/12/2026). It is a self-assessment against the chapter intent, not a certification. For authentication and session management, a [requirement-level table](#authentication-and-session-requirements) below lists only the requirements that a named test exercises.
 
 Status: **Met** (the chapter's applicable controls are in place and tested), **Partly met** (in place with a documented gap), **Not applicable** (the application has no such feature).
 

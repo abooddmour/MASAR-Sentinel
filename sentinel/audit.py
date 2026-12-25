@@ -26,7 +26,7 @@ def utc(offset_seconds=0):
 
 
 def row_hash(previous, row):
-    canonical = json.dumps([row[key] for key in FIELDS], separators=(",", ":"), ensure_ascii=True)
+    canonical = json.dumps([row[key] for key in FIELDS], separators=(",", ":"), ensure_ascii=True, default=repr)
     return hashlib.sha256(f"{previous}|{canonical}".encode()).hexdigest()
 
 

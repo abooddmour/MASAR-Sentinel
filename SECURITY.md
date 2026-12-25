@@ -2,7 +2,7 @@
 
 ## Supported version
 
-Only the latest release of the **hardened edition** is supported, currently 2.3.0. The training range is vulnerable on purpose; its ten weaknesses are documented in the [penetration test report](reports/PENTEST-REPORT.md) and are not bugs.
+Only the latest release of the **hardened edition** is supported, currently 2.3.1. The training range is vulnerable on purpose; its ten weaknesses are documented in the [penetration test report](reports/PENTEST-REPORT.md) and are not bugs.
 
 ## What to report, and what not to
 
@@ -26,7 +26,7 @@ Leave real credentials and personal data out of reports. Use the synthetic accou
 
 ## Known limitations
 
-These are known and accepted in 2.3.0. Each is explained, with what would change it, in the [threat model](docs/THREAT-MODEL.md).
+These are known and accepted in 2.3.1. Each is explained, with what would change it, in the [threat model](docs/THREAT-MODEL.md).
 
 - **Re-authentication budget per session (F-08).** Each session gets five wrong current passwords within 15 minutes; the fifth ends that session. The budget belongs to the session, so a thief who spends it cannot sign the real owner out or stop them changing their credentials. Someone holding several stolen sessions gets five guesses in each, but DET-12 counts failures per account and opens at three.
 - **Idle timeout scope (F-11).** The 15-minute idle timeout stops only an idle thief; a stolen session that keeps sending requests lasts until the 30-minute absolute limit. A token ended by the idle timeout is ignored when presented again and does not open DET-09.

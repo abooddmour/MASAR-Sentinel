@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/media/twin-range.svg" alt="MASAR Sentinel: a training range exploited 10 of 10 times and a hardened edition that blocked and detected all 10" width="100%"></p>
 
 [![CI](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abooddmour/MASAR-Sentinel/actions/workflows/ci.yml)
-[![Release 2.3.0](https://img.shields.io/badge/release-2.3.0-d4a24c)](CHANGELOG.md)
+[![Release 2.3.1](https://img.shields.io/badge/release-2.3.1-d4a24c)](CHANGELOG.md)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abooddmour/MASAR-Sentinel/badge)](https://scorecard.dev/viewer/?uri=github.com/abooddmour/MASAR-Sentinel)
 ![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-24445B)
 ![Flask 3.1](https://img.shields.io/badge/Flask-3.1-24445B)
@@ -43,7 +43,7 @@ Most practice targets stop at the attack, and most detection labs watch an appli
 
 ## Latest purple run
 
-The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `purple-run` CI job attacks both editions again on every push, uploads the fresh bundle as an artifact, and checks the committed one file by file with `flask --app sentinel verify-evidence`.
+The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `purple-run` CI job attacks both editions again on every push to `main` and every pull request, uploads the fresh bundle as an artifact, and checks the committed one file by file with `flask --app sentinel verify-evidence`.
 
 | | Result |
 |---|---|
@@ -80,11 +80,11 @@ The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `pu
 <td width="50%"><img src="docs/media/screens/range-range.png" alt="Training range briefing with the ten objectives and the time each was reached"></td>
 </tr>
 <tr>
-<td><b>Overview.</b> Incidents by severity, the triage queue, ATT&amp;CK coverage and the live ledger rail in the header.</td>
+<td><b>Overview.</b> Incidents by severity, the triage queue, ATT&amp;CK coverage and the live ledger rail in the sidebar.</td>
 <td><b>Training range.</b> The striped banner marks the vulnerable twin; each objective records when it was reached.</td>
 </tr>
 <tr>
-<td><img src="docs/media/screens/hardened-incident.png" alt="Incident page for a password spraying pattern with ATT&CK mapping, triage form and surrounding events"></td>
+<td><img src="docs/media/screens/hardened-incident.png" alt="Incident page for a privilege tampering attempt with ATT&CK mapping, triage form and surrounding events"></td>
 <td><img src="docs/media/screens/hardened-assurance.png" alt="Purple run evidence page comparing both editions attack by attack"></td>
 </tr>
 <tr>
@@ -93,13 +93,13 @@ The committed bundle is in [`evidence/purple-run`](evidence/purple-run). The `pu
 </tr>
 </table>
 
-Real screenshots from headless Chromium, captured by `tools/capture_console.py`. CI captures every page of both editions on each push and fails on any critical axe accessibility finding; the [Refresh screenshots](.github/workflows/screenshots.yml) workflow updates these images and the walkthrough from a fresh run.
+Real screenshots from headless Chromium, captured by `tools/capture_console.py`. CI captures the main console pages of both editions on each push to `main` and each pull request, and fails on any critical axe accessibility finding; the [Refresh screenshots](.github/workflows/screenshots.yml) workflow updates these images and the walkthrough from a fresh run.
 
 ## Testing evidence
 
 | Evidence | What it shows |
 |---|---|
-| [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and four defence probes against both editions, recorded against 2.3.0 |
+| [`evidence/purple-run`](evidence/purple-run) | The sealed purple run: ten attacks and four defence probes against both editions, recorded against 2.3.1 |
 | [`evidence/http-walkthrough`](evidence/http-walkthrough) | Every finding sent over real HTTP to both editions, with the raw requests and responses |
 | [`evidence/tool-runs`](evidence/tool-runs) | sqlmap confirming V-01 in the range and finding nothing in the hardened edition (reproduce with `tools/sqlmap_evidence.py`); Bandit static analysis with a full triage |
 
@@ -147,7 +147,7 @@ sequenceDiagram
 - **Detection engine.** Twelve rules of three kinds (single event, threshold, distinct values) run inside the same transaction as the event. Each rule carries its ATT&CK technique, its known false positives and what it cannot see, and 40 replayed fixtures (attacks, benign look-alikes and incomplete patterns) check every rule fires only when it should.
 - **Detection as code.** `export-detections` renders the catalogue as [Sigma](detections/sigma) rules with correlations, [Wazuh](detections/wazuh) rules and an [ATT&CK Navigator layer](detections/attack-navigator-layer.json) that marks validated techniques and known gaps, with a [reference page](detections/README.md); a test fails if a shipped file differs from what the engine generates.
 - **Second factor.** RFC 6238 one-time passwords written with the standard library, a replay guard, one-time recovery codes, and forced enrolment for administrators.
-- **Sessions and requests.** scrypt password hashes, server-side revocable sessions with a 15-minute idle timeout, re-authentication with a per-session guessing budget before any credential change, per-session CSRF tokens, a strict Content Security Policy with no inline script or style, and request size limits.
+- **Sessions and requests.** scrypt password hashes, server-side revocable sessions with a 15-minute idle timeout, re-authentication with a per-session guessing budget before you change your own password or second factor, per-session CSRF tokens, a strict Content Security Policy with no inline script or style, and request size limits.
 - **Incident console.** Severity bars, an ATT&CK tile matrix, incident states (New, Investigating, Resolved) with notes, the activity feed, the ledger with its live head, and an assurance page that shows the sealed evidence next to its verdict.
 - **Evidence bundle.** The purple run writes a JSON and Markdown report, both ledgers in ECS, the hardened incidents and a manifest of SHA-256 digests. A bundle with one changed byte is withdrawn from the console.
 
@@ -188,7 +188,7 @@ On Windows PowerShell, set the edition with `$env:MASAR_EDITION = "range"` first
 PYTHONPATH=. python -m unittest discover -s tests -t tests -v
 ```
 
-The 55 tests cover the RFC 6238 test vectors, the ledger chain and its limits, every weakness in the range, every block and detection in the hardened edition, the platform guards, the purple run end to end and its output directory, and tampering with the evidence bundle. The [CI workflow](.github/workflows/ci.yml) runs it on Ubuntu and Windows with Python 3.12 and 3.13, runs the purple run, audits the locked dependencies, and captures screenshots of both editions with an axe accessibility scan. Every action is pinned to a commit SHA. Further jobs scan the whole history for secrets with gitleaks, run an OWASP ZAP baseline scan against a seeded hardened edition, and score the repository with OpenSSF Scorecard. Publishing a release attaches the source archive, a CycloneDX SBOM and SHA-256 sums, with signed build provenance.
+The 58 tests cover the RFC 6238 test vectors, the ledger chain and its limits, every weakness in the range, every block and detection in the hardened edition, the platform guards, the purple run end to end and its output directory, and tampering with the evidence bundle. The [CI workflow](.github/workflows/ci.yml) runs it on Ubuntu and Windows with Python 3.12 and 3.13, runs the purple run, audits the locked dependencies, and captures screenshots of both editions with an axe accessibility scan. Every action is pinned to a commit SHA. Further jobs scan the whole history for secrets with gitleaks, run an OWASP ZAP baseline scan against a seeded hardened edition, and score the repository with OpenSSF Scorecard. Publishing a release attaches the source archive, a CycloneDX SBOM and SHA-256 sums, with signed build provenance.
 
 ## Repository map
 

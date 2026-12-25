@@ -33,7 +33,7 @@ The audit ledger is a chain of events, each sealed with the hash of the one befo
 - Every text colour is checked at 4.5:1 or more against every surface it sits on, and control borders at 3:1 (WCAG 2.2 AA, 1.4.3 and 1.4.11).
 - Focus is a 2 px accent outline on every interactive element; there is a skip link; the current page is marked with `aria-current`.
 - State is never carried by colour alone: verdicts carry an icon and a word, severities a word, the edition a sentence.
-- CI captures every page of both editions with headless Chromium and fails on any critical axe finding. The latest run found no violations on any page.
+- CI captures the main console pages of both editions with headless Chromium and fails on any critical axe finding. The latest run found no violations on any captured page.
 
 ## Before and after
 
