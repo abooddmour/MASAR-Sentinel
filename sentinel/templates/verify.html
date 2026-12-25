@@ -6,11 +6,14 @@
 {% block content %}
 <div class="signin">
   <section class="map" aria-labelledby="verify-title">
-    {% include "_mark.html" %}
+    <div class="map-mark">{% include "_mark.html" %}<span>MASAR Sentinel</span></div>
+    {% include "_strata_art.html" %}
     <h1 id="verify-title">One more step.</h1>
     <p>Your password was correct. Enter the six-digit code from your authenticator app, or one of your recovery codes.</p>
   </section>
   <section class="pane" aria-label="Second factor">
+    {% if is_range %}<span class="edition-chip range"><svg class="ico" aria-hidden="true"><use href="#i-incidents"/></svg>Training range, vulnerable</span>
+    {% else %}<span class="edition-chip hardened"><svg class="ico" aria-hidden="true"><use href="#i-twin"/></svg>Hardened {{ version }}</span>{% endif %}
     <h2>Enter your code</h2>
     {% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
     <form class="form" method="post" action="{{ url_for('auth.second_factor') }}">
@@ -19,6 +22,7 @@
       <button type="submit">Verify</button>
     </form>
     <p class="muted">Five wrong codes end this sign-in. A used code cannot be used twice.</p>
+    <p class="fine">MASAR Sentinel {{ version }} · © 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved.</p>
   </section>
 </div>
 {% endblock %}

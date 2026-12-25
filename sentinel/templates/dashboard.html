@@ -1,6 +1,6 @@
 {# Copyright (c) 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved. See LICENSE. #}
 {% extends "base.html" %}
-{% from "_macros.html" import severity_bars, tactic_matrix %}
+{% from "_macros.html" import severity_bars, tactic_matrix, twin_band %}
 {% block title %}Overview{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -8,6 +8,7 @@
     <p>{{ "Here is what the detection engine has opened and what your records look like." if g.user.role == "administrator" else "Here is where your records stand." }}</p></div>
   <a class="button" href="{{ url_for('workspace.record') }}">New record</a>
 </div>
+{% if evidence.available %}{{ twin_band(evidence, version) }}{% endif %}
 <ul class="figures">
   {% for state in ["Open", "In review", "Resolved"] %}
   <li><strong>{{ records.get(state, 0) }}</strong><span>{{ state|lower }} record{{ "" if records.get(state, 0) == 1 else "s" }}</span></li>

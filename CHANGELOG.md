@@ -2,6 +2,10 @@
 
 Dates are day/month/year.
 
+## Unreleased
+
+- Console: new graphite and violet palette, including the sign-in contour background and the brand mark. No behaviour or layout change.
+
 ## 2.2.0, 22/12/2026
 
 Fixes for the differential security review of 2.1.0 (findings F-01 to F-12), a twelfth detection rule and a fourth defence probe, detection fixtures, and supply-chain checks in CI.

@@ -6,11 +6,14 @@
 {% block content %}
 <div class="signin">
   <section class="map" aria-labelledby="signin-title">
-    {% include "_mark.html" %}
+    <div class="map-mark">{% include "_mark.html" %}<span>MASAR Sentinel</span></div>
+    {% include "_strata_art.html" %}
     <h1 id="signin-title">Every request leaves a trace.</h1>
     <p>MASAR Sentinel records each sign-in, record change and denial in a hash-chained ledger, and turns attack patterns into incidents mapped to MITRE ATT&amp;CK.</p>
   </section>
   <section class="pane" aria-label="Sign in">
+    {% if is_range %}<span class="edition-chip range"><svg class="ico" aria-hidden="true"><use href="#i-incidents"/></svg>Training range, vulnerable</span>
+    {% else %}<span class="edition-chip hardened"><svg class="ico" aria-hidden="true"><use href="#i-twin"/></svg>Hardened {{ version }}</span>{% endif %}
     <div>
       <h2>Sign in</h2>
       <p class="muted">{{ "Training range on this computer. Use the seeded demo accounts." if is_range else "Use the account your administrator created for you." }}</p>
@@ -24,6 +27,7 @@
       <button type="submit">Sign in</button>
     </form>
     <p class="muted">Five wrong passwords in a minute pause the account. Every attempt is recorded.</p>
+    <p class="fine">MASAR Sentinel {{ version }} · © 2026 Abdel Rahman Wasfi Fawwaz Aldhmour. All rights reserved.</p>
   </section>
 </div>
 {% endblock %}
